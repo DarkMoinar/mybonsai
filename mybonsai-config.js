@@ -1,0 +1,233 @@
+/*!
+ * MyBonsai (www.mybonsai.co.uk) – nustatymai / settings
+ * Failas gyvena GitHub repo „mybonsai“. Po pakeitimų: Commit → naujas Release (pvz. 1.0.1)
+ * → Ecwid body kode pakeiskite versijos numerį abiejose eilutėse.
+ * Kategorijų ID nereikia: kodas jas randa pagal adresą (slug), pvz. 'juniper-bonsai'.
+ */
+window.MB_CONFIG = {
+  debug: false, // true = rašo pranešimus naršyklės konsolėje (testavimui)
+
+  /* ---------- 1. Ecwid ---------- */
+  storeId: 145670517,
+  publicToken: 'public_68m7KT1fAP9ifqYCzfUTBd1aeEDBfevb', // viešas raktas: tik skaito tai, kas matosi parduotuvėje
+  siteUrl: 'https://www.mybonsai.co.uk',
+  storeBase: '/products',
+  currency: '£',
+
+  /* ---------- 2. Moduliai: false = išjungta ---------- */
+  modules: {
+    consent: true,       // slapukų juosta ir nustatymai
+    tracking: true,      // GA4 ecommerce dataLayer: view_item, add_to_cart, remove_from_cart, view_cart, begin_checkout, purchase
+    megaMenu: true,      // išskleidžiamas meniu su stulpeliais (kompiuteryje)
+    search: true,        // paieškos pasiūlymai rašant
+    searchPage: true,    // straipsnių juosta, „nieko nerasta“, testo rezultatų antraštė
+    articles: true,      // straipsniai (Care guides) be kainos ir mygtuko
+    product: true,       // pristatymo data, Ask about this tree, „Found its home“ unikaliems medžiams
+    sticky: true,        // lipnus „Add to basket“ telefone
+    recent: true,        // neseniai žiūrėti medžiai
+    cartCheck: true,     // „medis parduotas, kol buvo krepšelyje“
+    follow: true,        // „Follow“ mygtukai ir /follow puslapis (Omnisend formos)
+    finder: true,        // medžio parinkimo testas (homepage)
+    category: true,      // rūšių mygtukai, SEO tekstas po prekėmis
+    account: true,       // „Report a problem“ nuoroda paskyroje
+    footer: true         // dizaino footeris (false = paliekamas Ecwid footeris)
+  },
+
+  /* ---------- 3. Kategorijos: adresai (slug), ID kodas suranda pats ---------- */
+  categories: {
+    bonsaiTrees: 'bonsai-trees',
+    indoor: 'indoor-bonsai',
+    outdoor: 'outdoor-bonsai',
+    beginners: 'bonsai-for-beginners',
+    specimen: 'specimen-bonsai',
+    gifts: 'bonsai-gifts',
+    giftsUnder50: 'bonsai-gifts-under-50',
+    giftCards: 'bonsai-gift-cards',
+    flowering: 'flowering-bonsai',
+    potsTools: 'bonsai-pots-tools',
+    pots: 'bonsai-pots',         // kol kas išjungta (prekių nėra)
+    tools: 'bonsai-tools',
+    soilFeed: 'bonsai-soil-feed',
+    careGuides: 'care-guides'
+  },
+
+  /* ---------- 4. Atributų pavadinimai (tiksliai kaip Ecwid'e) ---------- */
+  attributes: {
+    species: 'Species',
+    where: 'Where it lives',
+    care: 'Care level',
+    treeType: 'Tree type',
+    latin: 'Latin name',
+    age: 'Approx. age',
+    height: 'Height',
+    oneOfAKind: 'One of a kind' // „Tree type“ reikšmė unikaliems medžiams
+  },
+
+  /* ---------- 5. Rūšys: value = „Species“ reikšmė Ecwid'e, category = rūšies kategorijos adresas, inText = kaip rašoma sakinyje.
+     Jei rūšies kategorija Ecwid'e išjungta, nuorodos į ją (meniu, mygtukai) automatiškai nerodomos. Įjungus – atsiranda pačios. ---------- */
+  species: [
+    { slug: 'chinese-elm', inText: 'Chinese elm', value: 'Chinese elm', name: 'Chinese elm', latin: 'Ulmus parvifolia', category: 'chinese-elm-bonsai', url: '/products/chinese-elm-bonsai', where: 'both', synonyms: ['elm', 'ulmus', 'zelkova'] },
+    { slug: 'ficus', inText: 'ficus', value: 'Ficus', name: 'Ficus', latin: 'Ficus microcarpa', category: 'ficus-bonsai', url: '/products/ficus-bonsai', where: 'indoor', synonyms: ['fig', 'ginseng', 'ficus ginseng', 'retusa'] },
+    { slug: 'carmona', inText: 'Carmona', value: 'Carmona', name: 'Carmona', latin: 'Carmona retusa', category: 'carmona-bonsai', url: '/products/carmona-bonsai', where: 'indoor', synonyms: ['fukien tea', 'fukien', 'tea tree'] },
+    { slug: 'zanthoxylum', inText: 'Zanthoxylum', value: 'Zanthoxylum', name: 'Zanthoxylum', latin: 'Zanthoxylum piperitum', category: 'zanthoxylum-bonsai', url: '/products/zanthoxylum-bonsai', where: 'indoor', synonyms: ['pepper', 'pepper tree', 'japanese pepper', 'sichuan pepper'] },
+    { slug: 'araucaria', inText: 'Araucaria', value: 'Araucaria', name: 'Araucaria', latin: 'Araucaria heterophylla', category: 'araucaria-bonsai', url: '/products/araucaria-bonsai', where: 'indoor', synonyms: ['norfolk island pine', 'norfolk pine'] },
+    { slug: 'ligustrum', inText: 'Ligustrum', value: 'Ligustrum', name: 'Ligustrum', latin: 'Ligustrum sinense', category: 'ligustrum-bonsai', url: '/products/ligustrum-bonsai', where: 'both', synonyms: ['privet', 'chinese privet'] },
+    { slug: 'japanese-maple', inText: 'Japanese maple', value: 'Japanese maple', name: 'Japanese maple', latin: 'Acer palmatum', category: 'japanese-maple-bonsai', url: '/products/japanese-maple-bonsai', where: 'outdoor', synonyms: ['maple', 'acer', 'deshojo'] },
+    { slug: 'juniper', inText: 'juniper', value: 'Juniper', name: 'Juniper', latin: 'Juniperus', category: 'juniper-bonsai', url: '/products/juniper-bonsai', where: 'outdoor', synonyms: ['juniperus', 'cascade', 'itoigawa', 'shimpaku'] },
+    { slug: 'pine', inText: 'pine', value: 'Pine', name: 'Pine', latin: 'Pinus', category: 'pine-bonsai', url: '/products/pine-bonsai', where: 'outdoor', synonyms: ['pinus', 'black pine', 'japanese black pine', 'kotobuki', 'thunbergii'] },
+    { slug: 'ginkgo', inText: 'ginkgo', value: 'Ginkgo', name: 'Ginkgo', latin: 'Ginkgo biloba', category: 'ginkgo-bonsai', url: '/products/ginkgo-bonsai', where: 'outdoor', synonyms: ['ginko', 'maidenhair tree', 'biloba'] },
+    { slug: 'buxus', inText: 'buxus', value: 'Buxus', name: 'Buxus', latin: 'Buxus', category: 'buxus-bonsai', url: '/products/buxus-bonsai', where: 'outdoor', synonyms: ['box', 'boxwood'] }
+  ],
+
+  /* ---------- 6. Adresai ---------- */
+  urls: {
+    bonsaiTrees: '/products/bonsai-trees',
+    indoor: '/products/indoor-bonsai',
+    outdoor: '/products/outdoor-bonsai',
+    beginners: '/products/bonsai-for-beginners',
+    specimen: '/products/specimen-bonsai',
+    gifts: '/products/bonsai-gifts',
+    giftsUnder50: '/products/bonsai-gifts-under-50',
+    giftCards: '/products/bonsai-gift-cards',
+    flowering: '/products/flowering-bonsai',
+    potsTools: '/products/bonsai-pots-tools',
+    soilFeed: '/products/bonsai-soil-feed',
+    careGuides: '/care-guides',
+    contact: '/contact',
+    delivery: '/pages/shipping-payment',
+    returns: '/pages/returns',
+    privacy: '/pages/privacy-policy',
+    reportProblem: '/report-a-problem',
+    finder: '/#tree-finder'
+  },
+
+  /* ---------- 7. Kontaktai ---------- */
+  contact: {
+    whatsapp: '',                       // nenaudojama: „Ask about this tree“ siūlo tik el. paštą
+    email: 'info@mybonsai.co.uk',
+    replyNote: 'A bonsai keeper replies Monday to Friday, 9:00–17:00 UK time, usually within one working day.'
+  },
+
+  /* ---------- 8. Pristatymo data prekės puslapyje ---------- */
+  delivery: {
+    timeZone: 'Europe/London',
+    dispatchDays: [1, 2, 3],   // pirmadienis, antradienis, trečiadienis
+    cutoff: '12:00',           // iki kada užsakius išsiunčiama tą pačią dieną
+    transitDays: [1, 2],       // kurjeris veža 1–2 darbo dienas; rodoma „arrives by“ pagal 2
+    holidays: ['2026-12-25', '2026-12-28', '2027-01-01', '2027-03-26', '2027-03-29', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'], // England & Wales bank holidays
+    pausedUntil: '',           // pvz. '2027-01-11' – jei sustabdote siuntimą (šalčiai)
+    remoteNote: 'Scottish Highlands and islands can take 1–2 extra days.'
+  },
+
+  /* ---------- 9. Rūšių prenumerata ---------- */
+  follow: {
+    pageUrl: '/follow'   // Instant Site puslapis su 11 Omnisend formų (po vieną rūšiai)
+  },
+
+  /* ---------- 10. Paieška ---------- */
+  search: {
+    inputSelectors: ['header input[type="search"]', 'header input[name="keyword"]', '.ins-header input', '.ec-search input[type="search"]', 'input.mb-search-input'],
+    minChars: 2,
+    popular: ['Chinese elm', 'Juniper', 'Japanese maple', 'Bonsai soil', 'Beginner bonsai'],
+    synonyms: { 'money tree': 'ficus', 'indoor tree': 'indoor', 'soil mix': 'soil', 'fertiliser': 'feed', 'fertilizer': 'feed', 'akadama': 'akadama' }
+  },
+
+  /* ---------- 11. Medžio parinkimo testas ---------- */
+  finder: {
+    where: {
+      window: { label: 'Bright windowsill', params: { 'attribute_Where it lives': 'Indoor,Indoor or outdoor' } },
+      desk: { label: 'Shelf or desk', params: { 'attribute_Where it lives': 'Indoor,Indoor or outdoor', 'attribute_Species': 'Ficus,Ligustrum' }, note: 'Most bonsai need a bright spot. Ficus and Ligustrum cope best with less light.' },
+      garden: { label: 'Garden or patio', params: { 'attribute_Where it lives': 'Outdoor,Indoor or outdoor' } }
+    },
+    time: {
+      few: { label: 'A few minutes a week', params: { 'attribute_Care level': 'Beginner' } },
+      learn: { label: 'Happy to learn', params: { 'attribute_Care level': 'Beginner,Some experience' } },
+      project: { label: 'I love a project', params: {} }
+    },
+    who: {
+      me: { label: 'For me', params: {} },
+      gift: { label: 'A gift', params: {}, note: 'Enter their address at checkout and we deliver straight to them.' }
+    }
+  },
+
+  /* ---------- 12. Viršutinis meniu (stulpeliai kompiuteryje) – pavadinimai turi sutapti su Ecwid meniu ---------- */
+  menu: [
+    {
+      label: 'Indoor bonsai', url: '/products/indoor-bonsai',
+      columns: [
+        { title: 'Species', species: ['chinese-elm', 'ficus', 'carmona', 'zanthoxylum', 'araucaria', 'ligustrum'] },
+        { title: 'Shop by', links: [['Easy for beginners', '/products/bonsai-for-beginners'], ['Flowering bonsai', '/products/flowering-bonsai'], ['Rare & specimen', '/products/specimen-bonsai'], ['Gifts under £50', '/products/bonsai-gifts-under-50']] },
+        { title: 'Before you buy', links: [['Indoor bonsai light', '/products/indoor-bonsai-light'], ['How to water a bonsai', '/products/how-to-water-a-bonsai'], ['Your first four weeks', '/products/first-bonsai-first-four-weeks'], ['Tree finder: three questions', '/#tree-finder']] }
+      ],
+      cta: { eyebrow: 'INDOOR BONSAI', title: 'Every indoor tree in one place', text: 'For a bright windowsill in a UK home.', button: 'Shop all indoor bonsai', url: '/products/indoor-bonsai' }
+    },
+    {
+      label: 'Outdoor bonsai', url: '/products/outdoor-bonsai',
+      columns: [
+        { title: 'Species', species: ['japanese-maple', 'juniper', 'pine', 'ginkgo', 'buxus', 'chinese-elm'] },
+        { title: 'Shop by', links: [['Easy for beginners', '/products/bonsai-for-beginners'], ['Rare & specimen', '/products/specimen-bonsai']] },
+        { title: 'Before you buy', links: [['Outdoor bonsai in a UK winter', '/products/outdoor-bonsai-winter-uk'], ['How to water a bonsai', '/products/how-to-water-a-bonsai'], ['Bonsai size guide', '/products/bonsai-size-guide']] }
+      ],
+      cta: { eyebrow: 'OUTDOOR BONSAI', title: 'Hardy trees for a British garden', text: 'Maples, junipers, pines and ginkgo that live outside all year.', button: 'Shop all outdoor bonsai', url: '/products/outdoor-bonsai' }
+    },
+    { label: 'Gifts', url: '/products/bonsai-gifts', columns: [{ title: 'Gifts', links: [['All bonsai gifts', '/products/bonsai-gifts'], ['Gifts under £50', '/products/bonsai-gifts-under-50'], ['Gift guide', '/products/bonsai-as-a-gift']] }] },  // E-gift cards pridėsime, kai bus sukurta dovanų kortelė
+    { label: 'Pots & tools', url: '/products/bonsai-pots-tools', columns: [{ title: 'Pots & tools', links: [['Bonsai tools', '/products/bonsai-tools'], ['Soil & feed', '/products/bonsai-soil-feed'], ['All pots & tools', '/products/bonsai-pots-tools']] }] },  // Bonsai pots – kai atsiras vazonų
+    { label: 'Care guides', url: '/care-guides', columns: [{ title: 'Care guides', links: [['Your first four weeks', '/products/first-bonsai-first-four-weeks'], ['Watering', '/products/how-to-water-a-bonsai'], ['Repotting', '/products/how-to-repot-a-bonsai'], ['Pruning', '/products/how-to-prune-a-bonsai'], ['All care guides', '/care-guides']] }] }
+  ],
+  allSpeciesLink: ['All bonsai trees by species', '/products/bonsai-trees'],
+
+  /* ---------- 13. Footeris ---------- */
+  footer: {
+    tagline: 'Harmony for your home',
+    text: 'Questions about a tree? Email {email} and one of our bonsai keepers will reply.',
+    columns: [
+      { title: 'SHOP', links: [['Indoor bonsai', '/products/indoor-bonsai'], ['Outdoor bonsai', '/products/outdoor-bonsai'], ['Rare & specimen', '/products/specimen-bonsai'], ['Gifts & e-gift cards', '/products/bonsai-gifts'], ['Pots, tools & soil', '/products/bonsai-pots-tools']] },
+      { title: 'HELP', links: [['Delivery', '/pages/shipping-payment'], ['Returns & refunds', '/pages/returns'], ['FAQs', '/faq'], ['Contact us', '/contact'], ['My account', '/products/account']] },
+      { title: 'ABOUT', links: [['Our story', '/our-story'], ['Care guides', '/care-guides'], ['Terms & conditions', '/pages/terms'], ['Privacy policy', '/pages/privacy-policy'], ['Cookie policy', '/cookie-policy'], ['Cookie settings', '#cookie-settings']] }
+    ],
+    payments: [],   // įrašysime, kai bus prijungti mokėjimai (pvz. ['Visa', 'Mastercard', 'Apple Pay'])
+    social: [],     // pvz. [['Instagram', 'https://www.instagram.com/...']]
+    legal: 'MyBonsai is a trading name of My Bonsai Ltd, registered in England & Wales, company no. 16185081. Registered office: 4th Floor Office, 205 Regent Street, London, W1B 4HB. VAT no. Lorem ipsum.',
+    logo: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.0/img/logo-mybonsai-gold.png'
+  },
+
+  /* ---------- 14. Kategorijos puslapis ---------- */
+  category: {
+    speciesPills: true,          // rūšių mygtukai „Bonsai trees“ kategorijoje
+    hideSubcategoryTiles: false, // true = paslėpti Ecwid subkategorijų plyteles toje kategorijoje
+    followOnSpecies: true        // „Follow“ blokas rūšies kategorijos apačioje
+  },
+
+  /* ---------- 15. Ecommerce dataLayer (GTM → GA4 / Meta / Google Ads) ---------- */
+  tracking: {
+    currency: 'GBP',
+    brand: 'MyBonsai',
+    itemId: 'id',       // 'id' = Ecwid prekės ID; 'sku' = SKU. Turi sutapti su Meta katalogo ir Merchant Center ID (10 etapas)
+    userData: true,     // purchase įvykyje perduoti el. paštą, telefoną ir adresą (Enhanced Conversions / Advanced Matching)
+    googleVertical: true
+  },
+
+  /* ---------- 16. REST užklausų papildomi parametrai (paprastai nereikia) ---------- */
+  apiUrlParams: {},
+
+  /* ---------- 17. Slapukai ---------- */
+  consent: {
+    storageKey: 'mb_consent_v1',
+    policyUrl: '/cookie-policy'
+  },
+
+  /* ---------- 18. Elementų paieška Ecwid puslapiuose (keisti tik jei programuotojas sako) ---------- */
+  selectors: {
+    purchase: ['.details-product-purchase__add-buttons', '.details-product-purchase', '.product-details__action-panel', '.product-details-module__content--purchase'],
+    addToBag: ['.details-product-purchase__add-to-bag button', '.details-product-purchase__add-to-bag .form-control__button', '.product-details__action-panel .form-control--primary button'],
+    productTitle: ['.product-details__product-title', 'h1.product-details__product-title', '.product-details h1'],
+    productRoot: ['.product-details', '.ec-store__product-page'],
+    productsGrid: ['.grid__products', '.ec-grid .grid__products'],
+    gridItem: '.grid-product',
+    categoryDescription: ['.grid__description', '.ec-store__category-description', '.category-description'],
+    subcategories: ['.grid__categories'],
+    cartTop: ['.ec-cart__products', '.ec-cart', '.ec-store__cart-page'],
+    storeRoot: ['.ec-store', '.ecwid-productBrowser', '.ec-wrapper'],
+    headerNav: ['header nav', '.ins-header nav', 'header']
+  }
+};
