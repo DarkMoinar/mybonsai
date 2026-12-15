@@ -242,6 +242,17 @@
     });
   }
 
+  /* FAQ page: highlight the topic in view (canvas: green pill) */
+  function faqNav() {
+    var nav = $('.mb-faqnav'); if (!nav || nav.__mb) return; nav.__mb = 1;
+    var links = $$('a[href^="#"]', nav);
+    function on(id) { links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === '#' + id); }); }
+    nav.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (a) on(a.getAttribute('href').slice(1)); });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) on(x.target.id); }); }, { rootMargin: '-20% 0px -70% 0px' });
+    links.forEach(function (a) { var t = D.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
+  }
+
   /* ================= 3b. Mobile menu (as in the canvas) ================= */
   var MM = {
     el: null, last: null,
@@ -779,6 +790,11 @@
     if (at) at.parentNode.insertBefore(el('<div class="mb mb-dyn mb-ppromise"><img src="' + esc((C.footer.logo || '').replace(/[^/]+$/, 'seal-red.png')) + '" alt="" width="46" height="46">' +
       (one ? '<span><b>The tree you see is the tree you get.</b> A bonsai keeper checks it and packs it by hand before it leaves us.</span>' : '<span><b>Picked for you.</b> We have several trees like this one, and a bonsai keeper picks yours by hand. It will look very like the photos, but never identical.</span>') + '</div>'), at.nextSibling);
 
+    if (priceRow && !$('.mb-pvat', priceRow)) { var pr = $('.details-product-price__value, .product-details__product-price .details-product-price', priceRow) || $('.product-details__product-price', priceRow); (pr || priceRow).appendChild(el('<span class="mb mb-dyn mb-pvat">incl. VAT</span>')); }
+    var place = $('.details-product-purchase__place');
+    if (place && !sold) { H.classList.add('mb-pd-instock'); place.parentNode.insertBefore(el('<p class="mb mb-dyn mb-pstock">In stock</p>'), place); }
+    var bc = $('.ec-breadcrumbs');
+    if (bc && !$('.mb-bcname', bc)) bc.appendChild(el('<span class="mb mb-dyn mb-bcname"><span aria-hidden="true">/</span><span aria-current="page">' + esc(p.name) + '</span></span>'));
     /* 1. Passport + "for you if" */
     var common = rows['common name'] || attr(p, C.attributes.species) || (sp && sp.name) || '', bot = rows['botanical name'] || latin;
     var prow = [['COMMON NAME', esc(common)], ['BOTANICAL NAME', bot ? '<i>' + esc(bot) + '</i>' : ''],
@@ -798,17 +814,18 @@
     fit = fit.slice(0, 4);
     var html = '<section class="mb-pp" aria-labelledby="mb-pp-h"><div class="mb-pp__card"><div class="mb-pp__head"><div><span class="mb-eyebrow">TREE PASSPORT</span><h2 class="mb-pp__h" id="mb-pp-h">' + esc(common) + (bot ? ' · <i>' + esc(bot) + '</i>' : '') + '</h2></div>' +
       '<img src="' + esc((C.footer.logo || '').replace(/[^/]+$/, 'seal-red.png')) + '" alt="" width="64" height="64"></div>' +
-      intro.map(function (t) { return '<p class="mb-pp__intro">' + esc(t) + '</p>'; }).join('') +
       '<dl class="mb-pp__rows">' + prow.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl></div>' +
       (fit.length ? '<div class="mb-pp__fit"><span class="mb-eyebrow">A GOOD MATCH IF</span><h3>This tree is for you if…</h3><ul>' + fit.map(function (f) { return '<li><span class="mb-pp__ok">' + ico(PI.check, 15) + '</span><span><strong>' + esc(f[0]) + '</strong><small>' + esc(f[1]) + '</small></span></li>'; }).join('') + '</ul>' +
         '<button type="button" class="mb-pp__ask" data-mb-ask>' + ico(I.chat, 17) + 'Not sure? Ask a bonsai keeper</button></div>' : '') + '</section>';
 
     /* 2. Living with it + this month */
     var guide = D2.guide ? D2.guide.getAttribute('href') : (care && care[3] ? base + '/' + care[3] : '');
-    var guideText = D2.guide ? D2.guide.textContent.trim() : (sp ? 'Read the full ' + (sp.inText || sp.name.toLowerCase()) + ' care guide' : '');
+    var spName = (sp && sp.name) || common;
+    var guideText = spName ? 'Read the full ' + spName + ' care guide' : (D2.guide ? D2.guide.textContent.trim() : '');
     var lp = londonParts(), mo = lp.m, season = (mo === 12 || mo <= 2) ? 'winter' : mo <= 5 ? 'spring' : mo <= 8 ? 'summer' : 'autumn';
     var kind = wIn && wOut ? 'both' : wOut ? 'outdoor' : 'indoor', SN = (C.seasonNotes || {})[season] || {};
     var note = (season === 'winter' && winter && kind === 'outdoor') ? winter[1] : (SN[kind] || '');
+    if (note && spName) note = note.replace(/^It /, spName + ' ');
     var MON = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][mo - 1];
     if (cards.length) html += '<section class="mb-pl" aria-labelledby="mb-pl-h"><div class="mb-pl__top"><div><span class="mb-eyebrow">LIVING WITH IT</span><h2 class="mb-h2" id="mb-pl-h">What this tree asks of you</h2></div>' +
       (guide && guideText ? '<a href="' + esc(guide) + '">' + esc(guideText) + ' →</a>' : '') + '</div>' +
@@ -828,8 +845,7 @@
       when = '<div class="mb-pa__col"><span class="mb-eyebrow">FROM OUR HANDS TO YOURS</span><h2 class="mb-h3">When it reaches you</h2><ol class="mb-pa__steps">' +
         '<li><b>Today</b><span>You order.' + (days ? ' Live trees leave us ' + esc(days) + ' only.' : '') + '</span></li>' +
         '<li><b>' + (e.sameDay ? 'Today' : esc(e.dispatchShort)) + '</b><span>A bonsai keeper checks the tree and packs it upright in a box marked as a live plant.</span></li>' +
-        '<li class="is-end"><b>' + esc(e.arriveShort) + '</b><span>It arrives with tracked UK delivery.' + (R.remoteNote ? ' ' + esc(R.remoteNote) : '') + '</span></li></ol>' +
-        (after ? '<p class="mb-pa__tip"><strong>When it arrives:</strong> ' + esc(after[1]) + '</p>' : '') +
+        '<li class="is-end"><b>' + esc(e.arriveShort) + '</b><span>It arrives with tracked UK delivery.</span></li></ol>' +
         '<a class="mb-pa__link" href="' + esc(C.urls.delivery) + '">Delivery and returns →</a></div>';
     }
     html += '<section class="mb-pa"><div class="mb-pa__col"><span class="mb-eyebrow">WHAT ARRIVES</span><h2 class="mb-h3">In the box</h2><ul class="mb-pa__box">' +
@@ -1139,7 +1155,7 @@
     var b = e.target.closest('.mb-hubfilters [data-filter]'); if (!b) return;
     var f = b.getAttribute('data-filter'), root = b.closest('.mb') || D;
     $$('.mb-hubfilters [data-filter]', root).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    $$('.mb-hub [data-group]', root).forEach(function (c) { c.hidden = f !== 'all' && c.getAttribute('data-group') !== f; });
+    $$('.mb-hub [data-group]', root).forEach(function (c) { c.hidden = f !== 'all' && (' ' + c.getAttribute('data-group') + ' ').indexOf(' ' + f + ' ') < 0; });
   });
 
   /* ================= 12. Category page ================= */
@@ -1342,6 +1358,19 @@
     }
   };
 
+  /* ================= teisiniai puslapiai: antraštės kaip drobėje ================= */
+  var LEGAL_T = { 'terms': 'Terms & conditions', 'returns': 'Returns & refunds', 'privacy-policy': 'Privacy policy', 'privacy': 'Privacy policy',
+    'shipping-payment': 'Delivery', 'shipping': 'Delivery', 'about': 'Company information', 'legal-info': 'Company information', 'company-info': 'Company information' };
+  function legalTitle(n) {
+    var pg = document.querySelector('.ec-store__legal-page'); if (!pg) { if ((n || 0) < 12) setTimeout(function () { legalTitle((n || 0) + 1); }, 250); return; }
+    var m = /ec-store__legal-page--([a-z-]+)/.exec(pg.className) || /\/pages\/([a-z-]+)/.exec(location.pathname);
+    var t = m && LEGAL_T[m[1]]; if (!t) return;
+    var h = pg.querySelector('.page-title__name'); if (h && h.textContent !== t) h.textContent = t;
+    var bc = pg.querySelectorAll('.ec-breadcrumbs a, .ec-breadcrumbs span:not([aria-hidden]), .ec-breadcrumbs .breadcrumbs__link'); var last = bc[bc.length - 1];
+    if (last && !last.children.length && /terms|privacy|return|shipping|about|policy|condition|legal/i.test(last.textContent) && last.textContent.trim() !== t) last.textContent = t;
+    if (document.title.indexOf(t) !== 0) document.title = t + ' | MyBonsai';
+  }
+
   /* ================= router ================= */
   var ecwidQueue = [];
   function onEcwid(fn) { if (window.Ecwid && Ecwid.OnAPILoaded) Ecwid.OnAPILoaded.add(fn); else ecwidQueue.push(fn); }
@@ -1361,6 +1390,7 @@
       if (type === 'CATEGORY' && M.category) safe('category', categoryPage)(page);
       if (type === 'CART' && M.cartCheck) safe('cartCheck', cartCheck)();
       if (type === 'CART' && M.cartPlus !== false) safe('cartPlus', CartPlus.start)();
+      if (/legal|terms|privacy|returns|shipping|about/i.test(String(type || '')) || /\/pages\//.test(location.pathname)) { safe('legalTitle', legalTitle)(); setTimeout(safe('legalTitle', legalTitle), 1200); }
       if (type === 'CART' && M.recent) safe('recent', function () { var t = first(C.selectors.cartTop); if (t) Recent.render(0, t.parentNode); })();
       if (/^(ACCOUNT_ROOT|ACCOUNT_SUBSCRIPTION|FAVORITES)$/.test(type || '') && M.account) safe('account', accountPage)();
     });
@@ -1372,6 +1402,8 @@
     if (M.megaMenu) catsReady.then(function () { safe('megaMenu', buildMega)(); setTimeout(safe('megaMenu', buildMega), 1500); });
     if (M.search) safe('search', function () { Search.init(); })();
     if (M.mobileMenu !== false) safe('mobileMenu', MM.init)();
+    safe('faqNav', faqNav)(); setTimeout(safe('faqNav', faqNav), 1500);
+    if (/\/pages\//.test(location.pathname)) { safe('legalTitle', legalTitle)(); setTimeout(safe('legalTitle', legalTitle), 1500); setTimeout(safe('legalTitle', legalTitle), 4000); }
     if (M.headerSearch !== false) { safe('headerSearch', headerSearch)(); setTimeout(safe('headerSearch', headerSearch), 1500); }
     if (M.latest !== false) catsReady.then(function () { safe('latest', latestTrees)(); setTimeout(safe('latest', latestTrees), 1500); });
     if (M.tracking) safe('tracking', function () { Track.init(); })();
@@ -1389,5 +1421,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.8' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.9' };
 })();

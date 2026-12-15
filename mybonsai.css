@@ -1,5 +1,5 @@
 /*!
- * MyBonsai (mybonsai.co.uk) – stiliai / styles  v1.0.8
+ * MyBonsai (mybonsai.co.uk) – stiliai / styles  v1.0.9
  * 1. Spalvos ir šriftai   2. Bendri Ecwid / Instant Site stiliai
  * 3. Parduotuvė (prekių tinklelis, prekė, filtrai, krepšelis)
  * 4. Homepage ir puslapių sekcijos (mb-*)   5. JS moduliai   6. Telefonas
@@ -805,7 +805,6 @@ html:root.mb-has-hsearch .ins-header__logo img { max-width: none !important; obj
 :root .ec-size .ec-wrapper .form-control--primary .form-control__button-svg,
 :root .ec-size .ec-wrapper .form-control--primary .form-control__button-svg svg { color: var(--mb-cream) !important; fill: currentColor; }
 
-
 /* ---------- 8. Kategorijų puslapiai pagal drobę (v1.0.3) ---------- */
 :root .ins-tile--product-browser, :root .ins-tile--product-browser .ins-tile__wrap { background: var(--mb-bg) !important; }
 :root .ecwid-productBrowser, :root .ec-size .ec-wrapper .ec-store { background: transparent !important; }
@@ -901,7 +900,6 @@ html:root:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard) .g
   :root .ec-size .ec-wrapper .mb-catdesc .mb-seo > h2 { font-size: 28px; margin-bottom: 14px; }
 }
 
-
 /* ---------- 9. Prekės puslapis pagal drobę (v1.0.5) ---------- */
 @media (min-width: 1024px) {
   :root .ec-size .ec-wrapper .ec-store__product-page .product-details__gallery { width: 55% !important; max-width: none !important; }
@@ -983,7 +981,6 @@ html:root.mb-pd-open .ec-size .ec-wrapper .product-details__sidebar .collapsible
 :root .ec-size .ec-wrapper .mb-pdet td, :root .ec-size .ec-wrapper .mb-pdet th { padding: 8px 10px; border-bottom: 1px solid var(--mb-line); text-align: left; }
 :root .ec-size .ec-wrapper .mb-h2wrap { font: inherit !important; font-family: var(--mb-sans) !important; font-weight: 400 !important; letter-spacing: normal !important; margin: 0 !important; padding: 0 !important; color: inherit !important; text-transform: none !important; }
 
-
 /* ---------- 10. Dovanų kortelės puslapis pagal drobę (v1.0.6) ---------- */
 html:root.mb-gift .ec-size .ec-wrapper .details-gallery__wrap, html:root.mb-gift .ec-size .ec-wrapper .details-gallery__thumbs { display: none !important; }
 :root .ec-size .ec-wrapper .mb-gcardp { display: flex; align-items: center; justify-content: center; padding: 64px 48px; background: #F7E6E4; border-radius: var(--mb-radius); }
@@ -1022,7 +1019,6 @@ html:root.mb-gift .ec-size .ec-wrapper .product-details__sidebar .collapsible-se
   html:root.mb-gift .ec-size .ec-wrapper h1.product-details__product-title { font-size: 34px !important; }
   :root .mb-gifttrees { padding: 32px 0 48px; }
 }
-
 /* ---------- v1.0.7: mega meniu, paieškos pasiūlymai ir mobilus meniu pagal drobę ---------- */
 /* Mega meniu: kortelė per 1280px, kaip drobėje */
 :root .mb-mega { background: transparent; border: 0; box-shadow: none; }
@@ -1133,7 +1129,6 @@ html:root.mb-mm-open, html:root.mb-mm-open body { overflow: hidden !important; }
 @media (min-width: 1024px) { :root .mb-mm { display: none !important; } }
 :root .ins-header a.mb-mega-on { position: relative; box-shadow: none; }
 :root .ins-header a.mb-mega-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: #840B14; border-radius: 1px; }
-
 /* ---------- v1.0.7: krepšelis pagal drobę ---------- */
 /* Krepšelio ženkliukas antraštėje: kontūrinis maišelis + raudonas skaičius */
 :root .ins-header__icon--cart .ins-cart-has-good { display: none !important; }
@@ -1168,7 +1163,6 @@ html:root.mb-p-cart .ec-size .ec-wrapper .grid__products .grid-product { width: 
   html:root.mb-p-cart .ec-size .ec-wrapper .grid__products { margin: 0 -6px !important; }
   html:root.mb-p-cart .ec-size .ec-wrapper .ec-cart-item__title { font-size: 18px !important; }
 }
-
 /* ---------- v1.0.7: paieškos rezultatai ir „nieko nerasta“ pagal drobę ---------- */
 html:root.mb-srch .ec-size .ec-wrapper .ec-store__search-page .ec-page-title { display: none !important; }
 html:root.mb-srch .ec-size .ec-wrapper .ec-store__search-page .grid-product.mb-artcard { display: none !important; }
@@ -1287,7 +1281,6 @@ html:root.mb-srch-empty .ec-size .ec-wrapper .ec-store__search-page > :not(.mb) 
   :root .ec-size .ec-wrapper .mb-nores .mb-latest__cta { font-size: 13px !important; padding: 12px 6px !important; }
 }
 :root .ec-size .ec-wrapper .mb-nores .mb-latest__body h3 a { font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
-
 /* ---------- v1.0.8: medžio prekės puslapis pagal drobės 1 variantą („Tree passport“) ---------- */
 @media (min-width: 1024px) {
   html:root.mb-pd-v1 .ec-size .ec-wrapper .ec-store__product-page .product-details__gallery { width: 47% !important; }
@@ -1398,4 +1391,101 @@ html:root.mb-pd-v1 .ec-size .ec-wrapper .mb-delivery { background: #E4EADF; bord
   :root .ec-size .ec-wrapper .mb-po__card { flex: 0 0 calc(50% - 6px); max-width: calc(50% - 6px); }
   :root .ec-size .ec-wrapper .mb-po__body strong { font-size: 16px; }
   :root .ec-size .ec-wrapper .mb-pguide__img { width: 96px; }
+}
+/* v1.0.9: arčiau drobės – platesnis puslapis, mažiau Ecwid priedų, galerija kaip drobėje */
+@media (min-width: 1024px) {
+  html:root.mb-pd-v1 .ins-tile--product-browser .ins-tile__wrap { max-width: 1280px !important; margin-top: 28px !important; }
+}
+@media (max-width: 1023px) { html:root.mb-pd-v1 .ins-tile--product-browser .ins-tile__wrap { margin-top: 16px !important; } }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .product-details__navigation { display: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .product-details__product-price-taxes { display: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .product-details__product-title-wrapper .extra-actions-wrapper__actions { display: none !important; }
+:root .ec-size .ec-wrapper .mb-pvat { margin-left: 12px; font: 400 14px var(--mb-sans) !important; color: #5E5650 !important; letter-spacing: 0; }
+html:root.mb-pd-instock .ec-size .ec-wrapper .details-product-purchase__place { display: none !important; }
+:root .ec-size .ec-wrapper .mb-pstock { margin: 0 0 12px; font: 700 16px var(--mb-sans); color: #26211F; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .mb-asknote { display: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .mb-delivery small { display: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .ec-breadcrumbs a, html:root.mb-pd-v1 .ec-size .ec-wrapper .ec-breadcrumbs .breadcrumbs__link { color: #5E5650 !important; text-decoration: underline; text-underline-offset: 3px; }
+:root .ec-size .ec-wrapper .mb-bcname { display: inline-flex; gap: 8px; margin-left: 8px; font-size: 14px; color: #26211F; font-weight: 600; }
+:root .ec-size .ec-wrapper .mb-bcname > span:first-child { color: #5E5650; font-weight: 400; }
+/* Galerija: kvadratinis baltas laukas ir 4 vienodos miniatiūros po juo */
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__main-image-wrapper { background: #FFFFFF; border: 1px solid #E5DCCB; border-radius: 12px; overflow: hidden; }
+@media (min-width: 1024px) {
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs { display: flex !important; justify-content: flex-start !important; gap: 12px; width: 100% !important; margin: 12px 0 0 !important; padding: 0 !important; transform: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb { flex: 0 0 calc(25% - 9px) !important; width: calc(25% - 9px) !important; max-width: none !important; height: auto !important; aspect-ratio: 1 / 1; margin: 0 !important; border-radius: 8px; overflow: hidden; background: #FFFFFF; border: 1px solid #E5DCCB; box-sizing: border-box; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb--active { border: 2px solid #112F14; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb img { width: 100% !important; height: 100% !important; object-fit: contain; }
+}
+/* „Living with it“ per visą plotį, kaip drobėje */
+:root .ec-size .ec-wrapper .mb-pl { border-radius: 0; padding: 64px 0; box-shadow: 0 0 0 100vmax #EFE7D6; clip-path: inset(0 -100vmax); }
+@media (max-width: 767px) { :root .ec-size .ec-wrapper .mb-pl { padding: 36px 0; border-radius: 0; } }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .mb-delivery { padding: 14px 16px !important; margin: 16px 0 0 !important; align-items: center; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .mb-pfull { margin-top: 48px; }
+/* ---------- v1.0.9: 7 etapo puslapiai (Our story, FAQ, Contact, Care guides) pagal drobę ---------- */
+:root .mb-p7 { font-family: var(--mb-sans); color: #26211F; }
+:root .mb-p7 img { max-width: none; }
+:root .mb-p7 picture { display: contents; }
+:root .mb-p7 summary { list-style-position: outside; }
+:root .mb-faqnav a.is-on { background: #112F14 !important; color: #F3EBD3 !important; }
+:root .mb-faqnav a:not(.is-on) { background: transparent !important; color: #26211F !important; }
+:root .mb-faqnav a:not(.is-on):hover { background: #EFE7D6 !important; }
+:root .mb-p7 .mb-hubfilters button { border: 1px solid #DDD3C2; background: #FBF8F2; color: #26211F; }
+:root .mb-p7 .mb-hubfilters button[aria-pressed="true"] { background: #112F14; border-color: #112F14; color: #F3EBD3; }
+:root .mb-p7 .mb-hub [hidden] { display: none !important; }
+:root .mb-p7 a.mb-p7-card:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1023px) {
+  :root .mb-p7 .mb-p7-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  :root .mb-faqnav { position: static !important; flex-direction: row !important; flex-wrap: wrap; }
+}
+@media (max-width: 767px) {
+  :root .mb-p7 .mb-p7-pad { padding-left: 20px !important; padding-right: 20px !important; }
+  :root .mb-p7 .mb-p7-hero .mb-p7-pad { padding-top: 72px !important; padding-bottom: 64px !important; }
+  :root .mb-p7 .mb-p7-g3 { grid-template-columns: 1fr !important; }
+  :root .mb-p7 .mb-hub.mb-p7-g4 { gap: 28px 14px !important; }
+  :root .mb-p7 .mb-p7-h1xl { font-size: 46px !important; }
+  :root .mb-p7 .mb-p7-h1 { font-size: 38px !important; }
+  :root .mb-p7 .mb-p7-h2l { font-size: 32px !important; }
+  :root .mb-p7 .mb-p7-quote { font-size: 28px !important; }
+  :root .mb-p7 .mb-p7-card span:last-child { font-size: 18px !important; }
+}
+@media (max-width: 479px) { :root .mb-p7 .mb-p7-g4:not(.mb-hub) { grid-template-columns: 1fr !important; } }
+/* ---------- v1.0.9: teisiniai puslapiai (Ecwid Legal) ir Cookie policy pagal drobės Legal šabloną ---------- */
+:root .ins-tile--product-browser .ins-tile__wrap:has(.ec-store__legal-page) { max-width: 1280px; margin-top: 32px; }
+:root .ec-size .ec-wrapper .ec-store__legal-page .ec-breadcrumbs { font-size: 14px; color: #5E5650; margin: 0 !important; padding: 0; }
+:root .ec-size .ec-wrapper .ec-store__legal-page .breadcrumbs__link--last { color: #26211F !important; font-weight: 600; }
+:root .ec-size .ec-wrapper .ec-store__legal-page .ec-breadcrumbs a { color: #5E5650; }
+:root .ec-size .ec-wrapper .ec-store__legal-page .ec-page-title { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 26px; margin: 0 0 8px !important; padding: 0; }
+:root .ec-size .ec-wrapper .ec-store__legal-page .page-title__name { margin: 0; font-family: var(--mb-serif); font-weight: 600; font-size: 52px; line-height: 1.04; letter-spacing: -0.015em; color: #26211F; text-align: left; }
+:root .ec-size .ec-wrapper .ec-store__legal-page .ec-page-links { display: none !important; }
+:root .ec-size .ec-wrapper .mb-legal2, :root .mb-legalpage .mb-legal2 { max-width: 820px; font-family: var(--mb-sans); font-size: 16px; line-height: 1.6; color: #4A433E; padding-bottom: 72px; }
+:root .ec-size .ec-wrapper .mb-legal2 > *, :root .mb-legalpage .mb-legal2 > * { margin: 0; }
+:root .ec-size .ec-wrapper .mb-legal2 > * + *, :root .mb-legalpage .mb-legal2 > * + * { margin-top: 26px; }
+:root .ec-size .ec-wrapper .mb-legal2 > h2 + p, :root .ec-size .ec-wrapper .mb-legal2 > p + p, :root .mb-legalpage .mb-legal2 > h2 + p, :root .mb-legalpage .mb-legal2 > p + p { margin-top: 10px; }
+:root .ec-size .ec-wrapper .mb-legal2 p, :root .mb-legalpage .mb-legal2 p { font-size: 16px; line-height: 1.6; color: #4A433E; }
+:root .ec-size .ec-wrapper .mb-legal2 a, :root .mb-legalpage .mb-legal2 a { color: #26211F; text-decoration: underline; text-underline-offset: 2px; }
+:root .ec-size .ec-wrapper .mb-legal2 h2, :root .mb-legalpage .mb-legal2 h2 { font-family: var(--mb-serif); font-weight: 600; font-size: 24px; line-height: 1.15; letter-spacing: 0; color: #26211F; text-transform: none; }
+:root .ec-size .ec-wrapper .mb-legal2 > .mb-legal__upd, :root .mb-legalpage .mb-legal2 > .mb-legal__upd { margin: 0; font-size: 14px !important; line-height: 1.5; color: #5E5650 !important; }
+:root .ec-size .ec-wrapper .mb-legal2 > .mb-legal__upd + *, :root .mb-legalpage .mb-legal2 > .mb-legal__upd + * { margin-top: 26px; }
+:root .ec-size .ec-wrapper .mb-legal__short, :root .mb-legalpage .mb-legal__short { display: flex; gap: 14px; align-items: flex-start; background: #FBF8F2; border: 1px solid #E5DCCB; border-radius: 10px; padding: 22px 24px; }
+:root .ec-size .ec-wrapper .mb-legal__short img, :root .mb-legalpage .mb-legal__short img { width: 28px; height: 28px; flex: none; margin: 0; }
+:root .ec-size .ec-wrapper .mb-legal__short > div, :root .mb-legalpage .mb-legal__short > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+:root .ec-size .ec-wrapper .mb-legal__lbl, :root .mb-legalpage .mb-legal__lbl { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: #6B5D22; text-transform: uppercase; }
+:root .ec-size .ec-wrapper .mb-legal__short p, :root .mb-legalpage .mb-legal__short p { margin: 0; font-size: 17px; line-height: 1.6; color: #26211F; }
+:root .ec-size .ec-wrapper .mb-legal__tbl, :root .mb-legalpage .mb-legal__tbl { overflow-x: auto; border: 1px solid #E5DCCB; border-radius: 10px; }
+:root .ec-size .ec-wrapper .mb-legal__tbl table, :root .mb-legalpage .mb-legal__tbl table { width: 100%; margin: 0; border-collapse: collapse; background: #FFFFFF; font-size: 15px; }
+:root .ec-size .ec-wrapper .mb-legal__tbl th, :root .ec-size .ec-wrapper .mb-legal__tbl td, :root .mb-legalpage .mb-legal__tbl th, :root .mb-legalpage .mb-legal__tbl td { text-align: left; vertical-align: top; padding: 14px 16px; border: 0; border-top: 1px solid #E5DCCB; font-size: 15px; line-height: 1.5; color: #26211F; }
+:root .ec-size .ec-wrapper .mb-legal__tbl thead th, :root .mb-legalpage .mb-legal__tbl thead th { padding: 12px 16px; border-top: 0; background: #F1EADC; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+:root .ec-size .ec-wrapper .mb-legal__tbl tbody tr:first-child > *, :root .mb-legalpage .mb-legal__tbl tbody tr:first-child > * { border-top: 0; }
+:root .ec-size .ec-wrapper .mb-legal__tbl thead + tbody tr:first-child > *, :root .mb-legalpage .mb-legal__tbl thead + tbody tr:first-child > * { border-top: 1px solid #E5DCCB; }
+:root .ec-size .ec-wrapper .mb-legal__tbl th[scope="row"], :root .mb-legalpage .mb-legal__tbl th[scope="row"] { width: 50%; padding: 14px 18px; background: #FBF8F2; font-weight: 700; }
+:root .ec-size .ec-wrapper .mb-legal__tbl th[scope="row"] + td, :root .mb-legalpage .mb-legal__tbl th[scope="row"] + td { padding: 14px 18px; }
+:root .mb-legal__btn { align-self: flex-start; display: inline-flex !important; align-items: center; gap: 10px; background: #112F14; color: #F3EBD3 !important; text-decoration: none !important; font-weight: 700; font-size: 16px; padding: 16px 30px; border-radius: 999px; }
+:root .mb-legal__btn:hover { background: #1C4220; color: #F3EBD3; }
+:root .mb-legalpage .mb-legal2 { padding-bottom: 0; }
+:root .mb-legalpage .mb-legal2 > .mb-legal__btn { margin-top: 26px; }
+@media (max-width: 767px) {
+  :root .ins-tile--product-browser .ins-tile__wrap:has(.ec-store__legal-page) { margin-top: 16px; }
+  :root .ec-size .ec-wrapper .ec-store__legal-page .page-title__name { font-size: 38px; }
+  :root .ec-size .ec-wrapper .mb-legal__short, :root .mb-legalpage .mb-legal__short { padding: 18px; }
+  :root .ec-size .ec-wrapper .mb-legal__tbl th[scope="row"], :root .mb-legalpage .mb-legal__tbl th[scope="row"] { width: 42%; }
 }
