@@ -537,6 +537,64 @@
     });
   }
 
+  /* Product page per canvas: care at a glance, specs, details (species data can be overridden in config: C.care) */
+  var CARE = Object.assign({
+    'chinese-elm': ['Bright window or sheltered garden', 'When the top of the soil feels dry', 'Indoors, or outside with frost protection', 'chinese-elm-bonsai-care'],
+    'ficus': ['Bright window, no hot midday sun', 'When the top of the soil feels dry', 'Indoors all year, away from radiators', 'ficus-bonsai-care'],
+    'carmona': ['The brightest window you have', 'Keep evenly moist, never soggy', 'Indoors, above 12 °C', 'carmona-bonsai-care'],
+    'zanthoxylum': ['Bright window', 'When the top of the soil feels dry', 'Indoors, above 10 °C', 'zanthoxylum-bonsai-care'],
+    'araucaria': ['Bright, indirect light', 'Keep lightly moist', 'Indoors, cool and bright', ''],
+    'ligustrum': ['Bright window or garden', 'When the top of the soil feels dry', 'Outdoors with frost shelter, or indoors', ''],
+    'japanese-maple': ['Morning sun, afternoon shade', 'Keep moist, daily in summer', 'Outdoors, shelter the pot from hard frost', 'japanese-maple-bonsai-care'],
+    'juniper': ['Full sun, outdoors', 'When the top of the soil feels dry', 'Outdoors all year, hardy', 'juniper-bonsai-care'],
+    'pine': ['Full sun, outdoors', 'Let the top dry slightly between waterings', 'Outdoors all year, hardy', ''],
+    'ginkgo': ['Sun or part shade, outdoors', 'Keep moist in summer', 'Outdoors, bare in winter', ''],
+    'buxus': ['Part shade, outdoors', 'Keep lightly moist', 'Outdoors, hardy', '']
+  }, C.care || {});
+  var PI = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+    snow: '<path d="M12 2v20M4.9 7l14.2 10M4.9 17l14.2-10"/>',
+    leaf: I.leaf, box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+  };
+  function productPlus(p, sp, one) {
+    var side = $('.product-details__sidebar'), titleW = $('.product-details__product-title-wrapper') || first(C.selectors.productTitle);
+    if (!side || !titleW || $('.mb-pbadge')) return;
+    H.classList.add('mb-pd'); if (one) H.classList.add('mb-pd-one');
+    var type = attr(p, C.attributes.treeType), sold = !inStock(p);
+    if (type) titleW.parentNode.insertBefore(el('<span class="mb mb-dyn mb-pbadge' + (one ? ' is-one' : '') + '">' + (one ? (sold ? 'ONE OF A KIND · SOLD' : 'ONE OF A KIND · ONLY 1') : 'SMALL BATCH') + '</span>'), titleW);
+    var latin = attr(p, C.attributes.latin) || p.subtitle || '', age = attr(p, C.attributes.age), where = attr(p, C.attributes.where);
+    var meta = [age ? 'approx. ' + age.replace(/^approx\.?\s*/i, '') + ' old' : '', where ? where.toLowerCase() + ' tree' : ''].filter(Boolean);
+    if (latin || meta.length) titleW.parentNode.insertBefore(el('<p class="mb mb-dyn mb-pmeta">' + (latin ? '<i>' + esc(latin) + '</i>' : '') + (latin && meta.length ? ' · ' : '') + esc(meta.join(' · ')) + '</p>'), titleW.nextSibling);
+    var priceRow = $('.product-details__product-price-row');
+    if (type && priceRow) priceRow.parentNode.insertBefore(el('<div class="mb mb-dyn mb-ppromise"><img src="' + esc((C.footer.logo || '').replace(/[^/]+$/, 'seal-red.png')) + '" alt="" width="46" height="46">' +
+      (one ? '<span><b>The tree you see is the tree you get.</b> A bonsai keeper checks it and packs it by hand before it leaves us.</span>' : '<span><b>Grown in a small batch.</b> Yours will be very like the one shown, but never identical.</span>') + '</div>'), priceRow.nextSibling);
+    var gal = $('.details-gallery__wrap-inner') || $('.product-details__gallery');
+    if (type && gal) gal.appendChild(el('<div class="mb mb-dyn mb-pgnote">' + ico(PI.camera, 22) + (one ? '<span>These are photos of <b>this exact tree</b>. Want another angle? <a href="#" data-mb-ask>Ask us</a> and we will photograph it for you.</span>' :
+      '<span><b>Typical tree shown.</b> Trees in this batch vary slightly in shape and size.</span>') + '</div>'));
+    var panel = $('.product-details__action-panel') || $('.details-product-purchase');
+    var key = sp && sp.slug, care = key && CARE[key];
+    var html = '';
+    if (care) {
+      var lvl = attr(p, C.attributes.care) || attr(p, 'Care level');
+      html += '<div class="mb-glance" aria-label="Care at a glance">' + [[PI.sun, 'LIGHT', care[0]], [PI.drop, 'WATER', care[1]], [PI.snow, 'WINTER', care[2]], [PI.leaf, 'LEVEL', lvl ? (/beginner/i.test(lvl) ? 'Beginner friendly' : lvl) : '']].filter(function (x) { return x[2]; }).map(function (x) {
+        return '<div>' + ico(x[0], 22) + '<small>' + x[1] + '</small><span>' + esc(x[2]) + '</span></div>'; }).join('') + '</div>';
+    }
+    var specs = [['SPECIES', attr(p, C.attributes.species)], ['AGE', age ? 'Approx. ' + age.replace(/^approx\.?\s*/i, '') : ''], ['HEIGHT', attr(p, C.attributes.height)], ['WHERE IT LIVES', where]].filter(function (x) { return x[1]; });
+    if (specs.length > 1) html += '<dl class="mb-specs">' + specs.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
+    if (html && panel) panel.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pcare">' + html + '</div>'), panel.nextSibling);
+    var descSec = $('.product-details__sidebar .collapsible-section');
+    if (descSec) {
+      H.classList.add('mb-pd-open');
+      var t = $('.collapsible-section__title', descSec); if (t) t.textContent = 'About this tree';
+      var host = descSec.parentNode, guide = care && care[3] ? (C.storeBase || '/products') + '/' + care[3] : (where && /out/i.test(where) && !/in/i.test(where) ? (C.storeBase || '/products') + '/outdoor-bonsai-winter-uk' : (C.storeBase || '/products') + '/indoor-bonsai-light');
+      var more = (type ? '<details class="mb-pdet"><summary>Care</summary><p>' + (care ? esc(care[0]) + '. Water ' + esc(care[1].charAt(0).toLowerCase() + care[1].slice(1)) + '. ' : '') + '<a href="' + esc(guide) + '">Read the full ' + esc(sp ? (sp.inText || sp.name.toLowerCase()) : 'bonsai') + ' care guide</a>.</p></details>' : '') +
+        '<details class="mb-pdet"><summary>What is in the box</summary><p>' + (type ? 'Your tree in its pot, packed upright in a sturdy box marked as a live plant, so it arrives settled.' : 'Your order, carefully packed in a sturdy box.') + '</p></details>' +
+        '<details class="mb-pdet"><summary>Delivery and returns</summary><p>Tracked UK delivery. We dispatch Monday to Wednesday, so trees never wait in a depot over the weekend. <a href="' + esc(C.urls.delivery) + '">Delivery</a> · <a href="' + esc(C.urls.returns) + '">Returns</a></p></details>';
+      host.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pdets">' + more + '</div>'), host.nextSibling);
+    }
+  }
+
   function productPage(page) {
     var id = Number(page.productId);
     if (H.classList.contains('mb-article')) return;
@@ -551,6 +609,8 @@
         var one = attr(p, C.attributes.treeType).toLowerCase() === String(C.attributes.oneOfAKind).toLowerCase();
         var after = anchor;
         function put(node) { after.parentNode.insertBefore(node, after.nextSibling); after = node; }
+        if (M.productPlus !== false) safe('productPlus', productPlus)(p, sp, one);
+        if (inStock(p)) { put(el('<button type="button" class="mb-dyn mb-askbtn mb-askbtn--big" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this tree</button>')); put(el('<p class="mb-dyn mb-asknote">Email a bonsai keeper · ' + esc((C.contact.replyNote || '').replace(/^A bonsai keeper replies /i, 'replies ')) + '</p>')); }
         if (inStock(p)) {
           var dl = el(deliveryHtml()); put(dl);
           clearInterval(deliveryTimer);
@@ -563,7 +623,7 @@
           if (M.follow) panel.appendChild(followCta(sp));
           put(panel);
         }
-        var ask = el('<button type="button" class="mb-dyn mb-askbtn" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this tree</button>'); put(ask);
+        if (!inStock(p)) { var ask = el('<button type="button" class="mb-dyn mb-askbtn" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this tree</button>'); put(ask); }
         if (inStock(p) && M.sticky) Sticky.init(p);
       });
       if (M.recent) Recent.render(id);
@@ -714,7 +774,7 @@
       Grid.run();
       if (Grid.obs) return;
       var root = $('.ec-store') || D.body;
-      Grid.obs = new MutationObserver(debounce(function () { if (/mb-p-(category|search)/.test(H.className)) Grid.run(); }, 200));
+      Grid.obs = new MutationObserver(debounce(function () { if (/mb-p-(category|search|product)/.test(H.className)) Grid.run(); }, 200));
       Grid.obs.observe(root, { childList: true, subtree: true });
     },
     run: function () {
@@ -887,8 +947,8 @@
     log('page', page);
     clearDyn(); Sticky.destroy(); closeSheet(); window.__mbProduct = null;
     var type = page && page.type;
-    H.className = H.className.replace(/\bmb-p-[a-z_]+\b/g, '').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
-    if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH')) catsReady.then(function () { safe('grid', Grid.watch)(); });
+    H.className = H.className.replace(/\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
+    if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT')) catsReady.then(function () { safe('grid', Grid.watch)(); });
     catsReady.then(function () {
       var a = M.articles ? safe('articles', articlesOnPage)(page) : null;
       return (a && a.then) ? a : [];
@@ -925,5 +985,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.4' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.5' };
 })();
