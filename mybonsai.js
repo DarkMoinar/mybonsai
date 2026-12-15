@@ -690,16 +690,76 @@
     if (seo && grid) { var wrap = el('<div class="mb mb-dyn mb-catdesc"></div>'); wrap.appendChild(seo); grid.parentNode.insertBefore(wrap, grid.nextSibling); }
     if (cid && cid === Number(CID.bonsaiTrees) && CC.speciesPills) {
       H.classList.add('mb-cat-trees'); if (CC.hideSubcategoryTiles) H.classList.add('mb-hide-subcats');
-      var pills = el('<nav class="mb mb-dyn mb-pills mb-catpills" aria-label="Species">' + (C.species || []).filter(spLive).map(function (s) { return '<a class="mb-pill" href="' + esc(s.url) + '">' + esc(s.name) + '</a>'; }).join('') + '</nav>');
-      var anchor = first(C.selectors.subcategories) || grid;
-      if (anchor) anchor.parentNode.insertBefore(pills, anchor);
+      var pills = el('<nav class="mb mb-dyn mb-catpills" aria-label="Bonsai by species"><span class="mb-catpills__label">By species</span>' + (C.species || []).filter(spLive).map(function (s) { return '<a class="mb-pill" href="' + esc(s.url) + '">' + esc(s.name) + '</a>'; }).join('') + '</nav>');
+      var dsc = first(C.selectors.categoryDescription), anchor = first(C.selectors.subcategories) || grid;
+      if (dsc && dsc.parentNode) dsc.parentNode.insertBefore(pills, dsc.nextSibling); else if (anchor) anchor.parentNode.insertBefore(pills, anchor);
     }
     var sp = speciesBy('categoryId', cid);
+    var treeCat = [CID.bonsaiTrees, CID.indoor, CID.outdoor, CID.beginners, CID.specimen].map(Number).indexOf(cid) > -1 || !!sp;
+    if (treeCat && grid && M.finder !== false && CC.finderBanner !== false) {
+      var fb = el('<div class="mb mb-dyn mb-findband"><div><strong>Still not sure which one?</strong><span>Three quick questions and we will narrow it down for you.</span></div><a class="mb-btn mb-btn--gold" href="' + esc(C.urls.finder) + '">Find my tree</a></div>');
+      grid.parentNode.insertBefore(fb, grid.nextSibling);
+      var cd = $('.mb-catdesc'); if (cd && cd.previousSibling !== fb) fb.parentNode.insertBefore(fb, cd);
+    }
     if (sp && CC.followOnSpecies && M.follow && grid) {
       var box = el('<div class="mb-dyn"></div>'); box.appendChild(followCta(sp, 'mb-follow--band'));
       var ref = $('.mb-catdesc') || grid; ref.parentNode.insertBefore(box, ref.nextSibling);
     }
   }
+
+  /* ================= 12b. Product cards in category and search grids (canvas: badge, meta line, button) ================= */
+  var Grid = {
+    obs: null, busy: false,
+    watch: function () {
+      Grid.run();
+      if (Grid.obs) return;
+      var root = $('.ec-store') || D.body;
+      Grid.obs = new MutationObserver(debounce(function () { if (/mb-p-(category|search)/.test(H.className)) Grid.run(); }, 200));
+      Grid.obs.observe(root, { childList: true, subtree: true });
+    },
+    run: function () {
+      if (H.classList.contains('mb-artcat')) return;
+      var cards = $$('.grid-product').filter(function (c) { return !c.getAttribute('data-mb') && !c.classList.contains('mb-artcard'); });
+      if (!cards.length) return;
+      var ids = [];
+      cards.forEach(function (c) { c.setAttribute('data-mb', '1'); var w = $('[data-product-id]', c); var id = w && Number(w.getAttribute('data-product-id')); if (id) ids.push(id); });
+      if (!ids.length) return;
+      api('products', { productId: ids.join(','), limit: 100, responseFields: LFIELDS }).then(function (d) {
+        var by = {}; ((d && d.items) || []).forEach(function (p) { by[p.id] = p; });
+        cards.forEach(function (c) { var w = $('[data-product-id]', c); var p = w && by[Number(w.getAttribute('data-product-id'))]; if (p) Grid.card(c, p); });
+      }).catch(function (e) { cards.forEach(function (c) { c.removeAttribute('data-mb'); }); log('grid', e); });
+    },
+    card: function (c, p) {
+      if (hasCat(p, CID.careGuides)) return;
+      var type = attr(p, C.attributes.treeType).toLowerCase(), one = type === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
+      var sold = !inStock(p), simple = !(p.options && p.options.length) && !one;
+      c.classList.add('mb-card');
+      var img = $('.grid-product__image', c);
+      if (img && type && !$('.mb-gbadge', img)) img.appendChild(el('<span class="mb-gbadge' + (one ? ' is-one' : '') + '">' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</span>'));
+      if (img && sold && one && !$('.mb-gsold', img)) img.appendChild(el('<span class="mb-gsold">SOLD · FOUND ITS HOME</span>'));
+      var where = attr(p, C.attributes.where), age = attr(p, C.attributes.age), h = attr(p, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '');
+      var meta = [where, age ? 'approx. ' + age.replace(/years?/i, 'yrs') : '', h].filter(Boolean).join(' · ');
+      var title = $('.grid-product__title', c);
+      if (meta && title && !$('.mb-gmeta', c)) title.parentNode.insertBefore(el('<div class="mb-gmeta">' + esc(meta) + '</div>'), title.nextSibling);
+      if (meta) c.classList.add('mb-card--meta');
+      var price = $('.grid-product__price', c) || title;
+      if (price && !$('.mb-gcta', c)) {
+        var cta = sold ? '<a class="mb-gcta is-sold" href="' + esc(p.url) + '">' + (one ? 'Found its home' : 'Out of stock') + '</a>' :
+          simple ? '<button type="button" class="mb-gcta" data-mb-add="' + p.id + '">Add to basket</button>' :
+          '<a class="mb-gcta" href="' + esc(p.url) + '">' + (one ? 'View this tree' : 'Choose options') + '</a>';
+        var node = el(cta); price.parentNode.insertBefore(node, price.nextSibling);
+        if (node.hasAttribute('data-mb-add')) node.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (!(window.Ecwid && Ecwid.Cart && Ecwid.Cart.addProduct)) { go(p.url); return; }
+          node.disabled = true; node.textContent = 'Adding…';
+          Ecwid.Cart.addProduct({ id: p.id, quantity: 1, callback: function (ok) {
+            if (!ok) { go(p.url); return; }
+            var a = el('<a class="mb-gcta is-added" href="' + esc((C.storeBase || '/products') + '/cart') + '">Added ✓ View basket</a>'); node.replaceWith(a);
+          } });
+        });
+      }
+    }
+  };
 
   /* ================= 13. Account pages ================= */
   function accountPage() {
@@ -827,6 +887,8 @@
     log('page', page);
     clearDyn(); Sticky.destroy(); closeSheet(); window.__mbProduct = null;
     var type = page && page.type;
+    H.className = H.className.replace(/\bmb-p-[a-z_]+\b/g, '').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
+    if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH')) catsReady.then(function () { safe('grid', Grid.watch)(); });
     catsReady.then(function () {
       var a = M.articles ? safe('articles', articlesOnPage)(page) : null;
       return (a && a.then) ? a : [];
@@ -863,5 +925,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.1' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.3' };
 })();

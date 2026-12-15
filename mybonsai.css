@@ -1,5 +1,5 @@
 /*!
- * MyBonsai (mybonsai.co.uk) – stiliai / styles  v1.0.1
+ * MyBonsai (mybonsai.co.uk) – stiliai / styles  v1.0.3
  * 1. Spalvos ir šriftai   2. Bendri Ecwid / Instant Site stiliai
  * 3. Parduotuvė (prekių tinklelis, prekė, filtrai, krepšelis)
  * 4. Homepage ir puslapių sekcijos (mb-*)   5. JS moduliai   6. Telefonas
@@ -609,6 +609,9 @@ section[aria-labelledby="mb-why-h"] .mb-seal__steps li { grid-template-columns: 
 section[aria-labelledby="mb-why-h"] .mb-seal__steps b { font-size: 22px; color: #6B5D22; }
 section[aria-labelledby="mb-why-h"] .mb-seal__note { padding: 0; border: 0; background: none; color: var(--mb-muted); }
 
+section[aria-labelledby="mb-why-h"] .mb-seal__img { background: #EFE7D6; }
+section[aria-labelledby="mb-why-h"] .mb-seal__img img { transform: scale(1.5); transform-origin: 64% 82%; }
+
 /* 03b Naujausi medžiai */
 .mb-latest-sec { padding: 24px 0 96px; }
 .mb-latest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
@@ -747,6 +750,7 @@ section[aria-labelledby="mb-care-h"] .mb-care__card .mb-h3 { color: var(--mb-cre
   section[aria-labelledby="mb-gift-h"], section[aria-labelledby="mb-story-h"], section[aria-labelledby="mb-care-h"] { padding: 32px 0; }
   section[aria-labelledby="mb-gift-h"] .mb-two, section[aria-labelledby="mb-story-h"] .mb-two { gap: 14px; }
   section[aria-labelledby="mb-gift-h"] .mb-two__img { aspect-ratio: auto; height: 200px; }
+  section[aria-labelledby="mb-gift-h"] .mb-two__img img { object-position: 70% center; }
   section[aria-labelledby="mb-gift-h"] ul.mb-small, section[aria-labelledby="mb-gift-h"] .mb-btn--line { display: none !important; }
   section[aria-labelledby="mb-gift-h"] .mb-two > div:not(.mb-two__img) { display: flex; flex-direction: column; }
   section[aria-labelledby="mb-gift-h"] .mb-two > div:not(.mb-two__img) > .mb-pills:first-of-type { order: 9; margin-top: 16px; }
@@ -796,3 +800,99 @@ section[aria-labelledby="mb-care-h"] .mb-care__card .mb-h3 { color: var(--mb-cre
 .ec-size .ec-wrapper .form-control--primary .form-control__button-text,
 .ec-size .ec-wrapper .form-control--primary .form-control__button-svg,
 .ec-size .ec-wrapper .form-control--primary .form-control__button-svg svg { color: var(--mb-cream) !important; fill: currentColor; }
+
+
+/* ---------- 8. Kategorijų puslapiai pagal drobę (v1.0.3) ---------- */
+.ins-tile--product-browser, .ins-tile--product-browser .ins-tile__wrap { background: var(--mb-bg) !important; }
+.ecwid-productBrowser, .ec-size .ec-wrapper .ec-store { background: transparent !important; }
+/* Kelias (be „Store“), šūkis, antraštė, įžanga */
+.ec-size .ec-wrapper .ec-breadcrumbs a.breadcrumbs__link[href$="/products"], .ec-size .ec-wrapper .ec-breadcrumbs a.breadcrumbs__link[href$="/products"] + .breadcrumbs__delimiter { display: none !important; }
+.ec-size .ec-wrapper .ec-breadcrumbs { font-size: 14px; color: var(--mb-muted); }
+.ec-size .ec-wrapper .ec-breadcrumbs .breadcrumbs__link:last-child { color: var(--mb-ink); font-weight: 600; }
+.ec-store__category-page .ec-page-title { display: flex; flex-direction: column; gap: 10px; margin-bottom: 0; }
+.ec-store__category-page .ec-page-title .ec-breadcrumbs { order: -2; margin: 0 0 10px; }
+.ec-store__category-page .ec-page-title::before { content: "Harmony for your home"; order: -1; font-style: italic; font-size: 17px; color: #6B5D22; }
+.ec-size .ec-wrapper .ec-store__category-page .page-title__name, .ec-store__category-page .page-title__name.ec-header-h1 { font-size: clamp(40px, 5vw, 60px) !important; line-height: 1 !important; letter-spacing: -0.02em; margin: 0 !important; }
+.ec-size .ec-wrapper .grid__description { max-width: 660px; margin: 10px 0 0; padding: 0; font-size: 17px; line-height: 1.55; color: var(--mb-text); }
+.ec-size .ec-wrapper .grid__description p { margin: 0; font-size: inherit; line-height: inherit; }
+
+/* Rūšių mygtukai su etikete */
+.ec-size .ec-wrapper .mb-catpills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 28px; }
+.ec-size .ec-wrapper .mb-catpills__label { margin-right: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #6B5D22; }
+.ec-size .ec-wrapper .mb-catpills .mb-pill { display: inline-flex; align-items: center; min-height: 0; padding: 9px 16px; border: 1px solid var(--mb-input); border-radius: 999px; background: var(--mb-card); color: var(--mb-ink); font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.ec-size .ec-wrapper .mb-catpills .mb-pill:hover { border-color: var(--mb-green); color: var(--mb-green); }
+html.mb-cat-trees .ec-size .ec-wrapper .grid__categories { display: none !important; }
+
+/* Filtrų skydelis */
+.ec-size .ec-wrapper .ec-filters__wrap-inner { background: var(--mb-card); border: 1px solid var(--mb-line); border-radius: var(--mb-radius); padding: 24px !important; }
+.ec-size .ec-wrapper .ec-filters__title { font-family: var(--mb-serif) !important; font-weight: 600 !important; font-size: 24px !important; }
+.ec-size .ec-wrapper .ec-filters .ec-filter__name, .ec-size .ec-wrapper .ec-filters .ec-filter__name-inner { font-family: var(--mb-sans) !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: 0.16em; text-transform: uppercase; color: #6B5D22 !important; }
+.ec-size .ec-wrapper .ec-filters .ec-filter { border-top: 1px solid var(--mb-line); }
+.ec-size .ec-wrapper .ec-filters .form-control__checkbox:checked ~ .form-control__checkbox-view, .ec-size .ec-wrapper .ec-filters .form-control--checkbox-button .form-control__checkbox:checked + .form-control__checkbox-view { background-color: var(--mb-green) !important; border-color: var(--mb-green) !important; }
+
+/* Prekių kortelės */
+.ec-size .ec-wrapper .grid-product__wrap { background: var(--mb-card); border: 1px solid var(--mb-line); border-radius: var(--mb-radius); overflow: hidden; padding: 0 !important; height: 100%; }
+.ec-size .ec-wrapper .ec-store__category-page .grid__products, .ec-size .ec-wrapper .ec-store__search-page .grid__products { margin: -11px !important; }
+.ec-size .ec-wrapper .ec-store__category-page .grid__products .grid-product, .ec-size .ec-wrapper .ec-store__search-page .grid__products .grid-product { padding: 11px !important; box-sizing: border-box; }
+@media (min-width: 1024px) { .ec-size .ec-wrapper .ec-store__category-page .grid__products .grid-product, .ec-size .ec-wrapper .ec-store__search-page .grid__products .grid-product { width: 33.333% !important; } }
+@media (max-width: 760px) { .ec-size .ec-wrapper .ec-store__category-page .grid__products .grid-product, .ec-size .ec-wrapper .ec-store__search-page .grid__products .grid-product { width: 50% !important; } }
+.ec-size .ec-wrapper .grid-product__image { order: 1 !important; }
+.ec-size .ec-wrapper .grid-product__title { order: 2 !important; }
+.ec-size .ec-wrapper .grid-product__subtitle { order: 3 !important; }
+.ec-size .ec-wrapper .mb-gmeta { order: 4 !important; }
+.ec-size .ec-wrapper .grid-product__price { order: 5 !important; }
+.ec-size .ec-wrapper .mb-gcta { order: 6 !important; }
+.ec-size .ec-wrapper .grid-product__wrap-inner { display: flex !important; flex-direction: column !important; align-items: center; text-align: center; height: 100%; padding: 0 0 20px !important; }
+.ec-size .ec-wrapper .grid-product__image { position: relative; align-self: stretch; margin: 0 !important; border-radius: 0 !important; background: #fff; }
+html:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard) .grid-product__spacer-inner { padding-top: 100% !important; }
+html:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard) .grid-product__image-wrap { position: absolute !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; }
+html:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard) .grid-product__image-wrap img, html:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard) .grid-product__picture { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: contain !important; transform: none !important; }
+html:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard) .grid-product__bg { background: #fff !important; }
+.ec-size .ec-wrapper .grid-product__title { align-self: stretch; padding: 18px 18px 0 !important; margin: 0 !important; text-align: center; }
+.ec-size .ec-wrapper .grid-product__title-inner { font-family: var(--mb-serif) !important; font-size: 23px !important; font-weight: 600 !important; line-height: 1.1 !important; color: var(--mb-ink); }
+.ec-size .ec-wrapper .grid-product.mb-card--meta .grid-product__subtitle { display: none !important; }
+.ec-size .ec-wrapper .grid-product__subtitle { margin: 6px 18px 0 !important; text-align: center; }
+.ec-size .ec-wrapper .grid-product__price { margin: auto 0 0 !important; padding-top: 10px; justify-content: center; text-align: center; }
+.ec-size .ec-wrapper .grid-product__price-value { font-size: 19px !important; font-weight: 700 !important; letter-spacing: -0.01em; color: var(--mb-ink) !important; }
+.ec-size .ec-wrapper .grid-product.mb-card .grid-product__label { display: none !important; }
+.ec-size .ec-wrapper .grid-product__shadow { display: none !important; }
+.ec-size .ec-wrapper .mb-gbadge { display: block; position: absolute; top: 12px; left: 12px; z-index: 6; background: var(--mb-sage); color: var(--mb-ink); font: 700 11px/1 var(--mb-sans) !important; letter-spacing: 0.08em; padding: 6px 10px; border-radius: 4px; }
+.ec-size .ec-wrapper .mb-gbadge.is-one { background: var(--mb-red); color: #fff; }
+.ec-size .ec-wrapper .mb-gsold { display: block; position: absolute; left: 50%; top: 50%; z-index: 6; transform: translate(-50%, -50%) rotate(-4deg); background: var(--mb-card); border: 2px solid var(--mb-red); color: var(--mb-red); font: 700 12px/1 var(--mb-sans); letter-spacing: 0.1em; padding: 8px 12px; border-radius: 4px; white-space: nowrap; }
+.ec-size .ec-wrapper .mb-gmeta { margin: 6px 18px 0; font-size: 13px; line-height: 1.4; color: var(--mb-muted); }
+.ec-size .ec-wrapper .mb-gcta { box-sizing: border-box; min-height: 46px; align-self: stretch; display: flex; align-items: center; justify-content: center; margin: 12px 18px 0; border: 0; background: var(--mb-green); color: var(--mb-cream) !important; text-decoration: none !important; text-align: center; font: 600 15px/1.2 var(--mb-sans); padding: 13px; border-radius: 999px; cursor: pointer; }
+.ec-size .ec-wrapper .mb-gcta:hover { background: var(--mb-green-2); }
+.ec-size .ec-wrapper .mb-gcta[disabled] { opacity: .7; cursor: default; }
+.ec-size .ec-wrapper .mb-gcta.is-added { background: var(--mb-gold); color: #1B1612 !important; }
+.ec-size .ec-wrapper .mb-gcta.is-sold { background: transparent; border: 1px solid var(--mb-input); color: var(--mb-muted) !important; }
+
+/* „Still not sure“ juosta ir SEO tekstas po prekėmis */
+.ec-size .ec-wrapper .mb-findband { box-sizing: border-box; width: 100%; flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 40px 0 0; padding: 28px 32px; background: var(--mb-green); color: var(--mb-cream); border-radius: var(--mb-radius); }
+.ec-size .ec-wrapper .mb-findband > div { display: flex; flex-direction: column; gap: 4px; }
+.ec-size .ec-wrapper .mb-findband strong { font-family: var(--mb-serif) !important; font-weight: 600 !important; font-size: 26px !important; line-height: 1.15; color: var(--mb-cream) !important; }
+.ec-size .ec-wrapper .mb-findband span { font-size: 15px; color: #D9D2BF; }
+.ec-size .ec-wrapper .mb-findband a.mb-btn { display: inline-flex; align-items: center; justify-content: center; background: var(--mb-gold) !important; border: 0 !important; color: #1B1612 !important; text-decoration: none !important; font: 700 15px/1.2 var(--mb-sans) !important; padding: 14px 26px !important; border-radius: 999px !important; }
+.ec-size .ec-wrapper .mb-catdesc { box-sizing: border-box; width: 100%; flex: 0 0 100%; max-width: none; margin: 56px 0 24px; padding-top: 40px; border-top: 1px solid var(--mb-line-2); }
+.ec-size .ec-wrapper .mb-catdesc .mb-seo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 48px; align-items: start; }
+.ec-size .ec-wrapper .mb-catdesc .mb-seo > h2 { grid-column: 1; grid-row: 1 / span 20; margin: 0; font-family: var(--mb-serif); font-weight: 600; font-size: 34px; line-height: 1.1; letter-spacing: -0.015em; color: var(--mb-ink); }
+.ec-size .ec-wrapper .mb-catdesc .mb-seo > :not(h2) { grid-column: 2; margin: 0 0 14px; font-size: 15px; line-height: 1.7; color: var(--mb-text); }
+
+@media (max-width: 760px) {
+  .ec-size .ec-wrapper .mb-catpills { flex-wrap: nowrap; overflow-x: auto; margin: 16px 0 20px; scrollbar-width: none; }
+  .ec-size .ec-wrapper .mb-catpills__label { display: none; }
+  .ec-size .ec-wrapper .mb-catpills .mb-pill { flex: none; }
+  .ec-size .ec-wrapper .grid-product__title { padding: 12px 10px 0 !important; }
+  .ec-size .ec-wrapper .grid-product__title-inner { font-size: 18px !important; }
+  .ec-size .ec-wrapper .mb-gmeta { margin: 4px 10px 0; font-size: 12px; }
+  .ec-size .ec-wrapper .grid-product__price-value { font-size: 17px !important; }
+  .ec-size .ec-wrapper .mb-gcta { margin: 8px 10px 0; font-size: 13px; padding: 10px 6px; min-height: 40px; }
+  .ec-size .ec-wrapper .ec-store__category-page .grid__products, .ec-size .ec-wrapper .ec-store__search-page .grid__products { margin: -6px !important; }
+  .ec-size .ec-wrapper .ec-store__category-page .grid__products .grid-product, .ec-size .ec-wrapper .ec-store__search-page .grid__products .grid-product { padding: 6px !important; }
+  .ec-size .ec-wrapper .grid-product__wrap-inner { padding-bottom: 12px !important; }
+  .ec-size .ec-wrapper .mb-gbadge { top: 8px; left: 8px; padding: 5px 7px; border-radius: 3px; letter-spacing: 0.06em; }
+  .ec-size .ec-wrapper .mb-findband { padding: 24px 20px; }
+  .ec-size .ec-wrapper .mb-findband a.mb-btn { width: 100%; }
+  .ec-size .ec-wrapper .mb-catdesc .mb-seo { grid-template-columns: 1fr; }
+  .ec-size .ec-wrapper .mb-catdesc .mb-seo > h2, .ec-size .ec-wrapper .mb-catdesc .mb-seo > :not(h2) { grid-column: 1; grid-row: auto; }
+  .ec-size .ec-wrapper .mb-catdesc .mb-seo > h2 { font-size: 28px; margin-bottom: 14px; }
+}
