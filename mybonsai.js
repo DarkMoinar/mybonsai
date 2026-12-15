@@ -218,28 +218,97 @@
       })[0];
       if (!a) { log('mega: link not found', m.label); return; }
       var cols = m.columns.map(function (c) {
-        var items = c.species ? c.species.map(function (slug) { var s = speciesBy('slug', slug); return spLive(s) ? '<li><a href="' + esc(s.url) + '">' + esc(s.name) + ' bonsai<small>' + esc(s.latin) + '</small></a></li>' : ''; }).join('') :
+        var items = c.species ? c.species.map(function (slug) { var s = speciesBy('slug', slug); return spLive(s) ? '<li><a class="mb-mega__sp" href="' + esc(s.url) + '"><span>' + esc(s.menuName || s.name) + (s.where === 'both' ? '<i>indoor or outdoor</i>' : '') + '</span><small>' + esc(s.latin) + '</small></a></li>' : ''; }).join('') :
           (c.links || []).map(function (l) { return '<li><a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></li>'; }).join('');
         return '<div class="mb-mega__col"><h4>' + esc(c.title) + '</h4><ul>' + items + '</ul></div>';
       }).join('');
       for (var pad = m.columns.length; m.cta && pad < 3; pad++) cols += '<div class="mb-mega__col"></div>';
-      var cta = m.cta ? '<div class="mb-mega__cta"><span class="mb-eyebrow">' + esc(m.cta.eyebrow) + '</span><strong>' + esc(m.cta.title) + '</strong><p>' + esc(m.cta.text) + '</p><a class="mb-btn mb-btn--gold mb-btn--small" href="' + esc(m.cta.url) + '">' + esc(m.cta.button) + '</a></div>' : '';
-      var all = m.columns.some(function (c) { return c.species; }) && C.allSpeciesLink ? '<a class="mb-mega__all" href="' + esc(C.allSpeciesLink[1]) + '">' + esc(C.allSpeciesLink[0]) + ' →</a>' : '';
-      var panel = el('<div class="mb mb-mega" id="mb-mega-' + idx + '" role="region" aria-label="' + esc(m.label) + '"><div class="mb-mega__inner" style="' + (m.cta ? '' : 'grid-template-columns: repeat(4, 1fr)') + '">' + cols + cta + all + '</div></div>');
+      var cta = m.cta ? '<div class="mb-mega__cta"><span class="mb-eyebrow">' + esc(m.cta.eyebrow) + '</span><strong>' + esc(m.cta.title) + '</strong><p>' + esc(m.cta.text) + '</p><a class="mb-btn mb-btn--gold mb-btn--small" href="' + esc(m.cta.url) + '">' + esc(m.cta.button) + ico(I.arrow, 17) + '</a></div>' : '';
+      var all = m.columns.some(function (c) { return c.species; }) && C.allSpeciesLink ? '<a class="mb-mega__all" href="' + esc(C.allSpeciesLink[1]) + '">' + esc(C.allSpeciesLink[0]) + ico(I.arrow, 16) + '</a>' : '';
+      var panel = el('<div class="mb mb-mega" id="mb-mega-' + idx + '" role="region" aria-label="' + esc(m.label) + '"><div class="mb-mega__inner" style="' + (m.cta ? '' : 'grid-template-columns: repeat(4, 1fr)') + '">' + cols + (cta ? '<div class="mb-mega__aside">' + cta + all + '</div>' : all) + '</div></div>');
       if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
       header.appendChild(panel);
       var li = a.closest('li') || a.parentNode;
       $$('ul, [class*="submenu"], [class*="dropdown"]', li).forEach(function (n) { if (!n.contains(a)) n.classList.add('mb-native-sub'); });
       a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', panel.id);
       var t;
-      function open() { clearTimeout(t); $$('.mb-mega.is-open').forEach(function (p) { if (p !== panel) p.classList.remove('is-open'); }); panel.classList.add('is-open'); a.setAttribute('aria-expanded', 'true'); }
-      function close() { t = setTimeout(function () { panel.classList.remove('is-open'); a.setAttribute('aria-expanded', 'false'); }, 160); }
+      function open() { clearTimeout(t); $$('.mb-mega.is-open').forEach(function (p) { if (p !== panel) p.classList.remove('is-open'); }); panel.classList.add('is-open'); a.setAttribute('aria-expanded', 'true'); $$('.mb-mega-on').forEach(function (x) { if (x !== a) x.classList.remove('mb-mega-on'); }); a.classList.add('mb-mega-on'); }
+      function close() { t = setTimeout(function () { panel.classList.remove('is-open'); a.setAttribute('aria-expanded', 'false'); a.classList.remove('mb-mega-on'); }, 160); }
       [li, panel].forEach(function (n) { n.addEventListener('mouseenter', open); n.addEventListener('mouseleave', close); });
       a.addEventListener('focus', open);
       panel.addEventListener('focusout', function (e) { if (!panel.contains(e.relatedTarget) && e.relatedTarget !== a) close(); });
       D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) { panel.classList.remove('is-open'); a.focus(); } });
     });
   }
+
+  /* ================= 3b. Mobile menu (as in the canvas) ================= */
+  var MM = {
+    el: null, last: null,
+    init: function () {
+      if (MM.ready) return; MM.ready = true;
+      ['click', 'touchend'].forEach(function (ev) {
+        D.addEventListener(ev, function (e) {
+          var b = e.target && e.target.closest && e.target.closest('.ins-header__icon--burger');
+          if (!b || isDesktop()) return;
+          e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          if (ev === 'touchend') { MM.t = Date.now(); MM.open(b); } else if (!MM.t || Date.now() - MM.t > 700) MM.open(b);
+        }, true);
+      });
+      D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && MM.el && !MM.el.hidden) MM.close(); });
+      window.addEventListener('resize', debounce(function () { if (isDesktop() && MM.el && !MM.el.hidden) MM.close(); }, 150));
+    },
+    html: function () {
+      var logo = $('.ins-header__logo img, .ins-header img'), nav = '', first = true;
+      var heads = $$('.ins-header__menu-link-title').map(function (t) { var a = t.closest('a'); return { label: t.textContent.trim(), href: a ? a.getAttribute('href') : '#' }; }).filter(function (x) { return x.label; });
+      if (!heads.length) heads = (C.menu || []).map(function (m) { return { label: m.label, href: m.url }; });
+      heads.forEach(function (h, i) {
+        var m = (C.menu || []).filter(function (x) { return x.label.toLowerCase() === h.label.toLowerCase(); })[0];
+        if (!m || !m.columns) { nav += '<a class="mb-mm__item" href="' + esc(h.href) + '">' + esc(h.label) + '<span>' + ico(I.arrow, 18) + '</span></a>'; return; }
+        var body = '', spCol = m.columns.filter(function (c) { return c.species; })[0];
+        if (spCol) {
+          var cards = spCol.species.map(function (slug) { var s = speciesBy('slug', slug); return spLive(s) ? '<a href="' + esc(s.url) + '"><b>' + esc(s.name) + '</b><i>' + esc(s.latin) + '</i></a>' : ''; }).join('');
+          if (cards) body += '<span class="mb-mm__eb">SPECIES</span><div class="mb-mm__sp">' + cards + '</div>';
+          m.columns.filter(function (c) { return !c.species && /shop by/i.test(c.title); }).forEach(function (c) {
+            body += '<span class="mb-mm__eb">' + esc(c.title.toUpperCase()) + '</span><div class="mb-mm__links">' + c.links.map(function (l) { return '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>'; }).join('') + '</div>';
+          });
+          body += '<a class="mb-mm__all" href="' + esc(m.url || h.href) + '">All ' + esc(m.label.toLowerCase()) + ico(I.arrow, 17) + '</a>';
+        } else {
+          body += '<div class="mb-mm__links">' + m.columns.map(function (c) { return c.links.map(function (l) { return '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>'; }).join(''); }).join('') + '</div>';
+        }
+        var open = first; first = false;
+        nav += '<button type="button" class="mb-mm__item' + (open ? ' is-open' : '') + '" aria-expanded="' + open + '" aria-controls="mb-mm-' + i + '">' + esc(h.label) + '<span aria-hidden="true">' + (open ? '−' : '+') + '</span></button><div class="mb-mm__panel" id="mb-mm-' + i + '"' + (open ? '' : ' hidden') + '>' + body + '</div>';
+      });
+      var more = (C.mobileMore || [['Tree finder', C.urls.finder], ['Our story', '/our-story'], ['Delivery & returns', C.urls.delivery], ['FAQs', '/faq'], ['Contact us', C.urls.contact], ['E-gift cards', C.urls.giftCards], ['My account', '/products/account'], ['Favourites', '/products/account/favorites']]);
+      return '<div class="mb mb-mm" role="dialog" aria-modal="true" aria-label="Menu" hidden>' +
+        '<div class="mb-mm__top">' + (logo ? '<img src="' + esc(logo.currentSrc || logo.src) + '" alt="MyBonsai">' : '<b>MyBonsai</b>') + '<button type="button" class="mb-mm__x" aria-label="Close menu">' + ico('<path d="M6 6l12 12M18 6L6 18"/>', 24) + '</button></div>' +
+        '<form class="mb-mm__search" role="search"><label class="mb-sr" for="mb-mmq">Search</label><input id="mb-mmq" class="mb-search-input" type="search" name="keyword" placeholder="Search trees, species, pots" autocomplete="off"><button type="submit" aria-label="Search">' + ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 20) + '</button></form>' +
+        '<nav class="mb-mm__nav" aria-label="Shop">' + nav + '</nav>' +
+        '<nav class="mb-mm__more" aria-label="More">' + more.map(function (l) { return '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>'; }).join('') + '</nav></div>';
+    },
+    build: function () {
+      if (MM.el && D.body.contains(MM.el)) return MM.el;
+      MM.el = el(MM.html()); D.body.appendChild(MM.el);
+      MM.el.addEventListener('click', function (e) {
+        var t = e.target.closest('button, a'); if (!t) return;
+        if (t.classList.contains('mb-mm__x')) { MM.close(); return; }
+        if (t.matches('button.mb-mm__item')) {
+          var p = D.getElementById(t.getAttribute('aria-controls')), op = t.getAttribute('aria-expanded') !== 'true';
+          t.setAttribute('aria-expanded', String(op)); t.classList.toggle('is-open', op); $('span', t).textContent = op ? '−' : '+'; if (p) p.hidden = !op; return;
+        }
+        if (t.tagName === 'A') { var h = t.getAttribute('href') || ''; if (/#cookie-settings$/.test(h)) return; MM.close(true); }
+      });
+      $('form', MM.el).addEventListener('submit', function (e) { e.preventDefault(); var v = $('input', MM.el).value.trim(); if (!v) return; Search.input = $('input', MM.el); Search.submit(); MM.close(true); });
+      return MM.el;
+    },
+    open: function (b) {
+      var m = MM.build(); MM.last = b || D.activeElement; m.hidden = false; H.classList.add('mb-mm-open');
+      m.setAttribute('tabindex', '-1'); m.scrollTop = 0; try { m.focus({ preventScroll: true }); } catch (e) { m.focus(); }
+    },
+    close: function (keep) {
+      if (!MM.el) return; MM.el.hidden = true; H.classList.remove('mb-mm-open'); Search.hide && Search.hide();
+      if (!keep && MM.last && MM.last.focus) { try { MM.last.focus(); } catch (e) {} }
+    }
+  };
 
   /* ================= 4. Search suggestions ================= */
   function expandQuery(q) {
@@ -276,8 +345,8 @@
     },
     place: function () {
       if (!this.box || this.box.hidden || !this.input) return;
-      var r = this.input.getBoundingClientRect(), w = Math.min(720, window.innerWidth - 24);
-      var left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+      var r = this.input.getBoundingClientRect(), w = Math.min(780, window.innerWidth - 24);
+      var left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
       this.box.style.top = (r.bottom + window.scrollY + 8) + 'px';
       this.box.style.left = (left + window.scrollX) + 'px';
     },
@@ -306,23 +375,44 @@
           pair[0].forEach(function (r) { total = Math.max(total, r.total || 0); (r.items || []).forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; all.push(p); } }); });
           var arts = all.filter(function (p) { return pair[1].indexOf(p.id) > -1 || hasCat(p, CID.careGuides); });
           var prods = all.filter(function (p) { return arts.indexOf(p) < 0; }).sort(function (a, b) { return (inStock(b) ? 1 : 0) - (inStock(a) ? 1 : 0); }).slice(0, 5);
+          var liveSp = x.species.filter(spLive), ql = q.toLowerCase();
+          /* Suggestions: query completions from species, synonyms and popular searches */
+          var sugg = [];
+          function addS(t) { t = String(t || '').trim(); if (t && t.toLowerCase().indexOf(ql) > -1 && t.toLowerCase() !== ql && sugg.indexOf(t.toLowerCase()) < 0 && sugg.length < 3) sugg.push(t.toLowerCase()); }
+          liveSp.forEach(function (s) { addS(s.name + ' bonsai'); (s.synonyms || []).forEach(function (w) { if (w.indexOf(' ') > -1) addS(w); }); addS(s.name + ' care'); });
+          (C.search.popular || []).forEach(addS);
+          (C.species || []).filter(spLive).forEach(function (s) { addS(s.name + ' bonsai'); });
+          var side = '';
+          if (sugg.length) side += '<div class="mb-suggest__grp"><p class="mb-suggest__title">Suggestions</p>' + sugg.map(function (t) { return '<a class="mb-suggest__q" href="#" data-q="' + esc(t) + '">' + ico(I.search || '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 16) + '<span>' + mark(t, q) + '</span></a>'; }).join('') + '</div>';
+          if (liveSp.length) side += '<div class="mb-suggest__grp"><p class="mb-suggest__title">Species</p>' + liveSp.slice(0, 2).map(function (s) {
+            var w = s.where === 'both' ? 'indoor or outdoor' : (s.where || '');
+            return '<a class="mb-suggest__sp" href="' + esc(s.url) + '" data-sp="' + esc(s.slug) + '"><span><b>' + mark(s.name + ' bonsai', q) + '</b><small data-spcount>' + esc(s.latin) + (w ? ' · ' + esc(w) : '') + '</small></span>' + ico(I.arrow, 16) + '</a>';
+          }).join('') + '</div>';
+          if (arts.length) side += '<div class="mb-suggest__grp"><p class="mb-suggest__title">Care guides</p>' + arts.slice(0, 3).map(function (p) {
+            return '<a class="mb-suggest__guide" href="' + esc(p.url) + '">' + (p.thumbnailUrl ? '<img src="' + esc(p.thumbnailUrl) + '" alt="" loading="lazy">' : '') + '<span>' + esc(p.name) + '</span></a>';
+          }).join('') + '</div>';
+          var nTrees = prods.filter(function (p) { return attr(p, C.attributes.treeType); }).length;
+          var main = '';
+          if (prods.length) main += '<div class="mb-suggest__head"><p class="mb-suggest__title">' + (nTrees >= prods.length / 2 ? 'Trees' : 'Products') + '</p><span>' + prods.length + ' of ' + Math.max(total - arts.length, prods.length) + '</span></div>' + prods.map(function (p) {
+            var t = attr(p, C.attributes.treeType).toLowerCase(), one = t === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase(), sold = !inStock(p);
+            var badge = sold && one ? '<em class="is-sold">FOUND ITS HOME</em>' : t ? '<em' + (one ? ' class="is-one"' : '') + '>' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</em>' : '';
+            var age = attr(p, C.attributes.age); if (age && !/^approx/i.test(age)) age = 'approx. ' + age.replace(/years?/i, 'yrs');
+            var meta = [attr(p, C.attributes.latin) || p.subtitle, age || attr(p, C.attributes.where)].filter(Boolean).join(' · ');
+            return '<a class="mb-suggest__row' + (sold ? ' is-sold' : '') + '" role="option" href="' + esc(p.url) + '" data-id="' + p.id + '"><img src="' + esc(p.thumbnailUrl || p.imageUrl || '') + '" alt="" loading="lazy"><span class="mb-suggest__name"><span class="mb-suggest__nm"><strong>' + mark(shortName(p.name), q) + '</strong>' + badge + '</span>' + (meta ? '<span class="mb-suggest__meta">' + esc(meta) + '</span>' : '') + '</span>' +
+              (sold ? '<span class="mb-suggest__sold">Sold</span>' : '<span class="mb-suggest__price">' + esc(priceText(p)) + '</span>') + '</a>';
+          }).join('') + '<div class="mb-suggest__foot"><a href="#" data-all>See all ' + (total ? total + ' ' : '') + 'results for “' + esc(x.mapped || q) + '”' + ico(I.arrow, 16) + '</a><span>Press <kbd>Enter</kbd></span></div>';
           var html = '';
-          var liveSp = x.species.filter(spLive);
-          if (liveSp.length) html += '<div class="mb-suggest__sec"><p class="mb-suggest__title">Species</p>' + liveSp.slice(0, 3).map(function (s) {
-            return '<a class="mb-suggest__row" role="option" href="' + esc(s.url) + '"><span class="mb-suggest__name">' + mark(s.name + ' bonsai', q) + '<span class="mb-suggest__meta"><i>' + esc(s.latin) + '</i></span></span><span class="mb-suggest__price">' + ico(I.arrow, 17) + '</span></a>';
-          }).join('') + '</div>';
-          if (prods.length) html += '<div class="mb-suggest__sec"><p class="mb-suggest__title">Trees & products</p>' + prods.map(function (p) {
-            var meta = [attr(p, C.attributes.latin) || p.subtitle, attr(p, C.attributes.where)].filter(Boolean).join(' · ');
-            return '<a class="mb-suggest__row" role="option" href="' + esc(p.url) + '" data-id="' + p.id + '"><img src="' + esc(p.thumbnailUrl || p.imageUrl || '') + '" alt="" loading="lazy"><span class="mb-suggest__name">' + mark(p.name, q) + (meta ? '<span class="mb-suggest__meta">' + esc(meta) + '</span>' : '') + '</span>' +
-              (inStock(p) ? '<span class="mb-suggest__price">' + esc(priceText(p)) + '</span>' : '<span class="mb-suggest__sold">FOUND ITS HOME</span>') + '</a>';
-          }).join('') + '</div>';
-          if (arts.length) html += '<div class="mb-suggest__sec"><p class="mb-suggest__title">Care guides</p>' + arts.slice(0, 3).map(function (p) {
-            return '<a class="mb-suggest__row" role="option" href="' + esc(p.url) + '"><img src="' + esc(p.thumbnailUrl || '') + '" alt="" loading="lazy"><span class="mb-suggest__name">' + mark(p.name, q) + '<span class="mb-suggest__meta">Read the guide</span></span></a>';
-          }).join('') + '</div>';
-          if (!html) html = '<div class="mb-suggest__empty">No matches for “' + esc(q) + '” yet. Press Enter to search everything, or <a href="' + esc(C.urls.finder) + '">try the tree finder</a>.</div>';
-          else html += '<a class="mb-suggest__all" href="#" data-all>See all results for “' + esc(x.mapped || q) + '” →</a>';
+          if (main || side) html = '<div class="mb-suggest__grid' + (side ? '' : ' is-single') + (main ? '' : ' is-sideonly') + '">' + (side ? '<div class="mb-suggest__side">' + side + '</div>' : '') + '<div class="mb-suggest__main">' + (main || '<div class="mb-suggest__empty">No trees match “' + esc(q) + '” yet. <a href="#" data-all>Search everything</a></div>') + '</div></div>';
+          else html = '<div class="mb-suggest__empty">No matches for “' + esc(q) + '” yet. Press Enter to search everything, or <a href="' + esc(C.urls.finder) + '">try the tree finder</a>.</div>';
           self.show(html);
-          var all2 = $('[data-all]', self.box); if (all2) all2.addEventListener('click', function (e) { e.preventDefault(); self.submit(); });
+          self.bindChips();
+          $$('[data-sp]', self.box).forEach(function (a) {
+            var s = speciesBy('slug', a.getAttribute('data-sp')); if (!s || !s.categoryId) return;
+            api('products', { enabled: 'true', category: s.categoryId, limit: 1, responseFields: 'total' }).then(function (d) {
+              var n = d && d.total, sm = $('[data-spcount]', a); if (n && sm) sm.textContent = n + (n === 1 ? ' tree' : ' trees') + ' · ' + (s.where === 'both' ? 'indoor or outdoor' : s.where);
+            }).catch(function () {});
+          });
+          $$('[data-all]', self.box).forEach(function (all2) { all2.addEventListener('click', function (e) { e.preventDefault(); self.submit(); }); });
         });
     }, 220),
     rows: function () { return this.box ? $$('.mb-suggest__row', this.box) : []; },
@@ -416,30 +506,49 @@
     }
     if (!kw) return;
     var x = expandQuery(kw);
+    H.classList.add('mb-srch');
+    var pills = function (list, cls) { return list.map(function (p) { return '<a class="mb-pill' + (cls || '') + '" href="#" data-mb-kw="' + esc(p) + '">' + esc(p) + '</a>'; }).join(''); };
+    var head = el('<div class="mb mb-dyn mb-srchhead"><nav class="mb-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Search</span></nav><h1 class="mb-srchhead__h">Search results for “' + esc(kw) + '”</h1><p class="mb-srchhead__n" aria-live="polite"></p></div>');
+    head.addEventListener('click', function (e) { var a = e.target.closest('[data-mb-kw]'); if (!a) return; e.preventDefault(); openSearch({ keyword: a.getAttribute('data-mb-kw') }); });
+    insertTop(head);
     articleIds().then(function (arts) {
-      var tasks = [products({ keyword: kw, searchMethod: 'STOREFRONT', limit: 100, responseFields: 'total,items(id,categoryIds)' })];
-      if (CID.careGuides) tasks.push(products({ keyword: kw, searchMethod: 'STOREFRONT', category: CID.careGuides, limit: 3 }));
+      var tasks = [products({ keyword: kw, searchMethod: 'STOREFRONT', limit: 100, responseFields: 'total,items(id,categoryIds,attributes(name,value))' })];
+      if (CID.careGuides) tasks.push(products({ keyword: kw, searchMethod: 'STOREFRONT', category: CID.careGuides, limit: 4 }));
       return Promise.all(tasks).then(function (r) {
-        var nonArt = (r[0].items || []).filter(function (p) { return arts.indexOf(p.id) < 0 && !hasCat(p, CID.careGuides); }).length;
-        var guides = r[1] ? r[1].items || [] : [];
-        if (guides.length) {
-          insertTop(el('<div class="mb mb-dyn mb-searchbox"><h2 class="mb-h3">Care guides for “' + esc(kw) + '”</h2><div class="mb-arts">' + guides.map(function (g) {
-            return '<a class="mb-art" href="' + esc(g.url) + '"><img src="' + esc(g.thumbnailUrl || '') + '" alt="" loading="lazy"><span><small>CARE GUIDE</small><strong>' + esc(g.name) + '</strong></span></a>';
-          }).join('') + '</div></div>'));
+        var items = (r[0].items || []).filter(function (p) { return arts.indexOf(p.id) < 0 && !hasCat(p, CID.careGuides); });
+        var trees = items.filter(function (p) { return attr(p, C.attributes.treeType); }).length, other = items.length - trees;
+        var guides = r[1] ? r[1].items || [] : [], gTotal = r[1] ? (r[1].total || guides.length) : 0;
+        var parts = []; if (trees) parts.push(trees + (trees === 1 ? ' tree' : ' trees')); if (other) parts.push(other + (other === 1 ? ' product' : ' products')); if (gTotal) parts.push(gTotal + (gTotal === 1 ? ' care guide' : ' care guides'));
+        var n = $('.mb-srchhead__n', head);
+        var guideHtml = guides.length ? '<section class="mb mb-dyn mb-srchguides" aria-labelledby="mb-sg-h"><h2 id="mb-sg-h" class="mb-srchguides__h">CARE GUIDES FOR “' + esc(kw.toUpperCase()) + '”</h2><div class="mb-srchguides__row">' + guides.map(function (g) {
+          return '<a class="mb-srchguide" href="' + esc(g.url) + '"><span class="mb-srchguide__img">' + (g.thumbnailUrl ? '<img src="' + esc(g.thumbnailUrl) + '" alt="" loading="lazy">' : '') + '</span><span class="mb-srchguide__t"><small>CARE GUIDE</small><strong>' + esc(g.name) + '</strong><em>Read the guide' + ico(I.arrow, 15) + '</em></span></a>';
+        }).join('') + '</div></section>' : '';
+        if (items.length) {
+          if (n) n.textContent = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] + ' match' : parts[0] + ' match' + (parts[0] && /^1 /.test(parts[0]) ? 'es' : '');
+          var host = $('.ec-store__search-page') || storeRoot();
+          var tail = el('<div class="mb mb-dyn mb-srchtail">' + guideHtml + '<div class="mb-notquite"><div><h2>Not quite it?</h2><p>Try a popular search, let the tree finder narrow it down, or ask a bonsai keeper.</p><div class="mb-pills">' + pills(C.search.popular || []) + '</div></div><div class="mb-notquite__btns"><a class="mb-btn" href="' + esc(C.urls.finder) + '">Open the tree finder</a><a class="mb-btn mb-btn--line" href="' + esc(C.urls.contact) + '">Ask a bonsai keeper</a></div></div></div>');
+          tail.addEventListener('click', function (e) { var a = e.target.closest('[data-mb-kw]'); if (!a) return; e.preventDefault(); openSearch({ keyword: a.getAttribute('data-mb-kw') }); });
+          if (host && host.parentNode && host !== storeRoot()) host.parentNode.insertBefore(tail, host.nextSibling); else if (host) host.appendChild(tail);
+          return;
         }
-        if (nonArt === 0) {
-          var did = x.mapped && x.mapped.toLowerCase() !== kw.toLowerCase() ? '<p class="mb-lead" style="margin-top:10px">Did you mean <a href="#" data-mb-kw="' + esc(x.mapped) + '"><b>' + esc(x.mapped) + '</b></a>?</p>' : '';
-          var pop = (C.search.popular || []).map(function (p) { return '<a class="mb-pill" href="#" data-mb-kw="' + esc(p) + '">' + esc(p) + '</a>'; }).join('');
-          var sp = (C.species || []).filter(spLive).map(function (s) { return '<a class="mb-pill" href="' + esc(s.url) + '">' + esc(s.name) + '</a>'; }).join('');
-          var wa = C.contact.whatsapp ? 'https://wa.me/' + C.contact.whatsapp + '?text=' + encodeURIComponent('Hi, I am looking for: ' + kw) : '';
-          var nr = el('<div class="mb mb-dyn mb-noresults"><h2 class="mb-h2">No results for “' + esc(kw) + '”</h2>' + did +
-            '<p class="mb-lead" style="margin-top:10px">We sell bonsai trees, soil and care supplies, and nothing called “' + esc(kw) + '” yet. Check the spelling, or try one of these.</p>' +
-            '<p class="mb-label" style="margin-top:22px">Popular searches:</p><div class="mb-pills">' + pop + '</div>' +
-            '<p class="mb-label" style="margin-top:22px">Browse by species</p><div class="mb-pills">' + sp + '</div>' +
-            '<div class="mb-pills" style="margin-top:26px"><a class="mb-btn" href="' + esc(C.urls.finder) + '">Find my tree</a>' + (wa ? '<a class="mb-btn mb-btn--line" href="' + esc(wa) + '" target="_blank" rel="noopener">' + ico(I.chat, 18) + ' Ask a bonsai keeper</a>' : '') + '</div></div>');
-          nr.addEventListener('click', function (e) { var a = e.target.closest('[data-mb-kw]'); if (!a) return; e.preventDefault(); openSearch({ keyword: a.getAttribute('data-mb-kw') }); });
-          insertTop(nr);
-        }
+        /* Nothing (or only care guides) found: the canvas "No results" page */
+        H.classList.add('mb-srch-empty');
+        $('.mb-srchhead__h', head).textContent = (guides.length ? 'No trees match “' : 'No results for “') + kw + '”';
+        if (n) n.remove();
+        var did = x.mapped && x.mapped.toLowerCase() !== kw.toLowerCase() ? '<p class="mb-lead">Did you mean <a href="#" data-mb-kw="' + esc(x.mapped) + '"><b>' + esc(x.mapped) + '</b></a>?</p>' : '';
+        var sp = (C.species || []).filter(spLive).map(function (s) { return '<a class="mb-pill" href="' + esc(s.url) + '">' + esc(s.name) + '</a>'; }).join('');
+        var mail = 'mailto:' + C.contact.email + '?subject=' + encodeURIComponent('Looking for: ' + kw);
+        var nr = el('<div class="mb mb-dyn mb-nores">' + did +
+          '<p class="mb-nores__lead">We sell bonsai trees, pots and care supplies, and nothing called “' + esc(kw) + '” yet. Check the spelling, or try one of these.</p>' +
+          '<div class="mb-nores__pop"><span>Popular searches:</span>' + pills(C.search.popular || []) + '</div>' +
+          '<div class="mb-nores__grid"><div class="mb-nores__card"><h2>Browse by species</h2><div class="mb-pills">' + sp + '</div></div>' +
+          '<div class="mb-nores__card is-dark"><span class="mb-eyebrow">TREE FINDER</span><h2>Not sure what to search for?</h2><p>Three questions about your home and your time. We show only trees that will thrive.</p><a class="mb-btn mb-btn--gold" href="' + esc(C.urls.finder) + '">Find my tree</a></div>' +
+          '<div class="mb-nores__card"><h2>Looking for something special?</h2><p>Tell a bonsai keeper what you have in mind. If we can source it, we will let you know.</p><div class="mb-nores__btns"><a class="mb-btn" href="' + esc(mail) + '">' + ico(I.mail, 18) + 'Email us</a><a class="mb-btn mb-btn--line" href="' + esc(C.urls.contact) + '">Contact us</a></div></div></div>' +
+          guideHtml.replace('mb mb-dyn mb-srchguides', 'mb-srchguides') +
+          '<section class="mb-nores__new" aria-labelledby="mb-nn-h"><div class="mb-head"><h2 class="mb-h2" id="mb-nn-h">Just arrived</h2><a class="mb-head__link" href="' + esc(C.urls.bonsaiTrees) + '">See all new trees →</a></div><div class="mb-latest" data-mb-latest="4"><div class="mb-latest__ph" aria-hidden="true"></div><div class="mb-latest__ph" aria-hidden="true"></div><div class="mb-latest__ph" aria-hidden="true"></div><div class="mb-latest__ph" aria-hidden="true"></div></div></section></div>');
+        nr.addEventListener('click', function (e) { var a = e.target.closest('[data-mb-kw]'); if (!a) return; e.preventDefault(); openSearch({ keyword: a.getAttribute('data-mb-kw') }); });
+        head.parentNode.insertBefore(nr, head.nextSibling);
+        catsReady.then(function () { safe('latest', latestTrees)(); });
       });
     }).catch(function (e) { log('search page', e); });
   }
@@ -498,7 +607,7 @@
     var wa = C.contact.whatsapp ? 'https://wa.me/' + C.contact.whatsapp + '?text=' + encodeURIComponent(msg) : '';
     var mail = 'mailto:' + C.contact.email + '?subject=' + encodeURIComponent('Question about ' + name) + '&body=' + encodeURIComponent(msg + '\n\n');
     var sub = p ? [attr(p, C.attributes.treeType), inStock(p) ? priceText(p) : 'Found its home'].filter(Boolean).join(' · ') : '';
-    openSheet('<h2 class="mb-h3" id="mb-sheet-title">Ask about this tree</h2>' +
+    openSheet('<h2 class="mb-h3" id="mb-sheet-title">Ask about this ' + (p && !attr(p, C.attributes.treeType) ? 'product' : 'tree') + '</h2>' +
       (p ? '<div class="mb-sheet__tree"><img src="' + esc(p.thumbnailUrl || '') + '" alt=""><div><strong>' + esc(name) + '</strong><br><span>' + esc(sub) + '</span></div></div>' : '') +
       '<div class="mb-sheet__opts">' + (wa ? '<a class="mb-btn" href="' + esc(wa) + '" target="_blank" rel="noopener">' + ico(I.chat, 20) + ' WhatsApp a bonsai keeper</a>' : '') +
       '<a class="mb-btn mb-btn--line" href="' + esc(mail) + '">' + ico(I.mail, 20) + ' Email ' + esc(C.contact.email) + '</a></div>' +
@@ -580,19 +689,65 @@
       html += '<div class="mb-glance" aria-label="Care at a glance">' + [[PI.sun, 'LIGHT', care[0]], [PI.drop, 'WATER', care[1]], [PI.snow, 'WINTER', care[2]], [PI.leaf, 'LEVEL', lvl ? (/beginner/i.test(lvl) ? 'Beginner friendly' : lvl) : '']].filter(function (x) { return x[2]; }).map(function (x) {
         return '<div>' + ico(x[0], 22) + '<small>' + x[1] + '</small><span>' + esc(x[2]) + '</span></div>'; }).join('') + '</div>';
     }
-    var specs = [['SPECIES', attr(p, C.attributes.species)], ['AGE', age ? 'Approx. ' + age.replace(/^approx\.?\s*/i, '') : ''], ['HEIGHT', attr(p, C.attributes.height)], ['WHERE IT LIVES', where]].filter(function (x) { return x[1]; });
-    if (specs.length > 1) html += '<dl class="mb-specs">' + specs.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
-    if (html && panel) panel.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pcare">' + html + '</div>'), panel.nextSibling);
+    /* Description: keep only the intro under "About this tree"; size table → spec cards; other parts → short accordions */
     var descSec = $('.product-details__sidebar .collapsible-section');
+    var dbody = descSec && ($('.product-details__product-description', descSec) || $('.collapsible-section__body-inner', descSec));
+    var D2 = splitDesc(dbody);
+    var rows = {};
+    (D2.size || []).forEach(function (n) { $$('tr', n).forEach(function (tr) { var c = $$('td', tr); if (c.length === 2) rows[c[0].textContent.trim().toLowerCase()] = c[1].textContent.replace(/\s+/g, ' ').trim(); }); });
+    var hgt = rows['total height'] || rows['height'] || attr(p, C.attributes.height);
+    hgt = (hgt || '').replace(/^approx(imately|\.)?\s*/i, '').replace(/,?\s*including the pot/i, ' incl. pot');
+    var potSize = rows['pot length'] || rows['pot diameter'] || rows['pot size'] || '', pot = rows['pot'] || '';
+    var specs = [['HEIGHT', hgt], age ? ['AGE', 'Approx. ' + age.replace(/^approx\.?\s*/i, '')] : ['WHERE IT LIVES', where]];
+    if (pot || potSize) specs.push(['POT', [pot, potSize].filter(Boolean).join(' · '), 1]);
+    specs = specs.filter(function (x) { return x[1]; });
+    var narrow = specs.filter(function (x) { return !x[2]; });
+    if (narrow.length % 2) narrow[narrow.length - 1][2] = 1;
+    if (specs.length > 1) html += '<dl class="mb-specs">' + specs.map(function (x) { return '<div' + (x[2] ? ' class="is-wide"' : '') + '><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
+    if (html && panel) panel.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pcare">' + html + '</div>'), panel.nextSibling);
     if (descSec) {
       H.classList.add('mb-pd-open');
-      var t = $('.collapsible-section__title', descSec); if (t) t.textContent = 'About this tree';
-      var host = descSec.parentNode, guide = care && care[3] ? (C.storeBase || '/products') + '/' + care[3] : (where && /out/i.test(where) && !/in/i.test(where) ? (C.storeBase || '/products') + '/outdoor-bonsai-winter-uk' : (C.storeBase || '/products') + '/indoor-bonsai-light');
-      var more = (type ? '<details class="mb-pdet"><summary>Care</summary><p>' + (care ? esc(care[0]) + '. Water ' + esc(care[1].charAt(0).toLowerCase() + care[1].slice(1)) + '. ' : '') + '<a href="' + esc(guide) + '">Read the full ' + esc(sp ? (sp.inText || sp.name.toLowerCase()) : 'bonsai') + ' care guide</a>.</p></details>' : '') +
-        '<details class="mb-pdet"><summary>What is in the box</summary><p>' + (type ? 'Your tree in its pot, packed upright in a sturdy box marked as a live plant, so it arrives settled.' : 'Your order, carefully packed in a sturdy box.') + '</p></details>' +
-        '<details class="mb-pdet"><summary>Delivery and returns</summary><p>Tracked UK delivery. We dispatch Monday to Wednesday, so trees never wait in a depot over the weekend. <a href="' + esc(C.urls.delivery) + '">Delivery</a> · <a href="' + esc(C.urls.returns) + '">Returns</a></p></details>';
+      var t = $('.collapsible-section__title', descSec); if (t) t.textContent = type ? 'About this tree' : 'About this product';
+      var host = descSec.parentNode, base = C.storeBase || '/products';
+      var guide = D2.guide ? D2.guide.getAttribute('href') : (care && care[3] ? base + '/' + care[3] : (where && /out/i.test(where) && !/in/i.test(where) ? base + '/outdoor-bonsai-winter-uk' : base + '/indoor-bonsai-light'));
+      var guideText = D2.guide ? D2.guide.textContent.trim() : 'Read the full ' + (sp ? (sp.inText || sp.name.toLowerCase()) : 'bonsai') + ' care guide';
+      function inner(nodes) { return nodes.map(function (n) { var c = n.cloneNode(true); c.classList.remove('mb-hid'); return c.outerHTML; }).join(''); }
+      var more = '';
+      if (D2.care && D2.care.length) more += '<details class="mb-pdet"><summary>Care</summary>' + inner(D2.care) + (type ? '<p><a href="' + esc(guide) + '">' + esc(guideText) + '</a></p>' : '') + '</details>';
+      else if (type) more += '<details class="mb-pdet"><summary>Care</summary><p>' + (care ? esc(care[0]) + '. Water ' + esc(care[1].charAt(0).toLowerCase() + care[1].slice(1)) + '. ' : '') + '<a href="' + esc(guide) + '">' + esc(guideText) + '</a></p></details>';
+      D2.other.forEach(function (o) { more += '<details class="mb-pdet"><summary>' + esc(o.title) + '</summary>' + inner(o.nodes) + '</details>'; });
+      more += '<details class="mb-pdet"><summary>What is in the box</summary>' + (D2.box && D2.box.length ? inner(D2.box) : '<p>' + (type ? 'Your tree in its pot, packed upright in a sturdy box marked as a live plant, so it arrives settled.' : 'Your order, carefully packed in a sturdy box.') + '</p>') + '</details>';
+      more += '<details class="mb-pdet"><summary>Delivery and returns</summary><p>Tracked UK delivery. We dispatch Monday to Wednesday, so trees never wait in a depot over the weekend. <a href="' + esc(C.urls.delivery) + '">Delivery</a> · <a href="' + esc(C.urls.returns) + '">Returns</a></p></details>';
       host.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pdets">' + more + '</div>'), host.nextSibling);
     }
+  }
+  function splitDesc(root) {
+    var out = { size: null, care: null, box: null, guide: null, other: [] }, cur = 'intro', curOther = null, introN = 0;
+    if (!root) return out;
+    var nodes = [];
+    [].slice.call(root.children).forEach(function (n) {
+      /* Some descriptions wrap paragraphs and lists inside <h2>: treat such an <h2> as a plain box */
+      if ((n.tagName === 'H1' || n.tagName === 'H2') && $('p, ol, ul, table, div', n)) { n.classList.add('mb-h2wrap'); [].slice.call(n.children).forEach(function (c) { nodes.push(c); }); }
+      else nodes.push(n);
+    });
+    nodes.forEach(function (n) {
+      var tag = n.tagName, txt = (n.textContent || '').trim();
+      if (tag === 'H1' || tag === 'H2') { n.classList.add('mb-hid'); return; }
+      if (/^H[3-6]$/.test(tag) && cur === 'intro' && !introN) { n.classList.add('mb-hid'); return; } /* first heading is only the product title */
+      if (/^H[3-6]$/.test(tag)) {
+        var l = txt.toLowerCase(); n.classList.add('mb-hid');
+        cur = /size|detail|spec/.test(l) ? 'size' : /care|where to place|look after/.test(l) ? 'care' : /include|in the box/.test(l) ? 'box' : 'other';
+        if (cur === 'other') { curOther = { title: txt, nodes: [] }; out.other.push(curOther); } else out[cur] = out[cur] || [];
+        return;
+      }
+      var st = tag === 'P' && n.querySelector('strong');
+      if (st && st.textContent.trim() === txt && /included|pack contents|in the box/i.test(txt)) { n.classList.add('mb-hid'); cur = 'box'; out.box = out.box || []; return; }
+      if (tag === 'P' && /^care guide:/i.test(txt)) { out.guide = n.querySelector('a'); n.classList.add('mb-hid'); return; }
+      if (cur === 'intro') { if (txt) introN++; return; }
+      n.classList.add('mb-hid');
+      if (cur === 'other') curOther.nodes.push(n); else out[cur].push(n);
+    });
+    return out;
   }
 
   /* Gift card page per canvas: card with the chosen amount, amount pills, gift trees below */
@@ -646,7 +801,7 @@
         function put(node) { after.parentNode.insertBefore(node, after.nextSibling); after = node; }
         if (p.isGiftCard) { safe('giftPage', giftPage)(p); return; }
         if (M.productPlus !== false) safe('productPlus', productPlus)(p, sp, one);
-        if (inStock(p)) { put(el('<button type="button" class="mb-dyn mb-askbtn mb-askbtn--big" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this tree</button>')); put(el('<p class="mb-dyn mb-asknote">Email a bonsai keeper · ' + esc((C.contact.replyNote || '').replace(/^A bonsai keeper replies /i, 'replies ')) + '</p>')); }
+        if (inStock(p)) { put(el('<button type="button" class="mb-dyn mb-askbtn mb-askbtn--big" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this ' + (attr(p, C.attributes.treeType) ? 'tree' : 'product') + '</button>')); put(el('<p class="mb-dyn mb-asknote">Email a bonsai keeper · ' + esc((C.contact.replyNote || '').replace(/^A bonsai keeper replies /i, 'replies ')) + '</p>')); }
         if (inStock(p)) {
           var dl = el(deliveryHtml()); put(dl);
           clearInterval(deliveryTimer);
@@ -659,7 +814,7 @@
           if (M.follow) panel.appendChild(followCta(sp));
           put(panel);
         }
-        if (!inStock(p)) { var ask = el('<button type="button" class="mb-dyn mb-askbtn" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this tree</button>'); put(ask); }
+        if (!inStock(p)) { var ask = el('<button type="button" class="mb-dyn mb-askbtn" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this ' + (attr(p, C.attributes.treeType) ? 'tree' : 'product') + '</button>'); put(ask); }
         if (inStock(p) && M.sticky) Sticky.init(p);
       });
       if (M.recent) Recent.render(id);
@@ -729,6 +884,69 @@
       }).catch(function (e) { log('cart', e); });
     });
   }
+
+  /* ================= 10b. Basket page (canvas: delivery bar, badges, trust list) ================= */
+  var CartPlus = {
+    obs: null, data: {}, total: null,
+    start: function () {
+      CartPlus.stop();
+      var root = $('.ec-cart') || $('.ecwid-productBrowser'); if (!root) return;
+      CartPlus.load();
+      CartPlus.obs = new MutationObserver(debounce(function () { if (H.classList.contains('mb-p-cart')) CartPlus.paint(); else CartPlus.stop(); }, 120));
+      CartPlus.obs.observe(root, { childList: true, subtree: true });
+    },
+    stop: function () { if (CartPlus.obs) { CartPlus.obs.disconnect(); CartPlus.obs = null; } },
+    load: function () {
+      if (!(window.Ecwid && Ecwid.Cart)) return;
+      var done = function (order) {
+        var items = (order && (order.items || (order.cart && order.cart.items))) || [];
+        CartPlus.total = order && order.subtotal != null ? Number(order.subtotal) : items.reduce(function (a, i) { return a + (Number(i.price || (i.product && i.product.price)) || 0) * (i.quantity || 1); }, 0);
+        var ids = items.map(function (i) { return (i.product && i.product.id) || i.productId; }).filter(Boolean);
+        CartPlus.paint();
+        if (ids.length) products({ productId: ids.join(','), limit: 100 }).then(function (d) { (d.items || []).forEach(function (x) { CartPlus.data[x.id] = x; }); CartPlus.paint(); }).catch(function () {});
+      };
+      if (Ecwid.Cart.calculateTotal) Ecwid.Cart.calculateTotal(done); else Ecwid.Cart.get(done);
+    },
+    paint: function () {
+      var top = $('.ec-cart__products'), side = $('.ec-cart__sidebar-inner') || (top && top.parentNode);
+      if (CartPlus.obs) CartPlus.obs.disconnect();
+      try {
+        var over = Number(C.freeDeliveryOver || 0);
+        if (top && over && CartPlus.total != null) {
+          var bar = $('.mb-cartship'), left = Math.max(0, over - CartPlus.total), pct = Math.min(100, Math.round(CartPlus.total / over * 100));
+          var html = '<span class="mb-cartship__t">' + ico(I.van, 18) + (left > 0 ? 'You are ' + esc(C.currency) + left.toFixed(2) + ' away from free UK delivery.' : 'You have unlocked free UK delivery.') + '</span><span class="mb-cartship__bar"><i style="width:' + pct + '%"></i></span>';
+          if (!bar) { bar = el('<div class="mb mb-dyn mb-cartship" role="status"></div>'); top.parentNode.insertBefore(bar, top); }
+          if (bar.innerHTML !== html) bar.innerHTML = html;
+        }
+        $$('.ec-cart-item:not(.ec-cart-item--summary)').forEach(function (row) {
+          if ($('.mb-cbadge, .mb-cmeta', row)) return;
+          var a = $('.ec-cart-item__title', row); if (!a) return;
+          var name = a.textContent.trim(), p = null;
+          Object.keys(CartPlus.data).forEach(function (k) { if (CartPlus.data[k].name === name) p = CartPlus.data[k]; });
+          if (!p) return;
+          var t = attr(p, C.attributes.treeType).toLowerCase(), one = t === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
+          if (!t) return;
+          var age = attr(p, C.attributes.age); if (age && !/^approx/i.test(age)) age = 'approx. ' + age.replace(/years?/i, 'yrs');
+          var meta = [attr(p, C.attributes.where), age, attr(p, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '')].filter(Boolean).join(' · ') + (one ? ' · this exact tree' : ' · grown in a small batch');
+          a.insertAdjacentElement('afterend', el('<span class="mb mb-dyn mb-cmeta">' + esc(meta.replace(/^ · /, '')) + '</span>'));
+          a.insertAdjacentElement('afterend', el('<span class="mb mb-dyn mb-cbadge' + (one ? ' is-one' : '') + '">' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</span>'));
+        });
+        var tHost = $('.ec-cart__body-inner') || side;
+        if (tHost && !$('.mb-carttrust', tHost)) {
+          var seal = C.footer && C.footer.logo ? C.footer.logo.replace(/[^/]+$/, 'seal-red.png') : '';
+          var ck = '<path d="M20 6L9 17l-5-5"/>';
+          tHost.appendChild(el('<div class="mb mb-dyn mb-carttrust"><p class="mb-carttrust__note">' + ico(I.van, 20) + '<span>Live trees leave us Monday to Wednesday, so they never wait in a depot over the weekend.</span></p><ul>' +
+            '<li>' + (seal ? '<img src="' + esc(seal) + '" alt="" width="20" height="20">' : ico(ck, 18)) + 'Inspected and sealed by hand before dispatch</li>' +
+            '<li>' + ico(I.leaf, 18) + 'Care for life from our bonsai keepers</li>' +
+            '<li>' + ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 18) + 'Secure checkout</li>' +
+            '<li>' + ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M12 6v13"/>', 18) + 'Have a gift card? Redeem it at checkout.</li></ul></div>'));
+        }
+      } finally {
+        var root = $('.ec-cart') || $('.ecwid-productBrowser');
+        if (CartPlus.obs && root) CartPlus.obs.observe(root, { childList: true, subtree: true });
+      }
+    }
+  };
 
   /* ================= 11. Tree finder + prefiltered links ================= */
   function mergeParams(list) {
@@ -810,7 +1028,7 @@
       Grid.run();
       if (Grid.obs) return;
       var root = $('.ec-store') || D.body;
-      Grid.obs = new MutationObserver(debounce(function () { if (/mb-p-(category|search|product)/.test(H.className)) Grid.run(); }, 200));
+      Grid.obs = new MutationObserver(debounce(function () { if (/mb-p-(category|search|product|cart)/.test(H.className)) Grid.run(); }, 200));
       Grid.obs.observe(root, { childList: true, subtree: true });
     },
     run: function () {
@@ -971,6 +1189,7 @@
       onEcwid(function () {
         try { Ecwid.Cart.get(function (cart) { if (!Track.cart) Track.cart = Track.snap(cart); }); } catch (e) {}
         if (Ecwid.OnCartChanged) Ecwid.OnCartChanged.add(safe('cart', Track.onCart));
+        if (Ecwid.OnCartChanged) Ecwid.OnCartChanged.add(safe('cartPlus', function () { if (H.classList.contains('mb-p-cart')) CartPlus.load(); }));
         if (Ecwid.OnOrderPlaced) Ecwid.OnOrderPlaced.add(safe('order', Track.onOrder));
       });
     }
@@ -981,10 +1200,10 @@
   function onEcwid(fn) { if (window.Ecwid && Ecwid.OnAPILoaded) Ecwid.OnAPILoaded.add(fn); else ecwidQueue.push(fn); }
   function route(page) {
     log('page', page);
-    clearDyn(); Sticky.destroy(); closeSheet(); window.__mbProduct = null;
+    clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null;
     var type = page && page.type;
-    H.className = H.className.replace(/\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
-    if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT')) catsReady.then(function () { safe('grid', Grid.watch)(); });
+    H.className = H.className.replace(/\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b|\bmb-srch(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
+    if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT' || type === 'CART')) catsReady.then(function () { safe('grid', Grid.watch)(); });
     catsReady.then(function () {
       var a = M.articles ? safe('articles', articlesOnPage)(page) : null;
       return (a && a.then) ? a : [];
@@ -994,6 +1213,7 @@
       if (type === 'SEARCH' && M.searchPage) safe('searchPage', searchPage)(page);
       if (type === 'CATEGORY' && M.category) safe('category', categoryPage)(page);
       if (type === 'CART' && M.cartCheck) safe('cartCheck', cartCheck)();
+      if (type === 'CART' && M.cartPlus !== false) safe('cartPlus', CartPlus.start)();
       if (type === 'CART' && M.recent) safe('recent', function () { var t = first(C.selectors.cartTop); if (t) Recent.render(0, t.parentNode); })();
       if (/^(ACCOUNT_ROOT|ACCOUNT_SUBSCRIPTION|FAVORITES)$/.test(type || '') && M.account) safe('account', accountPage)();
     });
@@ -1004,6 +1224,7 @@
     if (M.footer) safe('footer', buildFooter)();
     if (M.megaMenu) catsReady.then(function () { safe('megaMenu', buildMega)(); setTimeout(safe('megaMenu', buildMega), 1500); });
     if (M.search) safe('search', function () { Search.init(); })();
+    if (M.mobileMenu !== false) safe('mobileMenu', MM.init)();
     if (M.headerSearch !== false) { safe('headerSearch', headerSearch)(); setTimeout(safe('headerSearch', headerSearch), 1500); }
     if (M.latest !== false) catsReady.then(function () { safe('latest', latestTrees)(); setTimeout(safe('latest', latestTrees), 1500); });
     if (M.tracking) safe('tracking', function () { Track.init(); })();
@@ -1021,5 +1242,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.6' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.7' };
 })();

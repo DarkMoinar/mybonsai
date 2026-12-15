@@ -68,7 +68,7 @@ window.MB_CONFIG = {
   species: [
     { slug: 'chinese-elm', inText: 'Chinese elm', value: 'Chinese elm', name: 'Chinese elm', latin: 'Ulmus parvifolia', category: 'chinese-elm-bonsai', url: '/products/chinese-elm-bonsai', where: 'both', synonyms: ['elm', 'ulmus', 'zelkova'] },
     { slug: 'ficus', inText: 'ficus', value: 'Ficus', name: 'Ficus', latin: 'Ficus microcarpa', category: 'ficus-bonsai', url: '/products/ficus-bonsai', where: 'indoor', synonyms: ['fig', 'ginseng', 'ficus ginseng', 'retusa'] },
-    { slug: 'carmona', inText: 'Carmona', value: 'Carmona', name: 'Carmona', latin: 'Carmona retusa', category: 'carmona-bonsai', url: '/products/carmona-bonsai', where: 'indoor', synonyms: ['fukien tea', 'fukien', 'tea tree'] },
+    { slug: 'carmona', inText: 'Carmona', value: 'Carmona', name: 'Carmona', menuName: 'Carmona (Fukien tea)', latin: 'Carmona retusa', category: 'carmona-bonsai', url: '/products/carmona-bonsai', where: 'indoor', synonyms: ['fukien tea', 'fukien', 'tea tree'] },
     { slug: 'zanthoxylum', inText: 'Zanthoxylum', value: 'Zanthoxylum', name: 'Zanthoxylum', latin: 'Zanthoxylum piperitum', category: 'zanthoxylum-bonsai', url: '/products/zanthoxylum-bonsai', where: 'indoor', synonyms: ['pepper', 'pepper tree', 'japanese pepper', 'sichuan pepper'] },
     { slug: 'araucaria', inText: 'Araucaria', value: 'Araucaria', name: 'Araucaria', latin: 'Araucaria heterophylla', category: 'araucaria-bonsai', url: '/products/araucaria-bonsai', where: 'indoor', synonyms: ['norfolk island pine', 'norfolk pine'] },
     { slug: 'ligustrum', inText: 'Ligustrum', value: 'Ligustrum', name: 'Ligustrum', latin: 'Ligustrum sinense', category: 'ligustrum-bonsai', url: '/products/ligustrum-bonsai', where: 'both', synonyms: ['privet', 'chinese privet'] },
@@ -80,6 +80,8 @@ window.MB_CONFIG = {
   ],
 
   /* ---------- 6. Adresai ---------- */
+  freeDeliveryOver: 50,   // nemokamo pristatymo riba (£) krepšelio juostai; 0 = juostos nerodyti
+
   urls: {
     bonsaiTrees: '/products/bonsai-trees',
     indoor: '/products/indoor-bonsai',
