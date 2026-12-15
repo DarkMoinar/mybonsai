@@ -88,7 +88,7 @@ window.MB_CONFIG = {
     specimen: '/products/specimen-bonsai',
     gifts: '/products/bonsai-gifts',
     giftsUnder50: '/products/bonsai-gifts-under-50',
-    giftCards: '/products/bonsai-gift-cards',
+    giftCards: '/products/bonsai-e-gift-card',
     flowering: '/products/flowering-bonsai',
     potsTools: '/products/bonsai-pots-tools',
     soilFeed: '/products/bonsai-soil-feed',
@@ -170,7 +170,7 @@ window.MB_CONFIG = {
       ],
       cta: { eyebrow: 'OUTDOOR BONSAI', title: 'Hardy trees for a British garden', text: 'Maples, junipers, pines and ginkgo that live outside all year.', button: 'Shop all outdoor bonsai', url: '/products/outdoor-bonsai' }
     },
-    { label: 'Gifts', url: '/products/bonsai-gifts', columns: [{ title: 'Gifts', links: [['All bonsai gifts', '/products/bonsai-gifts'], ['Gifts under £50', '/products/bonsai-gifts-under-50'], ['Gift guide', '/products/bonsai-as-a-gift']] }] },  // E-gift cards pridėsime, kai bus sukurta dovanų kortelė
+    { label: 'Gifts', url: '/products/bonsai-gifts', columns: [{ title: 'Gifts', links: [['All bonsai gifts', '/products/bonsai-gifts'], ['Gifts under £50', '/products/bonsai-gifts-under-50'], ['E-gift cards', '/products/bonsai-e-gift-card'], ['Gift guide', '/products/bonsai-as-a-gift']] }] },
     { label: 'Pots & tools', url: '/products/bonsai-pots-tools', columns: [{ title: 'Pots & tools', links: [['Bonsai tools', '/products/bonsai-tools'], ['Soil & feed', '/products/bonsai-soil-feed'], ['All pots & tools', '/products/bonsai-pots-tools']] }] },  // Bonsai pots – kai atsiras vazonų
     { label: 'Care guides', url: '/care-guides', columns: [{ title: 'Care guides', links: [['Your first four weeks', '/products/first-bonsai-first-four-weeks'], ['Watering', '/products/how-to-water-a-bonsai'], ['Repotting', '/products/how-to-repot-a-bonsai'], ['Pruning', '/products/how-to-prune-a-bonsai'], ['All care guides', '/care-guides']] }] }
   ],

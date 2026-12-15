@@ -55,7 +55,7 @@
     pr.catch(function () { delete apiCache[url]; });
     return pr;
   }
-  var FIELDS = 'total,items(id,name,url,price,defaultDisplayedPriceFormatted,inStock,quantity,unlimited,categoryIds,thumbnailUrl,imageUrl,subtitle,attributes(name,value),createTimestamp)';
+  var FIELDS = 'total,items(id,name,url,price,defaultDisplayedPriceFormatted,inStock,quantity,unlimited,categoryIds,thumbnailUrl,imageUrl,subtitle,attributes(name,value),createTimestamp,isGiftCard)';
   function products(params) { return api('products', Object.assign({ enabled: 'true', responseFields: FIELDS }, params)).then(function (d) { return d || { total: 0, items: [] }; }); }
 
   /* Categories: the config holds URL slugs; their IDs are looked up once via REST (cached 1 h) */
@@ -595,6 +595,41 @@
     }
   }
 
+  /* Gift card page per canvas: card with the chosen amount, amount pills, gift trees below */
+  function giftPage(p) {
+    if ($('.mb-gcardp')) return;
+    H.classList.add('mb-gift', 'mb-pd', 'mb-pd-open');
+    var titleW = $('.product-details__product-title-wrapper') || first(C.selectors.productTitle);
+    if (titleW) titleW.parentNode.insertBefore(el('<span class="mb mb-dyn mb-geyebrow">GIFTS</span>'), titleW);
+    var gal = $('.product-details__gallery'), logo = C.footer.logo || '', seal = logo.replace(/[^/]+$/, 'seal-red.png');
+    if (gal) gal.appendChild(el('<div class="mb mb-dyn mb-gcardp"><div class="mb-gcard" role="img" aria-label="MyBonsai e-gift card"><span class="mb-gcard__r1"></span><span class="mb-gcard__r2"></span>' +
+      '<img class="mb-gcard__logo" src="' + esc(logo) + '" alt=""><div class="mb-gcard__b"><div><small>E-GIFT CARD</small><strong class="mb-gcard__amt"></strong></div><img class="mb-gcard__seal" src="' + esc(seal) + '" alt=""></div></div></div>'));
+    function amount() {
+      var c = $('.details-product-options input[type="radio"]:checked'), a = $('.mb-gcard__amt');
+      if (a) a.textContent = c ? String(c.value).replace(/\.00$/, '') : '£25';
+    }
+    amount(); setTimeout(amount, 800);
+    if (!giftPage.bound) { giftPage.bound = true; D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('.details-product-options input')) setTimeout(amount, 50); }); }
+    var t = $('.product-details__sidebar .collapsible-section__title'); if (t) t.textContent = 'How it works';
+    var tile = $('.ins-tile--product-browser') || (storeRoot() && storeRoot().parentNode);
+    if (tile && CID.gifts) {
+      api('products', { enabled: 'true', category: CID.gifts, includeProductsFromSubcategories: 'true', sortBy: 'ADDED_TIME_DESC', limit: 24, responseFields: LFIELDS }).then(function (d) {
+        var items = ((d && d.items) || []).filter(function (x) { return inStock(x) && !x.isGiftCard && x.id !== p.id; }).slice(0, 4);
+        if (!items.length || $('.mb-gifttrees')) return;
+        var sec = el('<section class="mb mb-dyn mb-sec mb-gifttrees" aria-labelledby="mb-gt-h"><div class="mb-wrap"><div class="mb-head"><div><span class="mb-eyebrow">Prefer to send a tree?</span><h2 class="mb-h2" id="mb-gt-h">Gift trees they will love</h2></div><a class="mb-head__link" href="' + esc(C.urls.gifts) + '">Shop all gifts →</a></div><div class="mb-latest is-ready">' + items.map(latestCard).join('') + '</div></div></section>');
+        tile.parentNode.insertBefore(sec, tile.nextSibling);
+        $$('[data-mb-add]', sec).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = Number(b.getAttribute('data-mb-add')), it = items.filter(function (x) { return x.id === id; })[0];
+            if (!(window.Ecwid && Ecwid.Cart && Ecwid.Cart.addProduct)) { go(it.url); return; }
+            b.disabled = true; b.textContent = 'Adding…';
+            Ecwid.Cart.addProduct({ id: id, quantity: 1, callback: function (ok) { if (!ok) { go(it.url); return; } b.replaceWith(el('<a class="mb-latest__cta is-added" href="' + esc((C.storeBase || '/products') + '/cart') + '">Added ✓ View basket</a>')); } });
+          });
+        });
+      }).catch(function (e) { log('gift trees', e); });
+    }
+  }
+
   function productPage(page) {
     var id = Number(page.productId);
     if (H.classList.contains('mb-article')) return;
@@ -609,6 +644,7 @@
         var one = attr(p, C.attributes.treeType).toLowerCase() === String(C.attributes.oneOfAKind).toLowerCase();
         var after = anchor;
         function put(node) { after.parentNode.insertBefore(node, after.nextSibling); after = node; }
+        if (p.isGiftCard) { safe('giftPage', giftPage)(p); return; }
         if (M.productPlus !== false) safe('productPlus', productPlus)(p, sp, one);
         if (inStock(p)) { put(el('<button type="button" class="mb-dyn mb-askbtn mb-askbtn--big" data-mb-ask>' + ico(I.chat, 18) + ' Ask about this tree</button>')); put(el('<p class="mb-dyn mb-asknote">Email a bonsai keeper · ' + esc((C.contact.replyNote || '').replace(/^A bonsai keeper replies /i, 'replies ')) + '</p>')); }
         if (inStock(p)) {
@@ -947,7 +983,7 @@
     log('page', page);
     clearDyn(); Sticky.destroy(); closeSheet(); window.__mbProduct = null;
     var type = page && page.type;
-    H.className = H.className.replace(/\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
+    H.className = H.className.replace(/\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
     if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT')) catsReady.then(function () { safe('grid', Grid.watch)(); });
     catsReady.then(function () {
       var a = M.articles ? safe('articles', articlesOnPage)(page) : null;
@@ -985,5 +1021,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.5' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.6' };
 })();
