@@ -80,6 +80,33 @@ window.MB_CONFIG = {
   ],
 
   /* ---------- 6. Adresai ---------- */
+  /* Medžių tipų pavadinimai ženkliukuose (Ecwid atributas „Tree type“: „One of a kind“ arba „Picked for you“) */
+  labels: { oneOfAKind: 'ONE OF A KIND', pickedForYou: 'PICKED FOR YOU' },
+
+  /* Prekės puslapio „This month“ patarimas: keičiasi pats pagal mėnesį; indoor / outdoor / both = atributas „Where it lives“ */
+  seasonNotes: {
+    winter: {
+      indoor: 'Short days and dry, heated air. Keep it in your brightest spot, away from radiators, and check the soil a little more often.',
+      outdoor: 'Keep it outdoors through winter and shelter the pot from prolonged hard frost to protect the roots.',
+      both: 'It can live indoors, or outside with frost protection. In a heated home, keep it away from radiators and check the soil a little more often.'
+    },
+    spring: {
+      indoor: 'New growth is starting. This is when feeding begins: use a bonsai fertiliser and follow the label.',
+      outdoor: 'New growth is starting. Keep an eye on late frosts, and begin feeding with a bonsai fertiliser.',
+      both: 'New growth is starting. Begin feeding with a bonsai fertiliser, and wait until the frosts are over before moving it outside.'
+    },
+    summer: {
+      indoor: 'Warm days dry the soil faster. Check it more often, and keep the tree out of strong midday sun behind glass.',
+      outdoor: 'Warm, windy days dry the soil quickly. Check it daily and water thoroughly when the surface begins to dry.',
+      both: 'Summer outside suits it well. Warm, windy days dry the soil quickly, so check it daily.'
+    },
+    autumn: {
+      indoor: 'Days are getting shorter. Move it closer to the window if the light drops, and water a little less as growth slows.',
+      outdoor: 'Growth slows as the nights cool, so it needs less water than in summer. Leave it outside: the cold helps it rest.',
+      both: 'Growth slows as the nights cool. Bring it in before hard frosts, or give it frost protection outside.'
+    }
+  },
+
   freeDeliveryOver: 50,   // nemokamo pristatymo riba (£) krepšelio juostai; 0 = juostos nerodyti
 
   urls: {

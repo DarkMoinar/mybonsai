@@ -28,6 +28,7 @@
   function ssSet(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function isDesktop() { return window.matchMedia('(min-width: 1024px)').matches; }
   function attr(p, name) { var a = (p && p.attributes) || []; for (var i = 0; i < a.length; i++) if ((a[i].name || '').toLowerCase() === String(name).toLowerCase()) return a[i].value || ''; return ''; }
+  function tlabel(one) { var L = C.labels || {}; return one ? (L.oneOfAKind || 'ONE OF A KIND') : (L.pickedForYou || 'PICKED FOR YOU'); }
   function inStock(p) { return p && p.inStock !== false && (p.unlimited || p.quantity == null || p.quantity > 0); }
   function priceText(p) { return p.defaultDisplayedPriceFormatted || (C.currency + (p.price != null ? Number(p.price).toFixed(2) : '')); }
   function spLive(s) { return !!(s && s.categoryId); } /* rūšis su įjungta kategorija */
@@ -395,7 +396,7 @@
           var main = '';
           if (prods.length) main += '<div class="mb-suggest__head"><p class="mb-suggest__title">' + (nTrees >= prods.length / 2 ? 'Trees' : 'Products') + '</p><span>' + prods.length + ' of ' + Math.max(total - arts.length, prods.length) + '</span></div>' + prods.map(function (p) {
             var t = attr(p, C.attributes.treeType).toLowerCase(), one = t === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase(), sold = !inStock(p);
-            var badge = sold && one ? '<em class="is-sold">FOUND ITS HOME</em>' : t ? '<em' + (one ? ' class="is-one"' : '') + '>' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</em>' : '';
+            var badge = sold && one ? '<em class="is-sold">FOUND ITS HOME</em>' : t ? '<em' + (one ? ' class="is-one"' : '') + '>' + tlabel(one) + '</em>' : '';
             var age = attr(p, C.attributes.age); if (age && !/^approx/i.test(age)) age = 'approx. ' + age.replace(/years?/i, 'yrs');
             var meta = [attr(p, C.attributes.latin) || p.subtitle, age || attr(p, C.attributes.where)].filter(Boolean).join(' · ');
             return '<a class="mb-suggest__row' + (sold ? ' is-sold' : '') + '" role="option" href="' + esc(p.url) + '" data-id="' + p.id + '"><img src="' + esc(p.thumbnailUrl || p.imageUrl || '') + '" alt="" loading="lazy"><span class="mb-suggest__name"><span class="mb-suggest__nm"><strong>' + mark(shortName(p.name), q) + '</strong>' + badge + '</span>' + (meta ? '<span class="mb-suggest__meta">' + esc(meta) + '</span>' : '') + '</span>' +
@@ -466,7 +467,7 @@
     var img = p.hdThumbnailUrl || p.imageUrl || p.thumbnailUrl || '';
     var cta = simple ? '<button type="button" class="mb-latest__cta" data-mb-add="' + p.id + '">Add to basket</button>' : '<a class="mb-latest__cta" href="' + esc(p.url) + '">' + (one ? 'View this tree' : 'Choose options') + '</a>';
     return '<article class="mb-latest__card"><a class="mb-latest__img" href="' + esc(p.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(img) + '" alt="" loading="lazy">' +
-      '<span class="mb-latest__badge' + (one ? ' is-one' : '') + '">' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</span></a>' +
+      '<span class="mb-latest__badge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</span></a>' +
       '<div class="mb-latest__body"><h3><a href="' + esc(p.url) + '">' + esc(name) + '</a></h3>' + (latin ? '<i>' + esc(latin) + '</i>' : '') + (meta ? '<span class="mb-latest__meta">' + esc(meta) + '</span>' : '') +
       '<div class="mb-latest__foot"><strong>' + esc(priceText(p)) + '</strong>' + cta + '</div></div></article>';
   }
@@ -590,7 +591,8 @@
     while (n > 0) { arr = addDays(arr, 1); if (isWork(arr)) n--; }
     var fmt = function (dt) { return dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); };
     var left = cutMin - nowMin, h = Math.floor(left / 60), mi = left % 60;
-    return { sameDay: sameDay, left: (h ? h + ' h ' : '') + mi + ' min', dispatch: fmt(disp), arrive: fmt(arr), tomorrow: iso(disp) === iso(addDays(today, 1)) };
+    var fmtS = function (dt) { return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+    return { sameDay: sameDay, left: (h ? h + ' h ' : '') + mi + ' min', dispatch: fmt(disp), arrive: fmt(arr), dispatchShort: fmtS(disp), arriveShort: fmtS(arr), tomorrow: iso(disp) === iso(addDays(today, 1)) };
   }
   function deliveryHtml() {
     var e = deliveryEstimate();
@@ -664,23 +666,30 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
     snow: '<path d="M12 2v20M4.9 7l14.2 10M4.9 17l14.2-10"/>',
-    leaf: I.leaf, box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+    leaf: I.leaf, box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>',
+    feed: '<path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 13h10"/>', scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>',
+    pot: '<path d="M4 9h16l-2 10H6z"/><path d="M3 9h18"/>', ruler: '<path d="M4 20L20 4"/><path d="M7 17l-2-2M10 14l-1.5-1.5M13 11l-2-2M16 8l-1.5-1.5"/>', home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>', tree: '<path d="M12 21v-6"/><path d="M7 15h10l-5-11z"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
   };
   function productPlus(p, sp, one) {
+    if (attr(p, C.attributes.treeType) && M.passport !== false) return treePage(p, sp, one);
+    return productPlusSimple(p, sp, one);
+  }
+  function productPlusSimple(p, sp, one) {
     var side = $('.product-details__sidebar'), titleW = $('.product-details__product-title-wrapper') || first(C.selectors.productTitle);
     if (!side || !titleW || $('.mb-pbadge')) return;
     H.classList.add('mb-pd'); if (one) H.classList.add('mb-pd-one');
     var type = attr(p, C.attributes.treeType), sold = !inStock(p);
-    if (type) titleW.parentNode.insertBefore(el('<span class="mb mb-dyn mb-pbadge' + (one ? ' is-one' : '') + '">' + (one ? (sold ? 'ONE OF A KIND · SOLD' : 'ONE OF A KIND · ONLY 1') : 'SMALL BATCH') + '</span>'), titleW);
+    if (type) titleW.parentNode.insertBefore(el('<span class="mb mb-dyn mb-pbadge' + (one ? ' is-one' : '') + '">' + (one ? (sold ? 'ONE OF A KIND · SOLD' : 'ONE OF A KIND · ONLY 1') : tlabel(false)) + '</span>'), titleW);
     var latin = attr(p, C.attributes.latin) || p.subtitle || '', age = attr(p, C.attributes.age), where = attr(p, C.attributes.where);
     var meta = [age ? 'approx. ' + age.replace(/^approx\.?\s*/i, '') + ' old' : '', where ? where.toLowerCase() + ' tree' : ''].filter(Boolean);
     if (latin || meta.length) titleW.parentNode.insertBefore(el('<p class="mb mb-dyn mb-pmeta">' + (latin ? '<i>' + esc(latin) + '</i>' : '') + (latin && meta.length ? ' · ' : '') + esc(meta.join(' · ')) + '</p>'), titleW.nextSibling);
     var priceRow = $('.product-details__product-price-row');
     if (type && priceRow) priceRow.parentNode.insertBefore(el('<div class="mb mb-dyn mb-ppromise"><img src="' + esc((C.footer.logo || '').replace(/[^/]+$/, 'seal-red.png')) + '" alt="" width="46" height="46">' +
-      (one ? '<span><b>The tree you see is the tree you get.</b> A bonsai keeper checks it and packs it by hand before it leaves us.</span>' : '<span><b>Grown in a small batch.</b> Yours will be very like the one shown, but never identical.</span>') + '</div>'), priceRow.nextSibling);
+      (one ? '<span><b>The tree you see is the tree you get.</b> A bonsai keeper checks it and packs it by hand before it leaves us.</span>' : '<span><b>Picked for you.</b> We have several trees like this one, and a bonsai keeper picks yours by hand. It will look very like the photos, but never identical.</span>') + '</div>'), priceRow.nextSibling);
     var gal = $('.details-gallery__wrap-inner') || $('.product-details__gallery');
     if (type && gal) gal.appendChild(el('<div class="mb mb-dyn mb-pgnote">' + ico(PI.camera, 22) + (one ? '<span>These are photos of <b>this exact tree</b>. Want another angle? <a href="#" data-mb-ask>Ask us</a> and we will photograph it for you.</span>' :
-      '<span><b>Typical tree shown.</b> Trees in this batch vary slightly in shape and size.</span>') + '</div>'));
+      '<span><b>Typical tree shown.</b> A bonsai keeper picks yours by hand, and it will look very like these photos.</span>') + '</div>'));
     var panel = $('.product-details__action-panel') || $('.details-product-purchase');
     var key = sp && sp.slug, care = key && CARE[key];
     var html = '';
@@ -721,8 +730,146 @@
       host.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pdets">' + more + '</div>'), host.nextSibling);
     }
   }
+  /* Tree product page, canvas variant 1 ("Tree passport"): buy box chips + full-width passport, care, delivery, sizes, guides.
+     Everything is filled in from the product's attributes and its description template, so it works for every tree. */
+  function treePage(p, sp, one) {
+    var side = $('.product-details__sidebar'), titleW = $('.product-details__product-title-wrapper') || first(C.selectors.productTitle), pd = $('.product-details');
+    if (!side || !titleW || !pd || $('.mb-pbadge')) return;
+    H.classList.add('mb-pd', 'mb-pd-v1'); if (one) H.classList.add('mb-pd-one');
+    var sold = !inStock(p), base = C.storeBase || '/products';
+    var latin = attr(p, C.attributes.latin) || p.subtitle || '', age = attr(p, C.attributes.age), where = attr(p, C.attributes.where);
+    var lvl = attr(p, C.attributes.care) || attr(p, 'Care level'), key = sp && sp.slug, care = key && CARE[key];
+    titleW.parentNode.insertBefore(el('<span class="mb mb-dyn mb-pbadge' + (one ? ' is-one' : '') + '">' + (one ? (sold ? 'ONE OF A KIND · SOLD' : 'ONE OF A KIND · ONLY 1') : tlabel(false)) + '</span>'), titleW);
+    var meta = [age ? 'approx. ' + age.replace(/^approx\.?\s*/i, '') + ' old' : '', where ? where.toLowerCase() + ' tree' : ''].filter(Boolean);
+    if (latin || meta.length) titleW.parentNode.insertBefore(el('<p class="mb mb-dyn mb-pmeta">' + (latin ? '<i>' + esc(latin) + '</i>' : '') + (latin && meta.length ? ' · ' : '') + esc(meta.join(' · ')) + '</p>'), titleW.nextSibling);
+
+    /* Description → data (the description itself is hidden; its text reappears below, arranged) */
+    var descSec = $('.product-details__sidebar .collapsible-section');
+    var dbody = descSec && ($('.product-details__product-description', descSec) || $('.collapsible-section__body-inner', descSec));
+    var D2 = splitDesc(dbody), rows = {};
+    (D2.size || []).forEach(function (n) { $$('tr', n).forEach(function (tr) { var c = $$('td', tr); if (c.length === 2) rows[c[0].textContent.trim().toLowerCase()] = c[1].textContent.replace(/\s+/g, ' ').trim(); }); });
+    if (descSec) H.classList.add('mb-pd-nodesc');
+    var hgt = rows['total height'] || rows['height'] || attr(p, C.attributes.height) || '';
+    var hShort = hgt.replace(/^approx(imately|\.)?\s*/i, '').replace(/,?\s*(including|incl\.?)\s*(the\s*)?pot\.?/i, '').trim();
+    var pot = rows['pot'] || '', potLen = rows['pot length'] || '', potDia = rows['pot diameter'] || '';
+    var potTxt = pot + (potLen ? (pot ? ', ' : '') + potLen + ' long' : potDia ? (pot ? ', ' : '') + potDia + ' across' : '');
+    var w = (where || '').toLowerCase(), wIn = /indoor/.test(w), wOut = /outdoor/.test(w);
+    var items = [];
+    (D2.care || []).forEach(function (n) {
+      $$('li', n).forEach(function (li) {
+        var st = $('strong, b', li), t = li.textContent.replace(/\s+/g, ' ').trim(), lab = '', txt = t;
+        if (st && t.indexOf(st.textContent.trim()) === 0) { lab = st.textContent.trim(); txt = t.slice(lab.length); }
+        else { var m = t.match(/^([^–:\-]{2,32})\s*[–:\-]\s*(.+)$/); if (m) { lab = m[1]; txt = m[2]; } }
+        lab = lab.replace(/[–:\-]\s*$/, '').trim(); txt = txt.replace(/^\s*[–:\-]\s*/, '').trim();
+        if (lab && txt) items.push([lab, txt]);
+      });
+    });
+    var after = items.filter(function (x) { return /deliver|arriv/i.test(x[0]); })[0];
+    var winter = items.filter(function (x) { return /winter/i.test(x[0]); })[0];
+    var cards = items.filter(function (x) { return x !== after; });
+    if (cards.length > 4) cards = cards.filter(function (x) { return x !== winter; });
+    cards = cards.slice(0, 4);
+    if (!cards.length && care) cards = [['Light', care[0]], ['Watering', care[1]], ['Winter', care[2]]];
+    function careIco(l) { l = l.toLowerCase(); return /light|location|position|placement|sun/.test(l) ? PI.sun : /water/.test(l) ? PI.drop : /feed|fertil/.test(l) ? PI.feed : /prun|trim|shap/.test(l) ? PI.scissors : /winter|temperat|frost/.test(l) ? PI.snow : /repot|soil/.test(l) ? PI.pot : I.leaf; }
+
+    /* Buy box: chips under the price, promise, photo note */
+    var priceRow = $('.product-details__product-price-row'), at = priceRow;
+    var chips = [[I.leaf, lvl], [PI.ruler, hShort ? hShort + ' with pot' : ''], [PI.home, where]].filter(function (x) { return x[1]; });
+    if (priceRow && chips.length) { at = el('<div class="mb mb-dyn mb-pchips">' + chips.map(function (c) { return '<span>' + ico(c[0], 16) + esc(c[1]) + '</span>'; }).join('') + '</div>'); priceRow.parentNode.insertBefore(at, priceRow.nextSibling); }
+    if (at) at.parentNode.insertBefore(el('<div class="mb mb-dyn mb-ppromise"><img src="' + esc((C.footer.logo || '').replace(/[^/]+$/, 'seal-red.png')) + '" alt="" width="46" height="46">' +
+      (one ? '<span><b>The tree you see is the tree you get.</b> A bonsai keeper checks it and packs it by hand before it leaves us.</span>' : '<span><b>Picked for you.</b> We have several trees like this one, and a bonsai keeper picks yours by hand. It will look very like the photos, but never identical.</span>') + '</div>'), at.nextSibling);
+
+    /* 1. Passport + "for you if" */
+    var common = rows['common name'] || attr(p, C.attributes.species) || (sp && sp.name) || '', bot = rows['botanical name'] || latin;
+    var prow = [['COMMON NAME', esc(common)], ['BOTANICAL NAME', bot ? '<i>' + esc(bot) + '</i>' : ''],
+      ['WHICH TREE YOU GET', one ? 'This exact tree, the one in the photos' : 'Picked for you by hand, from several like the one in the photos'],
+      ['AGE', age ? esc('Approx. ' + age.replace(/^approx\.?\s*/i, '')) : ''], ['TOTAL HEIGHT', esc(hgt)], ['POT', esc(potTxt)],
+      ['FOLIAGE', esc(rows.foliage || '')], ['PLACEMENT', esc(rows.placement || '')], ['CARE LEVEL', esc(lvl)]].filter(function (r) { return r[1]; });
+    var intro = (D2.intro || []).map(function (n) { return n.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    var fit = [];
+    if (/beginner/i.test(lvl)) fit.push(['It is your first bonsai', 'Care level: beginner']);
+    else if (/some/i.test(lvl)) fit.push(['You have kept a bonsai before', 'Care level: some experience']);
+    else if (/experi|advanc/i.test(lvl)) fit.push(['You have kept bonsai for a while', 'Care level: experienced']);
+    if (wIn) fit.push(['You have a bright windowsill', rows.placement || 'It lives indoors in good light']);
+    if (wOut && !wIn) fit.push(['You have a sunny outdoor spot', rows.placement || 'It lives outdoors all year']);
+    if (wIn && wOut) fit.push(['You would like it outside too', 'Indoor or outdoor' + (care && care[2] ? ': ' + care[2].charAt(0).toLowerCase() + care[2].slice(1) : '')]);
+    if (one && !sold) fit.push(['You want a tree no one else has', 'One of a kind: you get this exact tree']);
+    else if (Number(p.price) > 0 && Number(p.price) < 50) fit.push(['You are looking for a gift under £50', 'It costs ' + priceText(p)]);
+    fit = fit.slice(0, 4);
+    var html = '<section class="mb-pp" aria-labelledby="mb-pp-h"><div class="mb-pp__card"><div class="mb-pp__head"><div><span class="mb-eyebrow">TREE PASSPORT</span><h2 class="mb-pp__h" id="mb-pp-h">' + esc(common) + (bot ? ' · <i>' + esc(bot) + '</i>' : '') + '</h2></div>' +
+      '<img src="' + esc((C.footer.logo || '').replace(/[^/]+$/, 'seal-red.png')) + '" alt="" width="64" height="64"></div>' +
+      intro.map(function (t) { return '<p class="mb-pp__intro">' + esc(t) + '</p>'; }).join('') +
+      '<dl class="mb-pp__rows">' + prow.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl></div>' +
+      (fit.length ? '<div class="mb-pp__fit"><span class="mb-eyebrow">A GOOD MATCH IF</span><h3>This tree is for you if…</h3><ul>' + fit.map(function (f) { return '<li><span class="mb-pp__ok">' + ico(PI.check, 15) + '</span><span><strong>' + esc(f[0]) + '</strong><small>' + esc(f[1]) + '</small></span></li>'; }).join('') + '</ul>' +
+        '<button type="button" class="mb-pp__ask" data-mb-ask>' + ico(I.chat, 17) + 'Not sure? Ask a bonsai keeper</button></div>' : '') + '</section>';
+
+    /* 2. Living with it + this month */
+    var guide = D2.guide ? D2.guide.getAttribute('href') : (care && care[3] ? base + '/' + care[3] : '');
+    var guideText = D2.guide ? D2.guide.textContent.trim() : (sp ? 'Read the full ' + (sp.inText || sp.name.toLowerCase()) + ' care guide' : '');
+    var lp = londonParts(), mo = lp.m, season = (mo === 12 || mo <= 2) ? 'winter' : mo <= 5 ? 'spring' : mo <= 8 ? 'summer' : 'autumn';
+    var kind = wIn && wOut ? 'both' : wOut ? 'outdoor' : 'indoor', SN = (C.seasonNotes || {})[season] || {};
+    var note = (season === 'winter' && winter && kind === 'outdoor') ? winter[1] : (SN[kind] || '');
+    var MON = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][mo - 1];
+    if (cards.length) html += '<section class="mb-pl" aria-labelledby="mb-pl-h"><div class="mb-pl__top"><div><span class="mb-eyebrow">LIVING WITH IT</span><h2 class="mb-h2" id="mb-pl-h">What this tree asks of you</h2></div>' +
+      (guide && guideText ? '<a href="' + esc(guide) + '">' + esc(guideText) + ' →</a>' : '') + '</div>' +
+      '<div class="mb-pl__cards">' + cards.map(function (c) { return '<div class="mb-pl__card"><span class="mb-pl__ico">' + ico(careIco(c[0]), 22) + '</span><h3>' + esc(c[0]) + '</h3><p>' + esc(c[1]) + '</p></div>'; }).join('') + '</div>' +
+      (note ? '<div class="mb-pl__month"><span class="mb-pl__mico">' + ico(PI[season === 'winter' ? 'snow' : season === 'summer' ? 'sun' : 'leaf'] || I.leaf, 24) + '</span><div><span class="mb-eyebrow">THIS MONTH · ' + MON + '</span><p>' + esc(note) + '</p></div><small>Changes by itself each month</small></div>' : '') + '</section>';
+
+    /* 3. What arrives + when */
+    var boxLi = [], boxNotes = [];
+    (D2.box || []).forEach(function (n) { if (/^(UL|OL)$/.test(n.tagName)) $$('li', n).forEach(function (li) { boxLi.push(li.textContent.replace(/\s+/g, ' ').trim()); }); else { var t = n.textContent.replace(/\s+/g, ' ').trim(); if (t) boxNotes.push(t); } });
+    if (!boxLi.length) boxLi = ['Your tree, planted in its pot'];
+    function boxIco(t) { return /pot\b|pot,/i.test(t) && !/live/i.test(t) ? PI.pot : /live|bonsai|tree/i.test(t) ? PI.tree : PI.check; }
+    var R = C.delivery || {}, dn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], dd = (R.dispatchDays || []).slice().sort();
+    var days = dd.length ? (dd.length > 2 ? dn[dd[0]] + ' to ' + dn[dd[dd.length - 1]] : dd.map(function (x) { return dn[x]; }).join(' and ')) : '';
+    var when = '';
+    if (!sold) {
+      var e = deliveryEstimate();
+      when = '<div class="mb-pa__col"><span class="mb-eyebrow">FROM OUR HANDS TO YOURS</span><h2 class="mb-h3">When it reaches you</h2><ol class="mb-pa__steps">' +
+        '<li><b>Today</b><span>You order.' + (days ? ' Live trees leave us ' + esc(days) + ' only.' : '') + '</span></li>' +
+        '<li><b>' + (e.sameDay ? 'Today' : esc(e.dispatchShort)) + '</b><span>A bonsai keeper checks the tree and packs it upright in a box marked as a live plant.</span></li>' +
+        '<li class="is-end"><b>' + esc(e.arriveShort) + '</b><span>It arrives with tracked UK delivery.' + (R.remoteNote ? ' ' + esc(R.remoteNote) : '') + '</span></li></ol>' +
+        (after ? '<p class="mb-pa__tip"><strong>When it arrives:</strong> ' + esc(after[1]) + '</p>' : '') +
+        '<a class="mb-pa__link" href="' + esc(C.urls.delivery) + '">Delivery and returns →</a></div>';
+    }
+    html += '<section class="mb-pa"><div class="mb-pa__col"><span class="mb-eyebrow">WHAT ARRIVES</span><h2 class="mb-h3">In the box</h2><ul class="mb-pa__box">' +
+      boxLi.map(function (t) { return '<li><span>' + ico(boxIco(t), 18) + '</span>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      boxNotes.map(function (t) { return '<p class="mb-pa__note">' + esc(t) + '</p>'; }).join('') + '</div>' + when + '</section>';
+    html += '<section class="mb-po" hidden></section>';
+    var full = el('<div class="mb mb-dyn mb-pfull">' + html + '</div>');
+    pd.parentNode.insertBefore(full, pd.nextSibling);
+
+    /* 4. Same species: other sizes (or more trees of the species) */
+    if (spLive(sp)) api('products', { enabled: 'true', category: sp.categoryId, limit: 40, responseFields: LFIELDS }).then(function (d) {
+      var others = ((d && d.items) || []).filter(function (x) { return x.id !== p.id && inStock(x) && attr(x, C.attributes.treeType); })
+        .sort(function (a, b) { return (a.price || 0) - (b.price || 0); }).slice(0, 3);
+      var box = $('.mb-po', full); if (!others.length || !box) return;
+      var card = function (x, me) {
+        var o = attr(x, C.attributes.treeType).toLowerCase() === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase(), img = x.hdThumbnailUrl || x.imageUrl || x.thumbnailUrl || '';
+        return '<' + (me ? 'div' : 'a href="' + esc(x.url) + '"') + ' class="mb-po__card' + (me ? ' is-me' : '') + '"><span class="mb-po__img"><img src="' + esc(img) + '" alt="' + esc(x.name) + '" loading="lazy"><em' + (o ? ' class="is-one"' : '') + '>' + tlabel(o) + '</em></span>' +
+          '<span class="mb-po__body"><strong>' + esc(shortName(x.name)) + '</strong><small>' + esc(me ? 'You are looking at this one' : treeMeta(x)) + '</small><b>' + esc(priceText(x)) + '</b><span class="mb-po__btn">' + (me ? 'Selected' : 'View this tree') + '</span></span></' + (me ? 'div' : 'a') + '>';
+      };
+      var nm = sp.name;
+      box.innerHTML = '<span class="mb-eyebrow">' + (one ? 'MORE OF THIS SPECIES' : 'THE SAME TREE, OTHER SIZES') + '</span><h2 class="mb-h3">' + esc(one ? 'More ' + nm.toLowerCase() + ' trees' : nm + ' in other sizes') + '</h2>' +
+        '<div class="mb-po__row">' + (one ? '' : card(p, true)) + others.slice(0, one ? 3 : 2).map(function (x) { return card(x, false); }).join('') + '</div>';
+      box.hidden = false;
+    }).catch(function (e) { log('sizes', e); });
+
+    /* 5. Care guides under "Everything it needs" */
+    if (CID.careGuides) api('products', { enabled: 'true', category: CID.careGuides, limit: 100, responseFields: 'items(id,name,url,thumbnailUrl,hdThumbnailUrl)' }).then(function (d) {
+      var list = (d && d.items) || [], slugOf2 = function (u) { return String(u || '').split('?')[0].replace(/\/$/, '').split('/').pop(); };
+      var want = [guide ? slugOf2(guide) : '', one ? 'what-makes-a-specimen-bonsai' : (wOut && !wIn ? 'outdoor-bonsai-winter-uk' : /beginner/i.test(lvl) ? 'first-bonsai-first-four-weeks' : 'indoor-bonsai-light'), 'bonsai-delivery-day-one'];
+      var picked = []; want.forEach(function (sl) { var g = list.filter(function (x) { return sl && slugOf2(x.url) === sl; })[0]; if (g && picked.indexOf(g) < 0 && picked.length < 2) picked.push(g); });
+      if (!picked.length || $('.mb-pguides')) return;
+      var sec = el('<section class="mb mb-dyn mb-pguides" aria-label="Care guides">' + picked.map(function (g) {
+        return '<a class="mb-pguide" href="' + esc(g.url) + '"><span class="mb-pguide__img"><img src="' + esc(g.hdThumbnailUrl || g.thumbnailUrl || '') + '" alt="" loading="lazy"></span><span class="mb-pguide__t"><small>CARE GUIDE</small><strong>' + esc(g.name) + '</strong><em>Read the guide ' + ico(I.arrow, 15) + '</em></span></a>';
+      }).join('') + '</section>');
+      var rel = $('.ec-related-products');
+      if (rel && rel.parentNode) rel.parentNode.insertBefore(sec, rel.nextSibling); else full.appendChild(sec);
+    }).catch(function (e) { log('guides', e); });
+  }
   function splitDesc(root) {
-    var out = { size: null, care: null, box: null, guide: null, other: [] }, cur = 'intro', curOther = null, introN = 0;
+    var out = { size: null, care: null, box: null, guide: null, other: [], intro: [] }, cur = 'intro', curOther = null, introN = 0;
     if (!root) return out;
     var nodes = [];
     [].slice.call(root.children).forEach(function (n) {
@@ -743,7 +890,7 @@
       var st = tag === 'P' && n.querySelector('strong');
       if (st && st.textContent.trim() === txt && /included|pack contents|in the box/i.test(txt)) { n.classList.add('mb-hid'); cur = 'box'; out.box = out.box || []; return; }
       if (tag === 'P' && /^care guide:/i.test(txt)) { out.guide = n.querySelector('a'); n.classList.add('mb-hid'); return; }
-      if (cur === 'intro') { if (txt) introN++; return; }
+      if (cur === 'intro') { if (txt) { introN++; out.intro.push(n); } return; }
       n.classList.add('mb-hid');
       if (cur === 'other') curOther.nodes.push(n); else out[cur].push(n);
     });
@@ -927,16 +1074,16 @@
           var t = attr(p, C.attributes.treeType).toLowerCase(), one = t === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
           if (!t) return;
           var age = attr(p, C.attributes.age); if (age && !/^approx/i.test(age)) age = 'approx. ' + age.replace(/years?/i, 'yrs');
-          var meta = [attr(p, C.attributes.where), age, attr(p, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '')].filter(Boolean).join(' · ') + (one ? ' · this exact tree' : ' · grown in a small batch');
+          var meta = [attr(p, C.attributes.where), age, attr(p, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '')].filter(Boolean).join(' · ') + (one ? ' · this exact tree' : ' · picked for you by hand');
           a.insertAdjacentElement('afterend', el('<span class="mb mb-dyn mb-cmeta">' + esc(meta.replace(/^ · /, '')) + '</span>'));
-          a.insertAdjacentElement('afterend', el('<span class="mb mb-dyn mb-cbadge' + (one ? ' is-one' : '') + '">' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</span>'));
+          a.insertAdjacentElement('afterend', el('<span class="mb mb-dyn mb-cbadge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</span>'));
         });
         var tHost = $('.ec-cart__body-inner') || side;
         if (tHost && !$('.mb-carttrust', tHost)) {
           var seal = C.footer && C.footer.logo ? C.footer.logo.replace(/[^/]+$/, 'seal-red.png') : '';
           var ck = '<path d="M20 6L9 17l-5-5"/>';
           tHost.appendChild(el('<div class="mb mb-dyn mb-carttrust"><p class="mb-carttrust__note">' + ico(I.van, 20) + '<span>Live trees leave us Monday to Wednesday, so they never wait in a depot over the weekend.</span></p><ul>' +
-            '<li>' + (seal ? '<img src="' + esc(seal) + '" alt="" width="20" height="20">' : ico(ck, 18)) + 'Inspected and sealed by hand before dispatch</li>' +
+            '<li>' + (seal ? '<img src="' + esc(seal) + '" alt="" width="20" height="20">' : ico(ck, 18)) + 'Inspected and packed by hand before dispatch</li>' +
             '<li>' + ico(I.leaf, 18) + 'Care for life from our bonsai keepers</li>' +
             '<li>' + ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 18) + 'Secure checkout</li>' +
             '<li>' + ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M12 6v13"/>', 18) + 'Have a gift card? Redeem it at checkout.</li></ul></div>'));
@@ -1049,7 +1196,7 @@
       var sold = !inStock(p), simple = !(p.options && p.options.length) && !one;
       c.classList.add('mb-card');
       var img = $('.grid-product__image', c);
-      if (img && type && !$('.mb-gbadge', img)) img.appendChild(el('<span class="mb-gbadge' + (one ? ' is-one' : '') + '">' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</span>'));
+      if (img && type && !$('.mb-gbadge', img)) img.appendChild(el('<span class="mb-gbadge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</span>'));
       if (img && sold && one && !$('.mb-gsold', img)) img.appendChild(el('<span class="mb-gsold">SOLD · FOUND ITS HOME</span>'));
       var where = attr(p, C.attributes.where), age = attr(p, C.attributes.age), h = attr(p, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '');
       var meta = [where, age ? 'approx. ' + age.replace(/years?/i, 'yrs') : '', h].filter(Boolean).join(' · ');
@@ -1242,5 +1389,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.7' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.8' };
 })();
