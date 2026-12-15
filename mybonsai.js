@@ -347,6 +347,65 @@
     }
   };
 
+  /* ================= 4b. Header search bar (canvas: logo · search · icons, menu below) ================= */
+  function headerSearch() {
+    if ($('.mb-hsearch')) return;
+    var row = $('.ins-header__row'); if (!row) return;
+    var ph = isDesktop() ? 'Search trees, species, pots, tools' : 'Search trees, pots, tools';
+    var f = el('<form class="mb-hsearch" role="search" action="' + esc((C.storeBase || '/products') + '/search') + '"><label class="mb-sr" for="mb-hq">Search the shop</label>' +
+      '<input id="mb-hq" class="mb-hsearch__input" type="search" name="keyword" placeholder="' + esc(ph) + '" autocomplete="off">' +
+      '<button type="submit" aria-label="Search">' + ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 19) + '</button></form>');
+    var input = $('input', f);
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (!input.value.trim()) { input.focus(); return; } Search.input = input; Search.submit(); });
+    row.appendChild(f);
+    H.classList.add('mb-has-hsearch');
+  }
+
+  /* ================= 4c. Homepage: Our latest trees (newest trees from the shop, canvas cards) ================= */
+  var LFIELDS = 'total,items(id,name,url,price,defaultDisplayedPriceFormatted,inStock,quantity,unlimited,categoryIds,thumbnailUrl,hdThumbnailUrl,imageUrl,subtitle,attributes(name,value),options(name))';
+  function shortName(n) { return String(n || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+[–-]\s+[A-Z][a-z]+ [a-z]+.*$/, '').replace(/\s+/g, ' ').trim(); }
+  function treeMeta(p) {
+    var age = attr(p, C.attributes.age), h = attr(p, C.attributes.height).replace(/\s*incl\.?\s*pot/i, ''), w = attr(p, C.attributes.where);
+    if (age && !/^approx/i.test(age)) age = 'Approx. ' + age.replace(/years?/i, 'yrs');
+    return [age, h, w].filter(Boolean).join(' · ');
+  }
+  function latestCard(p) {
+    var one = attr(p, C.attributes.treeType).toLowerCase() === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
+    var simple = !(p.options && p.options.length) && !one;
+    var name = shortName(p.name), latin = attr(p, C.attributes.latin) || p.subtitle || '', meta = treeMeta(p);
+    var img = p.hdThumbnailUrl || p.imageUrl || p.thumbnailUrl || '';
+    var cta = simple ? '<button type="button" class="mb-latest__cta" data-mb-add="' + p.id + '">Add to basket</button>' : '<a class="mb-latest__cta" href="' + esc(p.url) + '">' + (one ? 'View this tree' : 'Choose options') + '</a>';
+    return '<article class="mb-latest__card"><a class="mb-latest__img" href="' + esc(p.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(img) + '" alt="" loading="lazy">' +
+      '<span class="mb-latest__badge' + (one ? ' is-one' : '') + '">' + (one ? 'ONE OF A KIND' : 'SMALL BATCH') + '</span></a>' +
+      '<div class="mb-latest__body"><h3><a href="' + esc(p.url) + '">' + esc(name) + '</a></h3>' + (latin ? '<i>' + esc(latin) + '</i>' : '') + (meta ? '<span class="mb-latest__meta">' + esc(meta) + '</span>' : '') +
+      '<div class="mb-latest__foot"><strong>' + esc(priceText(p)) + '</strong>' + cta + '</div></div></article>';
+  }
+  function latestTrees() {
+    $$('[data-mb-latest]').forEach(function (box) {
+      if (box.getAttribute('data-mb-done') || !CID.bonsaiTrees) return;
+      box.setAttribute('data-mb-done', '1');
+      var n = Number(box.getAttribute('data-mb-latest')) || 4;
+      api('products', { enabled: 'true', category: CID.bonsaiTrees, includeProductsFromSubcategories: 'true', sortBy: 'ADDED_TIME_DESC', limit: 24, responseFields: LFIELDS }).then(function (d) {
+        var items = ((d && d.items) || []).filter(inStock).slice(0, n);
+        if (!items.length) { box.removeAttribute('data-mb-done'); return; }
+        box.innerHTML = items.map(latestCard).join('');
+        box.classList.add('is-ready');
+        $$('[data-mb-add]', box).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = Number(b.getAttribute('data-mb-add')), p = items.filter(function (x) { return x.id === id; })[0];
+            if (!(window.Ecwid && Ecwid.Cart && Ecwid.Cart.addProduct)) { go(p.url); return; }
+            b.disabled = true; b.textContent = 'Adding…';
+            Ecwid.Cart.addProduct({ id: id, quantity: 1, callback: function (ok) {
+              if (!ok) { go(p.url); return; }
+              var a = el('<a class="mb-latest__cta is-added" href="' + esc((C.storeBase || '/products') + '/cart') + '">Added ✓ View basket</a>');
+              b.replaceWith(a);
+            } });
+          });
+        });
+      }).catch(function (e) { box.removeAttribute('data-mb-done'); log('latest', e); });
+    });
+  }
+
   /* ================= 5. Search page: guides strip, no results, finder header ================= */
   function searchPage(page) {
     var kw = (page.keywords || '').trim();
@@ -787,6 +846,8 @@
     if (M.footer) safe('footer', buildFooter)();
     if (M.megaMenu) catsReady.then(function () { safe('megaMenu', buildMega)(); setTimeout(safe('megaMenu', buildMega), 1500); });
     if (M.search) safe('search', function () { Search.init(); })();
+    if (M.headerSearch !== false) { safe('headerSearch', headerSearch)(); setTimeout(safe('headerSearch', headerSearch), 1500); }
+    if (M.latest !== false) catsReady.then(function () { safe('latest', latestTrees)(); setTimeout(safe('latest', latestTrees), 1500); });
     if (M.tracking) safe('tracking', function () { Track.init(); })();
     if (M.finder) { safe('finder', finderInit)(); setTimeout(safe('finder', finderInit), 1500); }
     if (M.follow) { safe('followPage', followPage)(); }
@@ -802,5 +863,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.0' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.1' };
 })();
