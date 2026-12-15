@@ -248,9 +248,13 @@
     var links = $$('a[href^="#"]', nav);
     function on(id) { links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === '#' + id); }); }
     nav.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (a) on(a.getAttribute('href').slice(1)); });
-    if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) on(x.target.id); }); }, { rootMargin: '-20% 0px -70% 0px' });
-    links.forEach(function (a) { var t = D.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
+    var groups = links.map(function (a) { return D.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean); if (!groups.length) return;
+    var raf = 0;
+    function pick() { raf = 0; var lim = innerHeight * 0.35, cur = groups[0];
+      groups.forEach(function (g) { if (g.getBoundingClientRect().top <= lim) cur = g; });
+      if (innerHeight + scrollY >= D.documentElement.scrollHeight - 4 && groups[groups.length - 1].getBoundingClientRect().top < innerHeight) cur = groups[groups.length - 1];
+      on(cur.id); }
+    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(pick); }, { passive: true }); pick();
   }
 
   /* ================= 3b. Mobile menu (as in the canvas) ================= */
@@ -1358,6 +1362,21 @@
     }
   };
 
+  /* ================= Contact form (Ecwid sekcija) kaip drobėje ================= */
+  function contactForm() {
+    var f = document.querySelector('.section__contact-us form'); if (!f) return;
+    var set = function (sel, label, ph) {
+      var inp = f.querySelector(sel); if (!inp) return; var box = inp.parentNode; var l = box && box.querySelector('label');
+      if (l && label && l.textContent !== label) l.textContent = label; if (ph != null && inp.getAttribute('placeholder') !== ph) inp.setAttribute('placeholder', ph);
+    };
+    set('input[id$="-name"]', 'Name', '');
+    set('input[type="email"]', 'Email', 'you@example.co.uk');
+    set('textarea', 'Message', 'Tell us about your tree, or add your order number…');
+    var b = f.querySelector('.section__button span'); if (b && b.textContent !== 'Send message') b.textContent = 'Send message';
+    var last = f.lastElementChild, note = last && last.querySelector('p');
+    if (note && !note.querySelector('[data-mb]')) note.innerHTML = '<span data-mb>We use your details only to reply. </span><a href="/pages/privacy-policy">Privacy policy</a>';
+  }
+
   /* ================= teisiniai puslapiai: antraštės kaip drobėje ================= */
   var LEGAL_T = { 'terms': 'Terms & conditions', 'returns': 'Returns & refunds', 'privacy-policy': 'Privacy policy', 'privacy': 'Privacy policy',
     'shipping-payment': 'Delivery', 'shipping': 'Delivery', 'about': 'Company information', 'legal-info': 'Company information', 'company-info': 'Company information' };
@@ -1403,6 +1422,11 @@
     if (M.search) safe('search', function () { Search.init(); })();
     if (M.mobileMenu !== false) safe('mobileMenu', MM.init)();
     safe('faqNav', faqNav)(); setTimeout(safe('faqNav', faqNav), 1500);
+    if (document.querySelector('.section__contact-us')) {
+      [0, 800, 2000, 4000].forEach(function (t) { setTimeout(safe('contactForm', contactForm), t); });
+      var cfRaf = 0, cfObs = new MutationObserver(function () { if (!cfRaf) cfRaf = requestAnimationFrame(function () { cfRaf = 0; safe('contactForm', contactForm)(); }); });
+      cfObs.observe(document.querySelector('.section__contact-us').parentNode, { childList: true, subtree: true, characterData: true });
+    }
     if (/\/pages\//.test(location.pathname)) { safe('legalTitle', legalTitle)(); setTimeout(safe('legalTitle', legalTitle), 1500); setTimeout(safe('legalTitle', legalTitle), 4000); }
     if (M.headerSearch !== false) { safe('headerSearch', headerSearch)(); setTimeout(safe('headerSearch', headerSearch), 1500); }
     if (M.latest !== false) catsReady.then(function () { safe('latest', latestTrees)(); setTimeout(safe('latest', latestTrees), 1500); });
@@ -1421,5 +1445,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.9' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.10' };
 })();

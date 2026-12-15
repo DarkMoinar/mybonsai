@@ -24,7 +24,7 @@ window.MB_CONFIG = {
     articles: true,      // straipsniai (Care guides) be kainos ir mygtuko
     product: true,       // pristatymo data, Ask about this tree, „Found its home“ unikaliems medžiams
     sticky: true,        // lipnus „Add to basket“ telefone
-    recent: true,        // neseniai žiūrėti medžiai
+    recent: false,       // neseniai žiūrėti medžiai (drobėje jų nėra, todėl išjungta)
     cartCheck: true,     // „medis parduotas, kol buvo krepšelyje“
     follow: true,        // „Follow“ mygtukai ir /follow puslapis (Omnisend formos)
     finder: true,        // medžio parinkimo testas (homepage)
