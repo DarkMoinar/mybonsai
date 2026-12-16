@@ -1335,9 +1335,35 @@
   };
 
   /* ================= 13. Account pages ================= */
-  function accountPage() {
-    insertTop(el('<p class="mb mb-dyn mb-small" style="margin:0 0 16px">Something wrong with an order? <a href="' + esc(C.urls.reportProblem) + '"><b>Report a problem</b></a></p>'));
-  }
+  /* ================= 13b. Paskyra: mėgstami ir prisijungusio pirkėjo puslapiai (1.0.15) ================= */
+  var Acc = {
+    txt: function (root, map) {
+      if (!root) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { var t = n.nodeValue.trim(), to = map[t]; if (to && t !== to) n.nodeValue = n.nodeValue.replace(t, to); }
+    },
+    ensure: function () {
+      var st = $('.ec-store'); if (!st) return;
+      if (st.classList.contains('ec-store__favorites-page')) Acc.fav(st);
+      var acc = st.classList.contains('ec-store__account-page'), anon = acc && !!$('.ec-cart--anonymous', st);
+      var signedIn = acc && !anon && !!$('.ec-cart', st);
+      var si = acc && anon && !!$('.ec-signin-form', st) && !H.classList.contains('mb-signin-on');
+      if (H.classList.contains('mb-acc-in') !== signedIn) H.classList.toggle('mb-acc-in', signedIn);
+      if (H.classList.contains('mb-acc-si') !== si) H.classList.toggle('mb-acc-si', si);
+      if (signedIn) Acc.txt(st, { 'Account': 'My account', 'Sign Out': 'Sign out', 'Favorites': 'Favourites', 'Have questions? Contact us': 'Questions about an order?', 'You haven\u2019t favorited anything yet': 'No favourites yet.' });
+      if (si) Acc.txt($('.ec-signin-form', st), { 'Join us or sign in': 'Sign in to your account', 'Enter code from email': 'Check your email', 'Submit Code': 'Sign in', 'Continue': 'Send me a code' });
+    },
+    fav: function (st) {
+      Acc.txt($('.ec-page-title', st), { 'My Favorites': 'Favourites', 'Favorites': 'Favourites', 'Store': 'My account' });
+      var crumbs = $$('.ec-breadcrumbs a', st); if (crumbs[1] && crumbs[1].getAttribute('href') !== '/products/account') crumbs[1].setAttribute('href', '/products/account');
+      var h1 = $('.ec-page-title .page-title__name', st);
+      if (h1 && !$('.mb-favico', h1)) h1.insertBefore(el('<span class="mb mb-favico" aria-hidden="true">' + ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', 26) + '</span>'), h1.firstChild);
+      var empty = st.classList.contains('ec-store__favorites-page--empty'), box = $('.mb-favempty', st);
+      if (empty && !box) { var body = $('.ec-page-body', st); if (body) body.parentNode.insertBefore(el('<div class="mb mb-favempty"><p class="mb-favempty__t">No favourites yet.</p><p>Trees you save will wait for you here, so you can come back to them any time.</p><a class="mb-btn" href="' + esc(C.urls.bonsaiTrees || '/products/bonsai-trees') + '">Browse bonsai trees</a></div>'), body.nextSibling); }
+      else if (!empty && box) box.remove();
+    }
+  };
+  function accountPage() { Acc.ensure(); }
 
 
   /* ================= 14. Ecommerce dataLayer (GA4 schema: view_item, add_to_cart, remove_from_cart, view_cart, begin_checkout, purchase) ================= */
@@ -1635,6 +1661,12 @@
           if (inp) { var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(inp, v); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); try { inp.focus(); } catch (x) {} return; }
           if (n++ < 30) setTimeout(fill, 150);
         })();
+        /* kai Cloudflare patikra praeina savaime – iškart spaudžiame Ecwid „Continue“, kad kodas išeitų be antro paspaudimo */
+        var t0 = Date.now(); (function send() {
+          var tok = $('.ec-signin-form input[name=cf-turnstile-response]'), btn = $('.ec-signin-form .ec-cart__checkout button'), em = $('.ec-signin-form input[type=email]');
+          if (tok && tok.value && btn && em && em.value === v) { btn.click(); return; }
+          if (Date.now() - t0 < 20000) setTimeout(send, 400);
+        })();
       });
       w.insertBefore(box, w.firstChild);
       H.classList.add('mb-signin-on');
@@ -1760,6 +1792,7 @@
     checkout: function () {
       var body = $('.ec-cart__body-inner'), side = $('.ec-cart__sidebar-inner'); if (!body || !side) return;
       var h1 = $('.ec-cart__sidebar .page-title__name'); if (h1 && h1.textContent !== 'Order summary') h1.textContent = 'Order summary';
+      Co.relabel();
       var sTitle = $('.ec-cart__sidebar .ec-page-title');
       if (sTitle && !$('.mb-coedit', sTitle)) sTitle.appendChild(el('<a class="mb mb-coedit" href="' + esc((C.storeBase || '/products') + '/cart') + '">Edit basket</a>'));
       var bTitle = $('.ec-page-title', body);
@@ -1777,6 +1810,14 @@
       }
       var cb = $('.mb-cobar', side), n = (o.cart && o.cart.productsQuantity) || $$('.ec-cart-item:not(.ec-cart-item--summary)').length;
       if (cb) { if ($('b', cb).textContent !== String(n)) $('b', cb).textContent = n; if ($('strong', cb).textContent !== Co.money(o.total)) $('strong', cb).textContent = Co.money(o.total); }
+    },
+    /* Ecwid „Shipping“ → mūsų „Delivery“ (keičiamas tik teksto mazgas – Vue nuoroda lieka ta pati) */
+    MAP: { 'Shipping & Delivery': 'Delivery address', 'Address': 'Delivery address', 'Shipping method': 'Delivery method', 'Shipping': 'Delivery', 'Estimated shipping': 'Estimated delivery', 'Please choose a shipping method:': 'Choose a delivery method:' },
+    relabel: function () {
+      $$('.ec-cart-step__title, .ec-cart-summary__title, .ec-cart-step__section > p').forEach(function (e) {
+        var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+        while ((n = w.nextNode())) { var t = n.nodeValue.trim(), to = Co.MAP[t]; if (to && t !== to) n.nodeValue = n.nodeValue.replace(t, to); }
+      });
     },
     /* Padėkos puslapis */
     thanks: function () {
@@ -1867,6 +1908,7 @@
       safe('gridHead', GridHead.ensure)();
       safe('sticky', stickyCartState)();
       if (/\/products\/(cart|checkout)/.test(location.pathname)) safe('checkout', Co.ensure)();
+      if (/\/products\/account/.test(location.pathname)) safe('account', Acc.ensure)();
     },
     start: function () {
       if (Keep.on) return; Keep.on = true;
@@ -1880,7 +1922,7 @@
   function onEcwid(fn) { if (window.Ecwid && Ecwid.OnAPILoaded) Ecwid.OnAPILoaded.add(fn); else ecwidQueue.push(fn); }
   function route(page) {
     log('page', page);
-    clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
+    clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
     var type = page && page.type;
     H.className = H.className.replace(/\bmb-load-product\b|\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b|\bmb-srch(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
     if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT' || type === 'CART')) catsReady.then(function () { safe('grid', Grid.watch)(); });
@@ -1939,5 +1981,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.14' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.15' };
 })();
