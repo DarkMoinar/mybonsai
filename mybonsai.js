@@ -2149,6 +2149,106 @@
     }
   };
 
+  /* Pirmos prekės nuotraukos: randame, kur nuotraukoje stovi medelis, ir jį sucentruojame / suvienodiname dydį.
+     Medelio pikseliai nekeičiami – tik nuotraukos padėtis ir mastelis langelyje. Ne balto fono nuotraukoms fono nededame. */
+  var Fit = {
+    KEY: 'mb_fit_v2', cache: {}, pend: {}, raf: 0,
+    /* iš anksto išmatuotos esamų prekių pirmos nuotraukos (nuotraukos id → [kraštinių santykis, x0, y0, x1, y1, baltas fonas]); naujas matuoja naršyklė */
+    DATA: {"6504601531,6504601532,6504601533":[0.75,0.233,0.192,0.822,0.792,1],"6500902905,6500902906,6500902907":[1.225,0.008,0.0,0.958,0.959,1],"6500929728,6500929729,6500929730":[1.113,0.0,0.0,1.0,0.991,1],"6504083346,6504083347,6504083348":[1.0,0.075,0.017,0.958,0.983,1],"6504209310,6504209311,6504209312":[1.0,0.033,0.067,0.975,0.95,1],"6500929373,6500929374,6500929375":[0.665,0.287,0.108,0.713,0.85,1],"6504039078,6504039079,6504039080":[1.0,0.15,0.042,0.858,0.992,1],"6502694517,6502694518,6502694519":[0.706,0.129,0.258,0.847,0.983,1],"6500929558,6500929559,6500929560":[0.801,0.01,0.0,0.99,1.0,1],"6500949351,6500949352,6500949353":[0.666,0.0,0.0,0.988,1.0,1],"6500902874,6500902875,6500902876":[0.684,0.012,0.0,0.988,1.0,1],"6504527137,6504527138,6504527139":[1.0,0.175,0.058,0.742,0.975,1],"6500965262,6500965263,6500965264":[0.92,0.0,0.0,0.836,0.983,1],"6500877747,6500877748,6500877749":[1.0,0.208,0.092,0.85,0.933,1],"6500886691,6500886692,6500886693":[0.665,0.013,0.008,1.0,0.992,1],"6504456344,6504456345,6504456346":[1.0,0.092,0.058,0.875,0.975,1],"6504293316,6504293317,6504293318":[1.0,0.017,0.067,0.867,0.9,1],"6503903144,6503903145,6503903146":[0.5,0.0,0.0,1.0,1.0,1],"6504596436,6504596437,6504596438":[0.626,0.013,0.042,0.987,1.0,1],"6500927797,6500927798,6500927799":[0.757,0.022,0.0,1.0,1.0,1],"6504590689,6504590690,6504590691":[1.0,0.208,0.125,0.733,0.95,1],"6535000337,6535000338,6535000339":[1.0,0.075,0.25,0.925,0.817,1]},
+    T: { card: { w: 0.84, h: 0.78, b: 0.95 }, main: { w: 0.86, h: 0.84, b: 0.94 } },
+    SEL: [
+      ['html:not(.mb-artcat) .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .grid-product__picture', 'card'],
+      ['.mb-po__img img', 'card'], ['.mb-latest__img img', 'card'],
+      ['html:not(.mb-gift) .details-gallery__main-image-wrapper img.details-gallery__photoswipe-index-0', 'main'],
+      ['html:not(.mb-gift) .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 .details-gallery__thumb-img', 'main']
+    ],
+    key: function (u) { u = String(u || '').replace(/[?#].*$/, ''); var m = u.match(/\/(\d+)\.\w+$/); return m ? m[1] : u.replace(/^https?:\/\/[^/]+/, ''); },
+    load: function () {
+      try { Fit.cache = JSON.parse(localStorage.getItem(Fit.KEY) || '{}') || {}; } catch (e) { Fit.cache = {}; }
+      Object.keys(Fit.DATA).forEach(function (ks) { var v = Fit.DATA[ks]; ks.split(',').forEach(function (k) { Fit.cache[k] = { a: v[0], b: [v[1], v[2], v[3], v[4]], wb: v[5] }; }); });
+    },
+    save: function () {
+      try { var k = Object.keys(Fit.cache); if (k.length > 400) k.slice(0, k.length - 300).forEach(function (x) { delete Fit.cache[x]; }); localStorage.setItem(Fit.KEY, JSON.stringify(Fit.cache)); } catch (e) {}
+    },
+    measure: function (im) {
+      var W = im.naturalWidth, Hh = im.naturalHeight; if (!W || !Hh) return null;
+      var s = 120 / Math.max(W, Hh), w = Math.max(8, Math.round(W * s)), h = Math.max(8, Math.round(Hh * s));
+      var c = D.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, col = [], row = [], bOn = 0, bN = 0, i, X, Y, r, g, b, mn, mx, on;
+      for (X = 0; X < w; X++) col[X] = 0; for (Y = 0; Y < h; Y++) row[Y] = 0;
+      for (Y = 0; Y < h; Y++) for (X = 0; X < w; X++) {
+        i = (Y * w + X) * 4; r = d[i]; g = d[i + 1]; b = d[i + 2];
+        mn = Math.min(r, g, b); mx = Math.max(r, g, b); on = mn < 215 || mx - mn > 28;
+        if (on) { col[X]++; row[Y]++; }
+        if (Y === 0 || Y === h - 1 || X === 0 || X === w - 1) { bN++; if (on) bOn++; }
+      }
+      var x0 = 0, x1 = w - 1, y0 = 0, y1 = h - 1;
+      while (x0 < w - 1 && col[x0] < 2) x0++; while (x1 > x0 && col[x1] < 2) x1--;
+      while (y0 < h - 1 && row[y0] < 2) y0++; while (y1 > y0 && row[y1] < 2) y1--;
+      var q = function (v) { return Math.round(v * 1000) / 1000; };
+      return { a: q(W / Hh), b: [q(x0 / w), q(y0 / h), q((x1 + 1) / w), q((y1 + 1) / h)], wb: bOn / bN < 0.3 ? 1 : 0 };
+    },
+    analyse: function (url, cb) {
+      var k = Fit.key(url); if (Fit.cache[k]) return cb(Fit.cache[k]);
+      if (Fit.pend[k]) { Fit.pend[k].push(cb); return; }
+      Fit.pend[k] = [cb];
+      var done = function (r) { var l = Fit.pend[k] || []; delete Fit.pend[k]; if (r) { Fit.cache[k] = r; Fit.save(); } l.forEach(function (f) { try { f(r); } catch (e) {} }); };
+      /* Ecwid'o CDN ne visada leidžia skaityti pikselius, todėl mažą (120 px) kopiją imame per wsrv.nl (vienąkart, rezultatas įsimenamas) */
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () { var r = null; try { r = Fit.measure(im); } catch (e) { r = null; } done(r); };
+      im.onerror = function () { done(null); };
+      im.src = 'https://wsrv.nl/?url=' + encodeURIComponent(String(url).replace(/^https?:\/\//, '')) + '&w=120&h=120&output=jpg&bg=white';
+    },
+    url: function (el) {
+      if (el.tagName === 'IMG') return el.currentSrc || el.src;
+      var m = String(getComputedStyle(el).backgroundImage || '').match(/url\(["']?([^"')]+)["']?\)/); return m ? m[1] : '';
+    },
+    place: function (el, r, kind) {
+      var box = el.getBoundingClientRect(), cw = box.width, ch = box.height; if (!cw || !ch) return false;
+      var p = el.parentElement;
+      if (!r.wb) { p.classList.add('mb-nwb'); el.style.setProperty('--mbs', '1'); el.style.setProperty('--mbx', '0%'); el.style.setProperty('--mby', '0%'); el.__mbFit = cw / ch; return true; }
+      p.classList.remove('mb-nwb');
+      var T = Fit.T[kind] || Fit.T.card, a = r.a || 1, rw, rh;
+      if (a > cw / ch) { rw = cw; rh = cw / a; } else { rh = ch; rw = ch * a; }
+      var L = (cw - rw) / 2, Tp = (ch - rh) / 2;
+      var bx0 = L + r.b[0] * rw, bx1 = L + r.b[2] * rw, by0 = Tp + r.b[1] * rh, by1 = Tp + r.b[3] * rh;
+      var bw = Math.max(1, bx1 - bx0), bh = Math.max(1, by1 - by0);
+      var s = Math.max(0.3, Math.min(1.7, Math.min(T.w * cw / bw, T.h * ch / bh)));
+      var dx = -s * ((bx0 + bx1) / 2 - cw / 2), dy = T.b * ch - ch / 2 - s * (by1 - ch / 2);
+      el.style.setProperty('--mbx', (dx / cw * 100).toFixed(2) + '%');
+      el.style.setProperty('--mby', (dy / ch * 100).toFixed(2) + '%');
+      el.style.setProperty('--mbs', s.toFixed(3));
+      el.__mbFit = cw / ch; return true;
+    },
+    show: function (el) { if (el.__mbWait) { clearTimeout(el.__mbWait); el.__mbWait = 0; } el.classList.remove('mb-fit-wait'); },
+    one: function (el, kind) {
+      var u = Fit.url(el); if (!u || /^data:/.test(u)) return;
+      var k = Fit.key(u), box = el.getBoundingClientRect(); if (!box.width || !box.height) return;
+      var asp = box.width / box.height;
+      if (el.__mbKey === k && el.__mbFit && Math.abs(el.__mbFit - asp) < 0.02 && el.style.getPropertyValue('--mbs')) return;
+      el.__mbKey = k; el.classList.add('mb-fit');
+      var r = Fit.cache[k];
+      if (r) { Fit.place(el, r, kind); Fit.show(el); return; }
+      if (el.tagName === 'IMG' && !(el.complete && el.naturalWidth)) { el.__mbKey = ''; el.classList.add('mb-fit-wait'); return; }   /* lazy: palaukiame, kol užsikraus */
+      if (!el.__mbWait) { el.classList.add('mb-fit-wait'); el.__mbWait = setTimeout(function () { el.__mbWait = 0; el.classList.remove('mb-fit-wait'); }, 1500); }
+      Fit.analyse(u, function (res) { if (el.__mbKey !== k) return; if (res) Fit.place(el, res, kind); Fit.show(el); });
+    },
+    scan: function () {
+      Fit.raf = 0;
+      if (H.classList.contains('mb-pbg-off')) return;
+      Fit.SEL.forEach(function (s) { $$(s[0]).forEach(function (el) { try { Fit.one(el, s[1]); } catch (e) {} }); });
+    },
+    later: function () { if (!Fit.raf) Fit.raf = requestAnimationFrame(Fit.scan); },
+    start: function () {
+      Fit.load(); H.classList.add('mb-fit-on');
+      new MutationObserver(Fit.later).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset', 'style', 'class'] });
+      D.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') Fit.later(); }, true);
+      window.addEventListener('resize', Fit.later);
+      Fit.scan();
+    }
+  };
+
   var Keep = {
     t: 0, on: false,
     run: function () {
@@ -2231,6 +2331,7 @@
     if (M.follow) { safe('followPage', followPage)(); }
     safe('keep', Keep.start)();
     if (C.pricesAsEntered !== false) safe('prices', Prices.start)();
+    if (C.productFit !== false) safe('fit', Fit.start)();
     if (/^\/products\/[^/]+\/?$/.test(location.pathname) && !/^\/products\/(cart|search|account|checkout|pages)/.test(location.pathname)) Catalog.all().then(function (items) {
       var here = location.pathname.replace(/\/$/, '');
       if (items.some(function (x) { return String(x.url || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0].replace(/\/$/, '') === here; }) && !$('.ec-store')) H.classList.add('mb-load-product');
@@ -2249,5 +2350,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.20' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.21' };
 })();

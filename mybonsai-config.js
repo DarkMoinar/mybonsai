@@ -316,6 +316,8 @@ window.MB_CONFIG = {
   /* ---------- 17. Slapukai ---------- */
   /* Prekių pirmos nuotraukos svetainėje rodomos ant fono: 'b' (dabar), 'a' (atsarginis fonas) arba 'off' (be fono, balta) */
   productBackground: 'b',
+  /* Medelis pirmoje nuotraukoje automatiškai sucentruojamas ir suvienodinamas dydžiu (true / false) */
+  productFit: true,
 
   consent: {
     storageKey: 'mb_consent_v1',

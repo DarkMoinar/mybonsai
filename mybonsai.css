@@ -2619,3 +2619,60 @@ html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__
 html:root:not(.mb-pbg-off) .mb-po__img img,
 html:root:not(.mb-pbg-off) .mb-latest__img img { mix-blend-mode: multiply; background: transparent !important; padding: 4% !important; box-sizing: border-box !important; object-fit: contain !important; }
 html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper, html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__image-wrapper { background-color: #F4EFE6 !important; }
+/* ===== 1.0.21 – medelio automatinis centravimas + prekės galerijos taisymas ===== */
+
+/* 1) Pirmos nuotraukos užima visą langelį; padėtį ir dydį nustato JS (--mbx, --mby, --mbs). Be JS – kaip 1.0.20 (92 %) */
+html:root:not(.mb-artcat):not(.mb-pbg-off) .ec-size .ec-wrapper .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .grid-product__picture,
+html:root:not(.mb-pbg-off) .mb-po__img img,
+html:root:not(.mb-pbg-off) .mb-latest__img img,
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper img.details-gallery__photoswipe-index-0 {
+  width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
+  object-fit: contain !important; transform: translate(var(--mbx, 0%), var(--mby, 0%)) scale(var(--mbs, .92)) !important; transform-origin: 50% 50% !important;
+}
+html:root:not(.mb-pbg-off) .ec-size .ec-wrapper .grid-product__image-wrap, html:root:not(.mb-pbg-off) .mb-po__img, html:root:not(.mb-pbg-off) .mb-latest__img, html:root:not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper { overflow: hidden !important; }
+html:root .mb-fit-wait { opacity: 0 !important; }
+html:root .mb-fit { transition: opacity .2s ease; }
+
+/* 2) Ne balto fono nuotrauka (pvz. medelis kambaryje) – fono nededame, rodome kaip yra (JS uždeda .mb-nwb) */
+html:root:not(.mb-artcat):not(.mb-pbg-off) .ec-size .ec-wrapper .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .grid-product__image-wrap.mb-nwb,
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper.mb-nwb,
+html:root:not(.mb-pbg-off) .mb-po__img.mb-nwb,
+html:root:not(.mb-pbg-off) .mb-latest__img.mb-nwb,
+html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0.mb-nwb { background: #FFFFFF !important; }
+html:root:not(.mb-artcat):not(.mb-pbg-off) .ec-size .ec-wrapper .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .mb-nwb .grid-product__picture,
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper.mb-nwb img,
+html:root:not(.mb-pbg-off) .mb-po__img.mb-nwb img,
+html:root:not(.mb-pbg-off) .mb-latest__img.mb-nwb img,
+html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0.mb-nwb .details-gallery__thumb-img { mix-blend-mode: normal !important; }
+
+/* 3) Prekės puslapis (kompiuteris): galerija visada kvadratinė, be balto ruožo apačioje (net jei nuotrauka labai siaura, pvz. Ginkgo) */
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images-spacer { display: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images .details-gallery__images-container { aspect-ratio: 1 / 1 !important; height: auto !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images .details-gallery__images-carousel { top: 0 !important; height: 100% !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images .details-gallery__image { height: 100% !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images .details-gallery__image-wrapper { width: 100% !important; height: 100% !important; aspect-ratio: auto !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images .details-gallery__image-wrapper-inner { width: 100% !important; max-width: none !important; height: 100% !important; aspect-ratio: auto !important; min-height: 0 !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__images .details-gallery__main-image-wrapper { width: 100% !important; height: 100% !important; aspect-ratio: auto !important; }
+/* fonas B – tik pirmai nuotraukai; kitos (tikros nuotraukos) lieka baltame fone, be „multiply“ */
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__image-wrapper { background-color: #FFFFFF !important; }
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper:not(:has(> img.details-gallery__photoswipe-index-0)) { background: #FFFFFF !important; }
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper img:not(.details-gallery__photoswipe-index-0) { mix-blend-mode: normal !important; padding: 0 !important; }
+
+/* 4a) Galerijos miniatiūros ir skaidrės (visur): nuotrauka telpa visa, nekarpoma */
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb { position: relative !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb-img-wrapper { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; box-shadow: none !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb-img-wrapper-inner { width: 100% !important; height: 100% !important; max-width: none !important; aspect-ratio: auto !important; min-height: 0 !important; margin: 0 !important; overflow: hidden; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb-img { width: 100% !important; height: 100% !important; background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb-bg { background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; }
+html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb-img:focus:not(:focus-visible) { outline: none !important; }
+
+/* 4) Prekės puslapis (telefonas): skaidrės kvadratinės, be žalio rėmelio, pirma nuotrauka – ant fono B (tik telefone; kompiuteryje miniatiūros lieka kaip buvo) */
+@media (max-width: 767px) {
+  html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__wrap .details-gallery__spacer { padding-top: 100% !important; }
+  html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb { position: relative !important; border: 0 !important; aspect-ratio: 1 / 1 !important; height: auto !important; background: #FFFFFF; border-radius: 12px; }
+  html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__thumb-img-wrapper { border-radius: 12px; }
+  html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 { background: #F4EFE6 url("https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.20/img/product-bg-b.jpg") center / cover no-repeat !important; }
+  html:root.mb-pd-v1.mb-pbg-a:not(.mb-gift) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 { background-image: url("https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.20/img/product-bg-a.jpg") !important; }
+  html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 .details-gallery__thumb-bg { display: none !important; }
+  html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 .details-gallery__thumb-img { mix-blend-mode: multiply; transform: translate(var(--mbx, 0%), var(--mby, 0%)) scale(var(--mbs, .92)) !important; transform-origin: 50% 50% !important; }
+}
