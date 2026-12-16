@@ -2419,3 +2419,189 @@ html:root.mb-acc-in .ec-store__account-page .ec-cart-order .ec-cart-summary__bod
 :root .ec-size .ec-wrapper .ec-store .mb-ord__btns .mb-btn:not(.mb-btn--line) { background: #112F14 !important; color: #F3EBD3 !important; border: 1px solid #112F14 !important; }
 :root .ec-size .ec-wrapper .ec-store .mb-ord__btns .mb-btn--line { background: transparent !important; color: #26211F !important; border: 1px solid #26211F !important; }
 @media (max-width: 1023px) { :root .ec-store .mb-ord { padding: 18px 16px; gap: 14px; } }
+/* ===== 1.0.19 – 3-iojo rato (drobė → gyvai) pataisymai ===== */
+
+/* G1 kelias (breadcrumb): 14 px, dabartinis puslapis paryškintas */
+:root .ec-size .ec-wrapper .ec-breadcrumbs, :root .ec-size .ec-wrapper .ec-breadcrumbs .breadcrumbs__link, :root .ec-size .ec-wrapper .ec-breadcrumbs .breadcrumbs__delimiter { font-size: 14px !important; line-height: 17px !important; }
+:root .ec-size .ec-wrapper .ec-breadcrumbs .breadcrumbs__delimiter { padding: 0 5px !important; }
+:root .ec-size .ec-wrapper .ec-breadcrumbs .breadcrumbs__link--last { color: #26211F !important; font-weight: 600 !important; text-decoration: none !important; pointer-events: none; }
+
+/* G3 footeris: nuorodų tarpai kaip drobėje (18 px eilutė + 10 px) */
+:root .mb-footer__col a, :root .mb-footer__col button { line-height: 18px !important; }
+
+/* G4 viršutinis meniu: atidarytas punktas – bordo pabraukimas su rodykle į viršų */
+html:root .ins-header__menu-link-title:hover, html:root .ins-header__menu-link-title[aria-expanded="true"], html:root .ins-header a.mb-mega-on { border-bottom-color: #840B14 !important; }
+html:root .ins-header a.mb-mega-on[aria-controls]::after { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; width: 14px !important; height: 14px !important; border-radius: 0 !important; transform: rotate(180deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B5D22' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px no-repeat !important; }
+
+/* G5 slapukų juosta pagal drobę */
+:root .mb-consent { left: 50% !important; right: auto !important; bottom: 32px !important; transform: translateX(-50%); width: min(1080px, calc(100vw - 32px)) !important; max-width: none !important; margin: 0 !important; background: #FBF8F2 !important; border: 0 !important; border-radius: 14px !important; box-shadow: 0 20px 50px rgba(17, 47, 20, .35) !important; padding: 28px 32px !important; display: flex !important; flex-wrap: nowrap !important; gap: 32px !important; align-items: center !important; box-sizing: border-box; }
+:root .mb-consent[hidden] { display: none !important; }
+:root .mb-consent__ico { width: 56px; height: 56px; border-radius: 999px; background: #F1EADC; color: #112F14; display: flex; align-items: center; justify-content: center; flex: none; }
+:root .mb-consent__ico svg { width: 28px; height: 28px; }
+:root .mb-consent__txt { flex: 1 1 auto !important; display: flex; flex-direction: column; gap: 6px; }
+:root .mb-consent__txt strong { font-size: 24px !important; line-height: 1.15 !important; margin: 0 !important; }
+:root .mb-consent__txt p { margin: 0; font-size: 15px; line-height: 1.55; color: #4A433E; }
+:root .mb-consent__txt a { color: #26211F !important; text-decoration: underline; }
+:root .mb-consent__btns { flex: none !important; width: 230px; display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; gap: 10px !important; }
+:root .mb-consent__btns .mb-btn { height: 50px; min-height: 50px !important; padding: 0 26px !important; width: 100%; font-size: 15px !important; font-weight: 700 !important; background: #112F14 !important; color: #F3EBD3 !important; border: 0 !important; justify-content: center; flex: none !important; }
+:root .mb-consent__link { border: 0; background: transparent; font: 600 14px Figtree, sans-serif; color: #26211F; text-decoration: underline; padding: 4px; cursor: pointer; }
+@media (max-width: 760px) {
+  :root .mb-consent { left: 0 !important; right: 0 !important; bottom: 0 !important; transform: none; width: auto !important; border-radius: 18px 18px 0 0 !important; box-shadow: 0 -12px 40px rgba(17, 47, 20, .35) !important; padding: 22px 20px 26px !important; display: grid !important; grid-template-columns: 40px 1fr; gap: 12px !important; }
+  :root .mb-consent__ico { width: 40px; height: 40px; }
+  :root .mb-consent__ico svg { width: 22px; height: 22px; }
+  :root .mb-consent__txt { display: contents !important; }
+  :root .mb-consent__txt strong { font-size: 21px !important; }
+  :root .mb-consent__txt p { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; }
+  :root .mb-consent__more { display: none; }
+  :root .mb-consent__btns { grid-column: 1 / -1; width: auto; gap: 12px !important; }
+  :root .mb-consent__btns .mb-btn { flex: none !important; }
+  :root .mb-consent__link { height: 50px; border: 1px solid #26211F; border-radius: 999px; font: 700 15px Figtree, sans-serif; text-decoration: none; width: 100%; }
+}
+
+/* Antraštė: viršutinė juosta 35 px, antraštė 110 px (kaip drobėje) */
+:root .ins-tile--announcement-bar .mx-auto.flex.w-full { padding: 0 !important; min-height: 0 !important; height: 35px; justify-content: center; }
+@media (min-width: 1024px) { :root .ins-header__row { min-height: 109px !important; } }
+
+/* Prekė */
+:root .ec-size .ec-wrapper .mb-pp__fit { flex: 0 0 374px !important; border-radius: 10px !important; }
+:root .ec-size .ec-wrapper .mb-po__body strong { font-family: var(--mb-serif) !important; font-size: 19px !important; line-height: 1.15 !important; font-weight: 600 !important; }
+:root .ec-size .ec-wrapper .mb-po__card.is-me { border-color: #E5DCCB !important; }
+:root .ec-size .ec-wrapper .mb-po__card.is-me .mb-po__btn { background: #112F14 !important; color: #F3EBD3 !important; border: 0 !important; padding: 11px !important; }
+:root .ec-size .ec-wrapper .mb-pguide__t strong { font-size: 19px !important; line-height: 1.2 !important; }
+:root .ec-size .ec-wrapper .ec-store__product-page .ec-related-products__title { font-size: 30px !important; line-height: 1.15 !important; }
+:root .ec-size .ec-wrapper .ec-store__product-page .ec-related-products .grid-product__title-inner { font-size: 19px !important; line-height: 1.2 !important; }
+@media (max-width: 760px) {
+  :root .ec-size .ec-wrapper .mb-po__body strong { font-size: 16px !important; }
+  /* telefone nuotrauka iškart po paieška (kaip drobėje) */
+  :root .ec-size .ec-wrapper .ec-store__product-page .ec-breadcrumbs, :root .ec-size .ec-wrapper .ec-store__product-page .product-details__breadcrumbs { display: none !important; }
+}
+
+/* Kategorija: filtrai 290 px + 36 px tarpas, kortelės kaip drobėje */
+@media (min-width: 1024px) { :root .ec-size .ec-wrapper .ec-store__category-page .ec-filters--left { flex: 0 0 290px !important; width: 290px !important; max-width: 290px !important; margin-right: 36px !important; } }
+:root .ec-size .ec-wrapper .grid-product .mb-gcta { width: auto !important; align-self: stretch; margin: 12px 19px 0 !important; font-size: 15px !important; }
+:root .ec-size .ec-wrapper .mb-more button { height: 46px !important; padding: 0 32px !important; font-size: 15px !important; }
+@media (max-width: 760px) {
+  :root .ec-size .ec-wrapper .mb-more { width: 100% !important; }
+  :root .ec-size .ec-wrapper .mb-more button { width: 100% !important; height: 50px !important; }
+  :root .ec-size .ec-wrapper .ec-store__category-page h1.page-title__name { font-size: 34px !important; line-height: 1.03 !important; }
+}
+
+/* Informaciniai puslapiai (FAQ, Our story, Care guides): turinys 1280 px pločio */
+@media (min-width: 761px) { :root .mb-p7 .mb-p7-pad { max-width: 1344px !important; } }
+:root .mb-p7 div[style*="padding: 26px 28px"] { padding: 32px !important; gap: 20px !important; }
+:root .mb-p7 div[style*="padding: 26px 28px"] span[style*="font-size: 26px"] { font-size: 28px !important; }
+:root .mb-p7 div[style*="padding: 26px 28px"] > a { font-size: 16px !important; padding: 16px 30px !important; }
+
+/* Kontaktai */
+:root .section__contact-us .section__button, :root .section__contact-us .section__button * { font-weight: 700 !important; }
+:root .section__contact-us label.contact-us-label { font-weight: 600 !important; }
+
+/* E-dovanų kortelė */
+html:root.mb-gift .ec-size .ec-wrapper .product-details__product-price-row { display: none !important; }
+html:root.mb-gift .ec-size .ec-wrapper .extra-actions-wrapper__content { width: 100% !important; max-width: none !important; }
+html:root.mb-gift .ec-size .ec-wrapper .product-details__product-title-wrapper .extra-actions-wrapper__actions, html:root.mb-gift .ec-size .ec-wrapper .product-details__product-share { display: none !important; }
+html:root.mb-gift .ec-size .ec-wrapper .details-product-option { width: 100% !important; margin-bottom: 18px !important; }
+html:root.mb-gift .ec-size .ec-wrapper .details-product-option .product-details-module__content { flex-wrap: nowrap !important; width: 100% !important; max-width: none !important; gap: 10px !important; }
+html:root.mb-gift .ec-size .ec-wrapper .details-product-option .form-control--radio { min-width: 92px; justify-content: center; }
+html:root.mb-gift .ec-size .ec-wrapper .details-product-option .form-control__inline-label label { padding: 16px 18px !important; font-size: 16px !important; text-align: center; }
+html:root.mb-gift .ec-size .ec-wrapper .mb-gdesc { margin: 14px 0 22px !important; font-size: 17px !important; line-height: 1.65 !important; color: #4A433E !important; }
+html:root.mb-gift .ec-size .ec-wrapper .mb-gdesc-src { display: none !important; }
+html:root.mb-gift .ec-size .ec-wrapper .product-details__sidebar .collapsible-section__header { display: none !important; }
+html:root.mb-gift .ec-size .ec-wrapper .details-product-purchase { margin-bottom: 18px !important; }
+:root .mb-gifttrees { padding-top: 8px !important; }
+@media (max-width: 760px) { html:root.mb-gift .ec-size .ec-wrapper .details-product-option .product-details-module__content { flex-wrap: wrap !important; } html:root.mb-gift .ec-size .ec-wrapper .details-product-option .form-control--radio { min-width: 0; } }
+
+/* Paieška */
+:root .ec-size .ec-wrapper .mb-notquite { max-width: 1000px !important; }
+
+/* Teisiniai: „Other policies“ kaip drobėje */
+:root .ec-size .ec-wrapper .ec-store__legal-page .page-title__name { font-size: 52px !important; line-height: 1.04 !important; }
+:root .ec-size .ec-wrapper .mb-legal__other { max-width: 820px !important; margin: 36px 0 8px !important; padding-top: 26px !important; border-top: 1px solid var(--mb-line) !important; }
+:root .ec-size .ec-wrapper .mb-legal__other p { margin: 0 0 14px !important; font-size: 12px !important; line-height: normal !important; font-weight: 700 !important; letter-spacing: 0.2em !important; color: #6B5D22 !important; }
+:root .ec-size .ec-wrapper .mb-legal__other nav { gap: 6px !important; }
+:root .ec-size .ec-wrapper .mb-legal__other a { background: #FBF8F2 !important; padding: 0 16px !important; }
+@media (max-width: 760px) { :root .ec-size .ec-wrapper .ec-store__legal-page .page-title__name { font-size: 38px !important; } }
+
+/* Straipsniai */
+html:root .mb-gp__toc { padding: 22px 24px !important; }
+html:root .mb-gp__toc .mb-gp__label { margin: 0 0 12px !important; }
+html:root .mb-gp__toc ol { font-size: 15px !important; line-height: 21px !important; display: flex !important; flex-direction: column; gap: 10px; }
+html:root .mb-gp__toc li { margin: 0 !important; line-height: 21px !important; }
+html:root .mb-gp__stuck { padding: 22px 24px !important; }
+html:root .mb-gp__stuck p { margin: 0 0 12px !important; font-size: 15px !important; line-height: 1.45 !important; }
+html:root .mb-gp__stuck h2 { margin: 0 0 6px !important; font-size: 21px !important; line-height: 1.2 !important; }
+html:root .mb-gp__prod { padding: 11px !important; background: #FBF8F2 !important; border: 1px solid var(--mb-line) !important; border-radius: 10px !important; }
+html:root .mb-gp__body p.mb-gp__readmore { font-size: 15px !important; color: #5E5650 !important; line-height: 1.6 !important; margin: 0 0 14px !important; }
+
+/* Telefonas: prilipusi juosta kaip drobėje */
+:root .mb-sticky { background: #FBF8F2 !important; border-top: 1px solid #DDD3C2 !important; box-shadow: 0 -10px 24px rgba(17, 47, 20, .12) !important; padding: 10px 14px 14px !important; gap: 12px !important; }
+:root .mb-sticky img { width: 48px !important; height: 48px !important; border-radius: 6px !important; object-fit: cover; flex: none; }
+:root .mb-sticky__name { font-family: var(--mb-serif) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1.15 !important; }
+:root .mb-sticky__price { font-weight: 700 !important; font-size: 16px !important; }
+:root .mb-sticky .mb-btn { height: 48px !important; min-height: 48px !important; padding: 0 20px !important; font-weight: 700 !important; font-size: 15px !important; gap: 8px !important; display: inline-flex !important; align-items: center !important; }
+
+/* „Ask about this tree“: kortelės kaip drobėje */
+:root .mb-sheet__opts { display: flex; flex-direction: column; gap: 10px; }
+:root .mb-askcard { background: #FFFFFF; color: #26211F !important; border: 1px solid #E5DCCB; border-radius: 12px; padding: 14px 16px; text-decoration: none !important; display: flex; gap: 12px; align-items: flex-start; }
+:root .mb-askcard:hover { border-color: #112F14; }
+:root .mb-askcard__i { display: flex; flex: none; margin-top: 2px; color: #112F14; }
+:root .mb-askcard__t { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+:root .mb-askcard__t b { font-weight: 700; font-size: 16px; }
+:root .mb-askcard__t small { font-size: 13px; line-height: 1.45; color: #5E5650; }
+:root .mb-sheet__note { text-align: center; font-size: 13px !important; color: #5E5650 !important; }
+
+/* Telefono paieška: be „Suggestions“ grupės, mygtukas kaip drobėje */
+@media (max-width: 1023px) {
+  html:root.mb-sm-open .mb-suggest__grp:has(.mb-suggest__q) { display: none !important; }
+  html:root.mb-sm-open .mb-suggest__foot a { min-height: 50px !important; font-size: 15px !important; }
+}
+
+/* Krepšelio stalčius */
+:root .mb-drawer [data-remove], :root .mb-drawer .mb-drawer__rm { font-weight: 600 !important; }
+:root .mb-drawer__items li > button { font-weight: 600 !important; }
+:root .mb-qty { display: inline-flex; align-items: center; gap: 0; margin-top: 8px; border: 1px solid #CFC3AD; border-radius: 999px; height: 32px; background: #FFFFFF; }
+:root .mb-qty button { width: 32px; height: 30px; border: 0; background: none; font: 600 16px/1 var(--mb-sans); color: #26211F; cursor: pointer; padding: 0; }
+:root .mb-qty button:disabled { color: #CFC3AD; cursor: default; }
+:root .mb-qty output { min-width: 18px; text-align: center; font-size: 14px; font-weight: 600; }
+@media (max-width: 760px) {
+  :root .mb-drawer h2 { font-size: 24px !important; }
+  :root .mb-drawer [data-xs] { background: #112F14 !important; color: #F3EBD3 !important; border-color: #112F14 !important; }
+}
+@media (max-width: 1023px) { html:root .mb-gp { padding-left: 0 !important; padding-right: 0 !important; } }
+
+/* Pagrindinis: DUK stulpeliai ir eilutės kaip drobėje */
+@media (min-width: 1024px) { :root .mb-seo__grid { grid-template-columns: minmax(0, 578fr) minmax(0, 638fr) !important; gap: 64px !important; } }
+:root .mb-seo__grid .mb-faq summary { line-height: 20px !important; padding: 16px 0 !important; }
+:root .mb-mega__sp small { font-weight: 400 !important; }
+
+/* Care guides: „Care by tree“ – 5 kortelės eilutėje kaip drobėje */
+@media (min-width: 1024px) { :root .mb-cg-trees { flex-wrap: wrap !important; } :root .mb-cg-trees > a { flex: 0 0 calc((100% - 56px) / 5) !important; max-width: calc((100% - 56px) / 5) !important; } }
+
+/* Testas telefone: po vieną klausimą */
+:root .mb-finder__next { display: none !important; }
+@media (max-width: 760px) {
+  :root .mb-finder--steps .mb-finder__q:not(.is-cur) { display: none !important; }
+  :root .mb-finder--steps .mb-lead { display: none !important; }
+  :root .mb-finder--steps .mb-finder__next { display: flex !important; width: 100%; justify-content: center; }
+  :root .mb-finder--steps button[type=submit] { display: none !important; }
+  :root .mb-finder--steps.is-last button[type=submit] { display: flex !important; }
+  :root .mb-finder--steps.is-last .mb-finder__next { display: none !important; }
+}
+
+/* Testo rezultatai: atsakymai ir „Want more choice?“ kaip drobėje */
+:root .mb-finderhead__eyebrow { color: #840B14 !important; }
+:root .mb-finderhead__ans > span { color: #26211F !important; }
+:root .mb-finderhead__ans .mb-pill { cursor: pointer; background: #E4EADF !important; border: 1px solid #112F14 !important; color: #26211F !important; font: 600 14px var(--mb-sans) !important; padding: 8px 14px !important; border-radius: 999px !important; }
+@media (min-width: 1024px) {
+  html:root.mb-finder-res .ec-size .ec-wrapper .ec-store__search-page .ec-filters--left { display: none !important; }
+  html:root.mb-finder-res .ec-size .ec-wrapper .ec-store__search-page .grid__products .grid-product { width: 25% !important; }
+}
+:root .mb-finmore { background: #FBF8F2; border: 1px solid #E5DCCB; border-radius: 10px; padding: 24px 26px; display: flex; flex-direction: column; gap: 12px; margin: 28px 0 8px; font-family: var(--mb-sans); color: #26211F; }
+:root .mb-finmore h2 { margin: 0 !important; font: 600 24px/1.15 var(--mb-serif) !important; color: #26211F !important; }
+:root .mb-finmore p { margin: 0 !important; font-size: 15px !important; line-height: 1.6 !important; color: #4A433E !important; }
+:root .mb-finmore__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+:root .mb-finmore__opt { font: 600 14px var(--mb-sans); padding: 9px 16px; border-radius: 999px; border: 1px solid #CFC3AD; background: #FFFFFF; color: #26211F; white-space: nowrap; cursor: pointer; }
+:root .mb-finmore__opt:hover { border-color: #112F14; }
+:root .ec-size .ec-wrapper .mb-finmore, html:root .mb-finmore { background: #FBF8F2 !important; border: 1px solid #E5DCCB !important; border-radius: 10px !important; padding: 24px 26px !important; }
+:root .mb-cg-trees > a > span { font-family: var(--mb-serif) !important; font-weight: 600 !important; font-size: 18px !important; }
+html:root.mb-gift .ec-size .ec-wrapper .details-product-option__title { font-family: var(--mb-sans) !important; font-weight: 700 !important; font-size: 15px !important; }

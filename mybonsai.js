@@ -150,9 +150,10 @@
     close: function () { var b = $('#mb-consent'); if (b) b.hidden = true; closeSheet(); },
     banner: function () {
       if ($('#mb-consent')) { $('#mb-consent').hidden = false; return; }
-      var b = el('<div class="mb-consent" id="mb-consent" role="region" aria-label="Cookies">' +
-        '<div class="mb-consent__txt"><strong>Cookies, if that is all right</strong>We use essential cookies to run the shop. With your permission we also use analytics and marketing cookies to understand what works and to show you relevant ads. <a href="' + esc(C.consent.policyUrl) + '">Cookie policy</a></div>' +
-        '<div class="mb-consent__btns"><button type="button" class="mb-btn mb-btn--line" data-c="settings">Settings</button><button type="button" class="mb-btn mb-btn--line" data-c="reject">Reject all</button><button type="button" class="mb-btn" data-c="accept">Accept all</button></div></div>');
+      var b = el('<div class="mb-consent" id="mb-consent" role="region" aria-label="Cookie consent">' +
+        '<span class="mb-consent__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8 3 3 0 0 0 3 3 3 3 0 0 0 3 3 2 2 0 0 0 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="15" r="1"/><circle cx="9" cy="15" r="1"/></svg></span>' +
+        '<div class="mb-consent__txt"><strong>Cookies, only with your permission</strong><p>We use essential cookies to run our shop. With your consent, we would also like to use analytics and marketing cookies<span class="mb-consent__more"> to improve the site and measure our adverts</span>. <a href="' + esc(C.consent.policyUrl) + '">Cookie policy</a></p></div>' +
+        '<div class="mb-consent__btns"><button type="button" class="mb-btn" data-c="accept">Accept all</button><button type="button" class="mb-btn" data-c="reject">Reject all</button><button type="button" class="mb-consent__link" data-c="settings">Manage settings</button></div></div>');
       b.addEventListener('click', function (e) {
         var t = e.target.closest('[data-c]'); if (!t) return;
         var c = t.getAttribute('data-c');
@@ -546,8 +547,25 @@
       var place = String(fr.labels[0] || '').toLowerCase(), forWhat = place ? (/^(bright|shelf|garden)/.test(place) ? 'a ' + place : place) : 'you';
       H.classList.add('mb-finder-res');
       var fh = el('<div class="mb mb-dyn mb-finderhead"><nav class="mb-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Tree finder</span></nav><span class="mb-finderhead__eyebrow">Tree finder · your results</span><h1 class="mb-finderhead__h">Trees for ' + esc(forWhat) + '</h1>' + (fr.note ? '<p class="mb-finderhead__lead">' + esc(fr.note) + '</p>' : '') +
-        '<div class="mb-finderhead__ans"><span>Your answers:</span>' + fr.labels.map(function (l) { return '<a class="mb-pill" href="' + esc(C.urls.finder) + '">' + esc(l) + ' <span aria-hidden="true">×</span></a>'; }).join('') + '<a class="mb-finderhead__change" href="' + esc(C.urls.finder) + '">Change my answers</a></div></div>');
+        '<div class="mb-finderhead__ans"><span>Your answers:</span>' + (fr.ans ? ['where', 'time', 'who'].filter(function (k) { return fr.ans[k] && C.finder[k][fr.ans[k]] && !(k === 'who' && fr.ans[k] === 'me'); }).map(function (k) { return '<button type="button" class="mb-pill" data-fin-drop="' + k + '">' + esc(C.finder[k][fr.ans[k]].label) + ' <span aria-hidden="true">×</span><span class="mb-sr">Remove this answer</span></button>'; }).join('') : fr.labels.map(function (l) { return '<a class="mb-pill" href="' + esc(C.urls.finder) + '">' + esc(l) + ' <span aria-hidden="true">×</span></a>'; }).join('')) + '<a class="mb-finderhead__change" href="' + esc(C.urls.finder) + '">Change my answers</a></div></div>');
       insertTop(fh);
+      if (fr.ans) {
+        var relax = function (k) { var a = Object.assign({}, fr.ans); if (k === 'where') a.where = a.where === 'desk' ? 'window' : null; else if (k === 'time') a.time = a.time === 'few' ? 'learn' : 'project'; else a.who = 'me'; return a; };
+        fh.addEventListener('click', function (e) { var b = e.target.closest('[data-fin-drop]'); if (!b) return; var k = b.getAttribute('data-fin-drop'), a = Object.assign({}, fr.ans); a[k] = k === 'time' ? 'project' : k === 'who' ? 'me' : null; runFinder(a); });
+        var opts = [];
+        if (fr.ans.time === 'few') opts.push(['time', 'Include “some experience” trees']);
+        else if (fr.ans.time === 'learn') opts.push(['time', 'Include trees for keen keepers']);
+        if (fr.ans.where === 'desk') opts.push(['where', 'Include every bright-windowsill tree']);
+        else if (fr.ans.where) opts.push(['where', 'Include ' + (fr.ans.where === 'garden' ? 'indoor' : 'outdoor') + ' trees too']);
+        var count = function (a) { return api('products', Object.assign({}, finderParams(a).params, { limit: 1, responseFields: 'total' })).then(function (d) { return (d && d.total) || 0; }); };
+        if (opts.length) Promise.all([count(fr.ans)].concat(opts.map(function (o) { return count(relax(o[0])); }))).then(function (n) {
+          var chips = opts.map(function (o, i) { var plus = n[i + 1] - n[0]; return plus > 0 ? '<button type="button" class="mb-finmore__opt" data-fin-relax="' + o[0] + '">' + esc(o[1]) + ' (+' + plus + ')</button>' : ''; }).join('');
+          if (!chips || $('.mb-finmore')) return;
+          var box = el('<div class="mb mb-dyn mb-finmore"><h2>Want more choice?</h2><p>Each option widens one answer and shows how many more trees you would see.</p><div class="mb-finmore__opts">' + chips + '</div></div>');
+          box.addEventListener('click', function (e) { var b = e.target.closest('[data-fin-relax]'); if (b) runFinder(relax(b.getAttribute('data-fin-relax'))); });
+          waitFor(['.grid-product'], 8000).then(function () { var g = $('.grid__wrap') || $('.grid__products'); if (g && !$('.mb-finmore')) g.parentNode.insertBefore(box, g.nextSibling); });
+        }).catch(function (e) { log('finder more', e); });
+      }
       waitFor(['.grid-product'], 8000).then(function () { var n = $$('.grid-product').length, h = $('.mb-finderhead__h'); if (h && n) h.textContent = n + (n === 1 ? ' tree for ' : ' trees for ') + forWhat; });
     }
     if (!kw) return;
@@ -589,7 +607,7 @@
           '<div class="mb-nores__pop"><span>Popular searches:</span>' + pills(C.search.popular || []) + '</div>' +
           '<div class="mb-nores__grid"><div class="mb-nores__card"><h2>Browse by species</h2><div class="mb-pills">' + sp + '</div></div>' +
           '<div class="mb-nores__card is-dark"><span class="mb-eyebrow">TREE FINDER</span><h2>Not sure what to search for?</h2><p>Three questions about your home and your time. We show only trees that will thrive.</p><a class="mb-btn mb-btn--gold" href="' + esc(C.urls.finder) + '">Find my tree</a></div>' +
-          '<div class="mb-nores__card"><h2>Looking for something special?</h2><p>Tell a bonsai keeper what you have in mind. If we can source it, we will let you know.</p><div class="mb-nores__btns"><a class="mb-btn" href="' + esc(mail) + '">' + ico(I.mail, 18) + 'Email us</a><a class="mb-btn mb-btn--line" href="' + esc(C.urls.contact) + '">Contact us</a></div></div></div>' +
+          '<div class="mb-nores__card"><h2>Looking for something special?</h2><p>Tell a bonsai keeper what you have in mind. If we can source it, we will let you know.</p><div class="mb-nores__btns"><a class="mb-btn mb-btn--line" href="' + esc(mail) + '">' + ico(I.mail, 18) + 'Email us</a></div></div></div>' +
           guideHtml.replace('mb mb-dyn mb-srchguides', 'mb-srchguides') +
           '<section class="mb-nores__new" aria-labelledby="mb-nn-h"><div class="mb-head"><h2 class="mb-h2" id="mb-nn-h">Just arrived</h2><a class="mb-head__link" href="' + esc(C.urls.bonsaiTrees) + '">See all new trees →</a></div><div class="mb-latest" data-mb-latest="4"><div class="mb-latest__ph" aria-hidden="true"></div><div class="mb-latest__ph" aria-hidden="true"></div><div class="mb-latest__ph" aria-hidden="true"></div><div class="mb-latest__ph" aria-hidden="true"></div></div></section></div>');
         nr.addEventListener('click', function (e) { var a = e.target.closest('[data-mb-kw]'); if (!a) return; e.preventDefault(); openSearch({ keyword: a.getAttribute('data-mb-kw') }); });
@@ -657,7 +675,8 @@
     openSheet('<h2 class="mb-h3" id="mb-sheet-title">Ask about this ' + (p && !attr(p, C.attributes.treeType) ? 'product' : 'tree') + '</h2>' +
       (p ? '<div class="mb-sheet__tree"><img src="' + esc(p.thumbnailUrl || '') + '" alt=""><div><strong>' + esc(name) + '</strong><br><span>' + esc(sub) + '</span></div></div>' : '') +
       '<div class="mb-sheet__opts">' + (wa ? '<a class="mb-btn" href="' + esc(wa) + '" target="_blank" rel="noopener">' + ico(I.chat, 20) + ' WhatsApp a bonsai keeper</a>' : '') +
-      '<a class="mb-btn mb-btn--line" href="' + esc(mail) + '">' + ico(I.mail, 20) + ' Email ' + esc(C.contact.email) + '</a></div>' +
+      '<a class="mb-askcard" href="' + esc(mail) + '"><span class="mb-askcard__i"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="mb-askcard__t"><b>Email us</b><small>Ask anything. The tree’s name and link are added for you.</small></span></a>' +
+      '<a class="mb-askcard" href="' + esc('mailto:' + C.contact.email + '?subject=' + encodeURIComponent('More photos of ' + name) + '&body=' + encodeURIComponent('Hi, could you send me more photos of ' + name + '? I would like to see: \n\n' + url + '\n')) + '"><span class="mb-askcard__i"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="mb-askcard__t"><b>Ask for more photos</b><small>Roots, trunk base, the back of the tree. Tell us what you want to see.</small></span></a></div>' +
       '<p class="mb-sheet__note">' + esc(C.contact.replyNote || '') + ' The link to this tree is added to your message.</p>');
   }
   D.addEventListener('click', function (e) {
@@ -1019,8 +1038,13 @@
     if (gal) gal.appendChild(el('<div class="mb mb-dyn mb-gcardp"><div class="mb-gcard" role="img" aria-label="MyBonsai e-gift card"><span class="mb-gcard__r1"></span><span class="mb-gcard__r2"></span>' +
       '<img class="mb-gcard__logo" src="' + esc(logo) + '" alt=""><div class="mb-gcard__b"><div><small>E-GIFT CARD</small><strong class="mb-gcard__amt"></strong></div><img class="mb-gcard__seal" src="' + esc(seal) + '" alt=""></div></div></div>'));
     function amount() {
-      var c = $('.details-product-options input[type="radio"]:checked'), a = $('.mb-gcard__amt');
-      if (a) a.textContent = c ? String(c.value).replace(/\.00$/, '') : '£25';
+      var c = $('.details-product-options input[type="radio"]:checked'), a = $('.mb-gcard__amt'), v = c ? String(c.value).replace(/\.00$/, '') : '£25';
+      if (a) a.textContent = v;
+      $$('.details-product-option .form-control__inline-label label').forEach(function (l) { if (/\.00\s*$/.test(l.textContent)) l.textContent = l.textContent.replace(/\.00\s*$/, ''); });
+      var ot = $('.details-product-option__title'); if (ot && /select amount/i.test(ot.textContent)) ot.textContent = 'Choose an amount';
+      $$('.details-product-purchase .form-control__button-text').forEach(function (bt) { if (/^add to basket/i.test(bt.textContent.trim())) bt.textContent = 'Add to basket · ' + v; });
+      var dp = $('.product-details__sidebar .product-details__product-description p'), tw = $('.product-details__product-title-wrapper');
+      if (dp && tw && !$('.mb-gdesc')) { var g = el('<p class="mb mb-dyn mb-gdesc"></p>'); g.textContent = dp.textContent; tw.parentNode.insertBefore(g, tw.nextSibling); dp.classList.add('mb-gdesc-src'); }
     }
     amount(); setTimeout(amount, 800);
     if (!giftPage.bound) { giftPage.bound = true; D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('.details-product-options input')) setTimeout(amount, 50); }); }
@@ -1087,7 +1111,7 @@
       this.destroy();
       if (isDesktop()) return;
       var btn = first(C.selectors.addToBag); if (!btn) return;
-      var bar = el('<div class="mb mb-dyn mb-sticky" id="mb-sticky" aria-hidden="true"><img src="' + esc(p.thumbnailUrl || '') + '" alt=""><div class="mb-sticky__txt"><span class="mb-sticky__name">' + esc(p.name) + '</span><span class="mb-sticky__price">' + esc(priceText(p)) + '</span></div><button type="button" class="mb-btn" tabindex="-1">Add to basket</button></div>');
+      var bar = el('<div class="mb mb-dyn mb-sticky" id="mb-sticky" aria-hidden="true"><img src="' + esc(p.thumbnailUrl || '') + '" alt=""><div class="mb-sticky__txt"><span class="mb-sticky__name">' + esc(p.name) + '</span><span class="mb-sticky__price">' + esc(priceText(p)) + '</span></div><button type="button" class="mb-btn" tabindex="-1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Add to basket</button></div>');
       bar.querySelector('button').addEventListener('click', function () { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { btn.click(); }, 350); });
       D.body.appendChild(bar);
       this.obs = new IntersectionObserver(function (en) {
@@ -1226,21 +1250,40 @@
     });
     return out;
   }
+  function finderParams(ans) {
+    var F = C.finder, parts = [F.where[ans.where], F.time[ans.time], F.who[ans.who || 'me']].filter(Boolean);
+    var params = mergeParams(parts.map(function (x) { return x.params; }));
+    params.inventory = 'instock';
+    if (CID.bonsaiTrees) { params.categories = String(CID.bonsaiTrees); params.includeProductsFromSubcategories = 'true'; }
+    return { params: params, parts: parts };
+  }
+  function runFinder(ans) {
+    var r = finderParams(ans);
+    ssSet('mb_finder', { ts: Date.now(), ans: ans, labels: r.parts.map(function (x) { return x.label; }), note: r.parts.map(function (x) { return x.note; }).filter(Boolean).join(' ') });
+    openSearch(r.params);
+  }
   function finderInit() {
     $$('form[data-mb-finder]').forEach(function (f) {
       if (f.__mb) return; f.__mb = 1;
+      var box = f.closest('.mb-finder') || f, qs = $$('.mb-finder__q', f), sub = $('button[type=submit]', f);
+      if (qs.length > 1 && sub) {
+        var cur = 0, next = el('<button type="button" class="mb-btn mb-btn--gold mb-finder__next">Next question</button>');
+        f.insertBefore(next, sub); box.classList.add('mb-finder--steps');
+        var show = function () { qs.forEach(function (q, i) { q.classList.toggle('is-cur', i === cur); }); box.classList.toggle('is-last', cur === qs.length - 1); };
+        next.addEventListener('click', function () {
+          var q = qs[cur], err = $('.mb-finder__err', f);
+          if ($('input[required]', q) && !$('input:checked', q)) { if (err) err.textContent = cur === 0 ? 'Choose where your tree will live.' : 'Choose how much time you can give it.'; return; }
+          if (err) err.textContent = ''; cur = Math.min(cur + 1, qs.length - 1); show();
+        });
+        show();
+      }
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var F = C.finder, w = (f.querySelector('[name=where]:checked') || {}).value, t = (f.querySelector('[name=time]:checked') || {}).value, who = (f.querySelector('[name=who]:checked') || {}).value || 'me';
         var err = f.querySelector('.mb-finder__err');
         if (!w || !t) { if (err) err.textContent = !w ? 'Choose where your tree will live.' : 'Choose how much time you can give it.'; return; }
-        var parts = [F.where[w], F.time[t], F.who[who]].filter(Boolean);
-        var params = mergeParams(parts.map(function (x) { return x.params; }));
-        params.inventory = 'instock';
-        if (CID.bonsaiTrees) { params.categories = String(CID.bonsaiTrees); params.includeProductsFromSubcategories = 'true'; }
-        ssSet('mb_finder', { ts: Date.now(), labels: parts.map(function (x) { return x.label; }), note: parts.map(function (x) { return x.note; }).filter(Boolean).join(' ') });
         window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'mb_tree_finder', mb_where: w, mb_time: t, mb_who: who });
-        openSearch(params);
+        runFinder({ where: w, time: t, who: who });
       });
       f.addEventListener('change', function () { var err = f.querySelector('.mb-finder__err'); if (err) err.textContent = ''; });
     });
@@ -1622,6 +1665,7 @@
       var faq = null, inFaq = false;
       [].slice.call(src.children).forEach(function (n) {
         if (n === meta || n === lead || n === shortB || n === toc || n === shop || n === rel) return;
+        if (n.tagName === 'P' && /^Read more:/.test((n.textContent || '').trim())) n.classList.add('mb-gp__readmore');
         if (n.tagName === 'H2' && /common-questions|^faq/i.test(n.id || '')) { inFaq = true; faq = el('<section class="mb-gp__faq"><h2 id="' + esc(n.id) + '">' + esc(n.textContent) + '</h2></section>'); return; }
         if (inFaq) {
           if (n.tagName === 'H3') { var d = el('<details><summary>' + esc(n.textContent) + '</summary><div class="mb-gp__ans"></div></details>'); faq.appendChild(d); return; }
@@ -1804,13 +1848,23 @@
           var pr = i.product || {};
           var cp = (Catalog.items || []).filter(function (x) { return Number(x.id) === Number(pr.id); })[0], tt = cp ? attr(cp, C.attributes.treeType) : '', one = tt && tt.toLowerCase() === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
           var ht = cp ? attr(cp, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '') : '', q = i.quantity || 1;
-          var meta = tt ? (one ? 'Qty ' + q + ' · this exact tree' : [ht, 'picked for you by hand', 'Qty ' + q].filter(Boolean).join(' · ')) : 'Qty ' + q;
-          return '<li><img src="' + esc(Drawer.img[pr.id] || pr.smallThumbnailUrl || pr.thumbnailUrl || pr.imageUrl || '') + '" data-pid="' + esc(pr.id) + '" alt="" width="72" height="72"><div><a href="' + esc(pr.url || '#') + '">' + esc(pr.name) + '</a>' + (tt ? '<em class="mb-drawer__badge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</em>' : '') + '<span>' + esc(meta) + '</span></div><b>' + money((Number(pr.price) || 0) * q) + '</b><button type="button" data-k="' + k + '">Remove</button></li>';
+          var step = !one && !(i.options && Object.keys(i.options).length);
+          var meta = tt ? (one ? 'Qty ' + q + ' · this exact tree' : [ht, 'picked for you by hand'].concat(step ? [] : ['Qty ' + q]).filter(Boolean).join(' · ')) : (step ? '' : 'Qty ' + q);
+          return '<li><img src="' + esc(Drawer.img[pr.id] || pr.smallThumbnailUrl || pr.thumbnailUrl || pr.imageUrl || '') + '" data-pid="' + esc(pr.id) + '" alt="" width="72" height="72"><div><a href="' + esc(pr.url || '#') + '">' + esc(pr.name) + '</a>' + (tt ? '<em class="mb-drawer__badge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</em>' : '') + (meta ? '<span>' + esc(meta) + '</span>' : '') + (step ? '<span class="mb-qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" data-k="' + k + '" aria-label="One less"' + (q <= 1 ? ' disabled' : '') + '>−</button><output>' + q + '</output><button type="button" data-q="1" data-k="' + k + '" aria-label="One more">+</button></span>' : '') + '</div><b>' + money((Number(pr.price) || 0) * q) + '</b><button type="button" data-k="' + k + '">Remove</button></li>';
         }).join('') + '</ul>' + Drawer.xsell(items);
       var need = items.map(function (i) { return i.product && i.product.id; }).filter(function (id) { return id && !Drawer.img[id]; });
       if (need.length) products({ productId: need.join(','), limit: 20 }).then(function (d) { (d.items || []).forEach(function (x) { Drawer.img[x.id] = x.thumbnailUrl || x.imageUrl || ''; }); $$('.mb-drawer__items img[data-pid]').forEach(function (im) { var u = Drawer.img[im.getAttribute('data-pid')]; if (u && im.getAttribute('src') !== u) im.src = u; }); }).catch(function () {});
       $$('[data-xs]', p).forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; Ecwid.Cart.addProduct({ id: Number(b.getAttribute('data-xs')), quantity: 1 }); }); });
-      $$('.mb-drawer__items button', p).forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; Ecwid.Cart.removeProduct(Number(b.getAttribute('data-k'))); }); });
+      $$('.mb-drawer__items li > button', p).forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; Ecwid.Cart.removeProduct(Number(b.getAttribute('data-k'))); }); });
+      $$('.mb-qty button', p).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = Number(b.getAttribute('data-k')), d = Number(b.getAttribute('data-q')), it = items[k]; if (!it || !it.product) return;
+          $$('.mb-qty button', p).forEach(function (x) { x.disabled = true; });
+          if (d > 0) { Ecwid.Cart.addProduct({ id: it.product.id, quantity: 1 }); return; }
+          var nq = (it.quantity || 1) - 1; if (nq < 1) return;
+          Ecwid.Cart.removeProduct(k, function () { Ecwid.Cart.addProduct({ id: it.product.id, quantity: nq }); });
+        });
+      });
       $('.mb-drawer__foot', p).innerHTML = '<dl><dt>Subtotal</dt><dd>' + money(sub) + '</dd><dt>UK delivery</dt><dd>' + (free && left <= 0 ? '<span class="mb-free">Free</span>' : 'Calculated at checkout') + '</dd><dt class="mb-drawer__tot">Total</dt><dd class="mb-drawer__tot">' + money(sub) + '</dd></dl>' +
         '<p class="mb-drawer__vat">Including VAT. Have a discount code? Add it at checkout.</p>' +
         '<a class="mb-btn mb-drawer__go" href="' + esc((C.storeBase || '/products') + '/cart') + '">' + ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 17) + 'Checkout securely</a>' +
@@ -2164,5 +2218,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.18' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.19' };
 })();
