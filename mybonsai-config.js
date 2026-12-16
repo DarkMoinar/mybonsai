@@ -30,7 +30,39 @@ window.MB_CONFIG = {
     finder: true,        // medžio parinkimo testas (homepage)
     category: true,      // rūšių mygtukai, SEO tekstas po prekėmis
     account: true,       // „Report a problem“ nuoroda paskyroje
-    footer: true         // dizaino footeris (false = paliekamas Ecwid footeris)
+    footer: true,        // dizaino footeris (false = paliekamas Ecwid footeris)
+    articleLayout: true, // 1.0.11: straipsnio maketas kaip drobėje (nuotrauka, šoninė juosta, DUK, susiję straipsniai)
+    signinPage: true,    // 1.0.11: prisijungimo puslapis kaip drobėje
+    gridHead: true,      // 1.0.11: „Showing N trees“ ir „Show more trees“
+    cartDrawer: true     // 1.0.11: krepšelio langas dešinėje įdėjus prekę
+  },
+
+  /* ---------- 1.0.11: straipsnių temos (antraštė virš H1), skaitymo laikas, „For this guide“ prekių ID ---------- */
+  guides: {
+    'how-to-water-a-bonsai': ['Watering', 4, [881638761, 881775046, 881603948]],
+    'how-to-repot-a-bonsai': ['Repotting', 3, [881828480, 881856762, 881855859]],
+    'how-to-prune-a-bonsai': ['Pruning', 3, [881855859, 881610925]],
+    'bonsai-soil-explained': ['Soil', 3, [881828480, 881856762, 881855297]],
+    'indoor-bonsai-light': ['Indoor bonsai', 3, [881775046, 881610948, 881602992]],
+    'outdoor-bonsai-winter-uk': ['Outdoor bonsai', 3, [881855387, 881638779, 881828444]],
+    'first-bonsai-first-four-weeks': ['Beginners', 3, [881610925, 881775046]],
+    'bonsai-delivery-day-one': ['Beginners', 3, [881603948, 881855859]],
+    'chinese-elm-bonsai-care': ['Tree guide', 3, [881638761, 881603946, 881610925]],
+    'ficus-bonsai-care': ['Tree guide', 3, [881775046, 881603948]],
+    'japanese-maple-bonsai-care': ['Tree guide', 3, [881855387, 881855859]],
+    'juniper-bonsai-care': ['Tree guide', 3, [881638779, 881828480, 881856762]],
+    'carmona-bonsai-care': ['Tree guide', 3, [881610948, 881638785, 881603948]],
+    'zanthoxylum-bonsai-care': ['Tree guide', 3, [881603930, 881826217, 881603948]],
+    'what-makes-a-specimen-bonsai': ['Choosing a tree', 3, [881855322]],
+    'reading-bonsai-roots-nebari': ['Choosing a tree', 3, [881855322, 881775046]],
+    'bonsai-size-guide': ['Choosing a tree', 3, [881638761, 881603937]],
+    'where-to-put-a-bonsai-at-home': ['Styling', 3, [881775046, 881638761, 881855821]],
+    'bonsai-as-a-gift': ['Gifts', 3, [881610925, 881775046, 881603937]],
+    'hanko-seal-meaning': ['Culture', 3, []]
+  },
+  assets: {
+    seal: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.11/img/seal-square.png',
+    signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.11/img/signin-window.jpg'
   },
 
   /* ---------- 3. Kategorijos: adresai (slug), ID kodas suranda pats ---------- */
@@ -126,8 +158,13 @@ window.MB_CONFIG = {
     delivery: '/pages/shipping-payment',
     returns: '/pages/returns',
     privacy: '/pages/privacy-policy',
-    reportProblem: '/report-a-problem',
+    reportProblem: '/contact',          // kol nėra „Report a problem“ puslapio (grįšime po paleidimo)
     finder: '/#tree-finder'
+  },
+
+  /* ---------- 6b. Tally formos (ID iš nuorodos tally.so/r/XXXXXX) ---------- */
+  forms: {
+    report: ''   // Report a problem forma; kol tuščia – puslapyje rodomas el. pašto blokas
   },
 
   /* ---------- 7. Kontaktai ---------- */
