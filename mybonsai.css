@@ -2700,3 +2700,80 @@ html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb-img:focus:not(:f
 :root .mb .mb-osform button[type="submit"]:hover { background: #0B200D !important; }
 :root .mb .mb-osform a { text-decoration: underline; }
 :root .mb-followbox .mb-osform { margin-top: 18px; }
+/* ===== 1.0.23 – pataisymai pagal drobę: paieška, kategorijos, rūšių puslapiai, meniu, Favorites, Omnisend ===== */
+
+/* 1) Antraštės paieška kaip drobėje: laukas ir žalias mygtukas be tarpo, dešinė lauko pusė tiesi */
+html:root:not(.mb-sm-open) .ins-header .mb-hsearch .mb-hsearch__input { border-right: 0 !important; border-radius: 999px 0 0 999px !important; }
+/* kol JS įdeda paiešką, rodomas tokios pat išvaizdos „paveikslėlis“ (nebemirksi) */
+:root .ins-header__row:not(:has(.mb-hsearch))::after {
+  content: "Search trees, species, pots, tools"; display: flex; align-items: center; box-sizing: border-box; height: 44px; min-width: 0; overflow: hidden; white-space: nowrap;
+  padding: 0 68px 0 18px; border: 1px solid #CFC3AD; border-radius: 999px; font: 15px Figtree, system-ui, sans-serif; color: #8A8178;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F3EBD3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") right 15px center / 19px 19px no-repeat, linear-gradient(#112F14, #112F14) right center / 50px 100% no-repeat, #FBF8F2;
+}
+@media (max-width: 1023px) {
+  :root .ins-header__row:not(:has(.mb-hsearch))::after { content: "Search trees, pots, tools"; padding: 0 62px 0 16px; background-position: right 14px center, right center, 0 0; background-size: 19px 19px, 48px 100%, auto; }
+}
+
+/* 2) Kortelių nuotraukos nebe „įskrenda“: Ecwid'o transform animacija išjungta, liko tik švelnus pasirodymas */
+html:root .ec-size .ec-store .grid-product__picture.mb-fit, html:root .mb-fit, html:root .ec-size .ec-store .grid-product__picture { transition: opacity .2s ease !important; }
+
+/* 3) Kategorijos: kortelės visada iš kairės (ne centre), „Showing …“ eilutė per visą plotį */
+:root .ec-size .ec-wrapper .ec-store__category-page .grid__products, :root .ec-size .ec-wrapper .ec-store__search-page .grid__products { justify-content: flex-start !important; }
+:root .ec-size .ec-wrapper .mb-gridhead { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; }
+
+/* 4) Dovanos, vazonai ir įrankiai: subkategorijų plytelės → mygtukai po aprašu (plytelės nerodomos nuo pirmo kadro) */
+html:root.mb-hide-subcats .ec-size .ec-wrapper .grid__categories,
+:root .ec-store__category-page--210669008 .grid__categories,
+:root .ec-store__category-page--210669507 .grid__categories { display: none !important; }
+:root .ec-size .ec-wrapper .mb-subpills { margin: 20px 0 8px; }
+
+/* 5) Rūšies puslapis pagal drobę „SpeciesPage“ */
+html:root.mb-cat-species .ec-size .ec-wrapper .ec-store__category-page .ec-page-title[data-mb-eyebrow]::before { content: attr(data-mb-eyebrow) !important; }
+/* (filtrų šoninė juosta – žr. žemiau) */
+html:root.mb-cat-species .ec-size .ec-wrapper .grid__wrap-inner > .grid__products { flex: 1 1 100% !important; max-width: 100% !important; width: 100% !important; }
+@media (min-width: 1024px) {
+  html:root.mb-cat-species .ec-size .ec-wrapper .ec-store__category-page .grid__products .grid-product { width: 25% !important; }
+}
+:root .ec-size .ec-wrapper .mb-follow--hero, :root .mb-follow--hero { display: flex; flex-direction: column; gap: 10px; margin: 0 0 28px; padding: 24px 26px; background: #FBF8F2; border: 1px solid #E5DCCB; border-radius: 10px; border-top: 1px solid #E5DCCB; box-sizing: border-box; }
+:root .ec-size .ec-wrapper .mb-follow__eyebrow, :root .mb-follow__eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: #6B5D22; }
+:root .ec-size .ec-wrapper .mb-follow__h, :root .mb-follow__h { margin: 0; font-family: var(--mb-serif); font-weight: 600; font-size: 24px; line-height: 1.15; color: #26211F; }
+:root .ec-size .ec-wrapper .mb-follow__p, :root .mb-follow__p { margin: 0; font-size: 15px; line-height: 1.6; color: #4A433E; }
+:root .mb-follow .mb-osform { margin-top: 4px; min-height: 120px; }
+:root .ec-size .ec-wrapper .mb-follow a.mb-btn, :root .mb-follow a.mb-btn { align-self: flex-start; background: #112F14 !important; border-color: #112F14 !important; color: #F3EBD3 !important; }
+@media (min-width: 1024px) {
+  :root .ec-size .ec-wrapper .mb-follow--hero { float: right; width: 494px; margin: 0 0 28px 40px; position: relative; z-index: 2; }
+  html:root.mb-cat-species .ec-size .ec-wrapper .grid__description { max-width: calc(100% - 534px); }
+  html:root.mb-cat-species .ec-size .ec-wrapper .mb-follow--hero ~ * { clear: both; }
+}
+/* sena juosta apačioje nebenaudojama */
+:root .ec-size .ec-wrapper .mb-follow--band { display: none !important; }
+
+/* 6) Pagrindinis: „Buy an e-gift card“ užvedus pelę – tamsus mygtukas su šviesiu tekstu */
+:root section[aria-labelledby="mb-gift-h"] .mb-btn--line:hover, :root section[aria-labelledby="mb-gift-h"] a.mb-btn--line:hover { background: #26211F !important; border-color: #26211F !important; color: #FBF8F2 !important; }
+
+/* 7) Favorites išjungta (config: favorites: false) – širdelės nerodomos niekur */
+html:root:not(.mb-fav-on) .ins-header__icon--favorites,
+html:root:not(.mb-fav-on) .ec-product-like-icon,
+html:root:not(.mb-fav-on) .ec-cart-step--favorites,
+html:root:not(.mb-fav-on) [class*="footer__link--fav"],
+html:root:not(.mb-fav-on) a[href*="/account/favorites"] { display: none !important; }
+
+/* 8) Omnisend formos: mygtuko tekstas vienoje eilutėje */
+:root .mb .mb-osform button, :root #omnisend-forms-wrapper button { white-space: nowrap; }
+
+/* 9) Rūšies puslapis: filtrų šoninė juosta ir „Refine by“ nerodomi (drobėje jų nėra), sąrašas per visą plotį */
+html:root.mb-cat-species .ec-size .ec-wrapper .grid__filters > .ec-filters,
+html:root.mb-cat-species .ec-size .ec-wrapper .grid-sort__item--filter,
+html:root.mb-cat-species .ec-size .ec-wrapper .filters-sticky-bar { display: none !important; }
+html:root.mb-cat-species .ec-size .ec-wrapper .grid__filters > .ec-filters__products { flex: 1 1 100% !important; width: 100% !important; max-width: 100% !important; margin-left: 0 !important; padding-left: 0 !important; }
+html:root.mb-cat-species .ec-size .ec-wrapper .grid__wrap-inner { margin-left: 0 !important; }
+:root .ec-size .ec-wrapper .mb-gridhead { margin-bottom: 18px !important; }
+/* nuoroda į priežiūros gidą po aprašu */
+:root .ec-size .ec-wrapper a.mb-careln, :root a.mb-careln { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; font-weight: 600; font-size: 15px; color: #112F14; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:root a.mb-careln::after { content: "→"; text-decoration: none; }
+@media (min-width: 1024px) { html:root.mb-cat-species .ec-size .ec-wrapper a.mb-careln { margin-bottom: 8px; } }
+
+/* 10) Prekių kortelės: vienas rėmelis kaip drobėje (anksčiau rėmelį turėjo ir langelis, ir kortelė) */
+:root .ec-size .ec-wrapper .grid__products .grid-product.mb-card { border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+/* nuorodos aprašo tekste – to paties dydžio kaip tekstas */
+:root .ec-size .ec-wrapper .mb-catdesc a, :root .ec-size .ec-wrapper .grid__description a { font-size: inherit !important; }

@@ -223,8 +223,17 @@ window.MB_CONFIG = {
 
   /* ---------- 9. Rūšių prenumerata ---------- */
   follow: {
-    pageUrl: '/follow'   // Instant Site puslapis su 11 Omnisend formų (po vieną rūšiai)
+    pageUrl: '/follow',  // Instant Site puslapis su 11 Omnisend formų (po vieną rūšiai)
+    /* Omnisend formos „Rūšies sekimas – …“: rodomos ir rūšies puslapio viršuje (kortelė dešinėje) */
+    forms: {
+      'chinese-elm': '6b22af3535e6de90ced50d7a', 'ficus': '6b22af5b35e6de90ced50d91', 'carmona': '6b22af6e35e6de90ced50dbe',
+      'zanthoxylum': '6b22af8035e6de90ced50dd5', 'araucaria': '6b22af9335e6de90ced50dec', 'ligustrum': '6b22afa50c6e8c09a592e3fc',
+      'japanese-maple': '6b22afb785d2aba3c07ce4ef', 'juniper': '6b22afc985d2aba3c07ce506', 'pine': '6b22afdb85d2aba3c07ce51d',
+      'ginkgo': '6b22afed85d2aba3c07ce534', 'buxus': '6b22afff85d2aba3c07ce54b'
+    }
   },
+  /* Ecwid „Favorites“ (širdelės): false = paslėpta visur, /favorites nukreipiamas į paskyrą; true = rodoma */
+  favorites: false,
 
   /* ---------- 10. Paieška ---------- */
   search: {
@@ -272,9 +281,26 @@ window.MB_CONFIG = {
       ],
       cta: { eyebrow: 'OUTDOOR BONSAI', title: 'Hardy trees for a British garden', text: 'Maples, junipers, pines and ginkgo that live outside all year.', button: 'Shop all outdoor bonsai', url: '/products/outdoor-bonsai' }
     },
-    { label: 'Gifts', url: '/products/bonsai-gifts', columns: [{ title: 'Gifts', links: [['All bonsai gifts', '/products/bonsai-gifts'], ['Gifts under £50', '/products/bonsai-gifts-under-50'], ['E-gift cards', '/products/bonsai-e-gift-card'], ['Gift guide', '/products/bonsai-as-a-gift']] }] },
-    { label: 'Pots & tools', url: '/products/bonsai-pots-tools', columns: [{ title: 'Pots & tools', links: [['Bonsai tools', '/products/bonsai-tools'], ['Soil & feed', '/products/bonsai-soil-feed'], ['All pots & tools', '/products/bonsai-pots-tools']] }] },  // Bonsai pots – kai atsiras vazonų
-    { label: 'Care guides', url: '/care-guides', columns: [{ title: 'Care guides', links: [['Your first four weeks', '/products/first-bonsai-first-four-weeks'], ['Watering', '/products/how-to-water-a-bonsai'], ['Repotting', '/products/how-to-repot-a-bonsai'], ['Pruning', '/products/how-to-prune-a-bonsai'], ['All care guides', '/care-guides']] }] }
+    {
+      label: 'Gifts', url: '/products/bonsai-gifts',
+      columns: [
+        { title: 'Gifts', links: [['All bonsai gifts', '/products/bonsai-gifts'], ['Gifts under £50', '/products/bonsai-gifts-under-50'], ['E-gift cards', '/products/bonsai-e-gift-card']] },
+        { title: 'Easy to give', links: [['Easy for beginners', '/products/bonsai-for-beginners'], ['Rare & specimen', '/products/specimen-bonsai'], ['Bonsai tools', '/products/bonsai-tools']] },
+        { title: 'Good to know', links: [['Giving a bonsai as a gift', '/products/bonsai-as-a-gift'], ['Your bonsai has arrived', '/products/bonsai-delivery-day-one'], ['Delivery', '/pages/shipping-payment']] }
+      ],
+      cta: { eyebrow: 'E-GIFT CARD', title: 'Let them choose their own tree', text: 'Sent by email in minutes. From £25.', button: 'Buy an e-gift card', url: '/products/bonsai-e-gift-card' }
+    },
+    /* Pots & tools – paprasta nuoroda be išskleidžiamo meniu (mažai prekių, subkategorijos matosi kategorijos puslapyje) */
+    { label: 'Pots & tools', url: '/products/bonsai-pots-tools' },
+    {
+      label: 'Care guides', url: '/care-guides',
+      columns: [
+        { title: 'Start here', links: [['Your bonsai has arrived', '/products/bonsai-delivery-day-one'], ['Your first four weeks', '/products/first-bonsai-first-four-weeks'], ['Where to put a bonsai', '/products/where-to-put-a-bonsai-at-home'], ['Bonsai sizes explained', '/products/bonsai-size-guide']] },
+        { title: 'Everyday care', links: [['Watering', '/products/how-to-water-a-bonsai'], ['Repotting', '/products/how-to-repot-a-bonsai'], ['Pruning', '/products/how-to-prune-a-bonsai'], ['Bonsai soil', '/products/bonsai-soil-explained'], ['Outdoor bonsai in winter', '/products/outdoor-bonsai-winter-uk']] },
+        { title: 'By species', links: [['Chinese elm', '/products/chinese-elm-bonsai-care'], ['Ficus', '/products/ficus-bonsai-care'], ['Carmona', '/products/carmona-bonsai-care'], ['Juniper', '/products/juniper-bonsai-care'], ['Japanese maple', '/products/japanese-maple-bonsai-care']] }
+      ],
+      cta: { eyebrow: 'CARE GUIDES', title: 'Written by our bonsai keepers', text: '20 short guides for UK homes and gardens.', button: 'All care guides', url: '/care-guides' }
+    }
   ],
   allSpeciesLink: ['All bonsai trees by species', '/products/bonsai-trees'],
 

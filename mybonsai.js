@@ -703,11 +703,14 @@
 
   /* Species follow: the Omnisend forms live on the Instant Site page C.follow.pageUrl (one form per species) */
   function followUrl(sp) { return C.follow.pageUrl + (sp ? '?species=' + encodeURIComponent(sp.slug) + '#follow-' + sp.slug : ''); }
+  function followFormId(sp) { var f = (C.follow && C.follow.forms) || {}; return sp ? f[sp.slug] || '' : ''; }
   function followCta(sp, variant) {
-    var name = sp ? (sp.inText || sp.name.toLowerCase()) : 'new';
-    return el('<div class="mb mb-follow ' + (variant || '') + '"><h3 class="mb-h3" style="font-size:20px">' + (sp ? 'New ' + esc(name) + ' trees, straight to your inbox' : 'New trees, straight to your inbox') + '</h3>' +
-      '<p class="mb-small" style="margin-top:6px">When at least three new trees you follow arrive, we send one email with all of them. Never more than one a week.</p>' +
-      '<a class="mb-btn mb-btn--small" style="margin-top:14px" href="' + esc(followUrl(sp)) + '" data-mb-follow="' + esc(sp ? sp.slug : '') + '">' + (sp ? 'Follow ' + esc(sp.inText || sp.name.toLowerCase()) : 'Choose species to follow') + '</a></div>');
+    var name = sp ? (sp.inText || sp.name.toLowerCase()) : 'new', fid = followFormId(sp);
+    var body = fid ? '<div class="mb-osform" id="omnisend-embedded-v2-' + esc(fid) + '"></div>' :
+      '<a class="mb-btn mb-btn--small" href="' + esc(followUrl(sp)) + '" data-mb-follow="' + esc(sp ? sp.slug : '') + '">' + (sp ? 'Follow ' + esc(name) : 'Choose species to follow') + '</a>';
+    return el('<div class="mb mb-follow ' + (variant || '') + '">' + (sp ? '<span class="mb-follow__eyebrow">FOLLOW ' + esc(sp.name.toUpperCase()) + '</span>' : '') +
+      '<h3 class="mb-follow__h">' + (sp ? 'New ' + esc(name) + ' trees, straight to your inbox' : 'New trees, straight to your inbox') + '</h3>' +
+      '<p class="mb-follow__p">We collect new arrivals in the species you follow and send one email once there are at least three. Never more than one email a week.</p>' + body + '</div>');
   }
   D.addEventListener('click', function (e) {
     var a = e.target.closest('[data-mb-follow]'); if (!a) return;
@@ -1337,16 +1340,52 @@
     }
     var sp = speciesBy('categoryId', cid);
     var treeCat = [CID.bonsaiTrees, CID.indoor, CID.outdoor, CID.beginners, CID.specimen].map(Number).indexOf(cid) > -1 || !!sp;
-    if (treeCat && grid && M.finder !== false && CC.finderBanner !== false) {
+    H.classList.toggle('mb-cat-treecat', treeCat); H.classList.toggle('mb-cat-species', !!sp);
+    /* rūšies puslapis (drobė „SpeciesPage“): viršuje lotyniškas pavadinimas, dešinėje – sekimo kortelė su Omnisend forma */
+    var ttl = $('.ec-store__category-page .ec-page-title');
+    if (ttl) { if (sp) ttl.setAttribute('data-mb-eyebrow', [sp.latin, sp.where === 'both' ? 'indoor or outdoor' : sp.where].filter(Boolean).join(' · ')); else ttl.removeAttribute('data-mb-eyebrow'); }
+    if (sp && CC.followOnSpecies && M.follow && grid && !$('.mb-follow--hero')) {
+      var card = followCta(sp, 'mb-follow--hero mb-dyn'); var dsc0 = first(C.selectors.categoryDescription);
+      if (dsc0 && dsc0.parentNode) dsc0.parentNode.insertBefore(card, dsc0.nextSibling); else grid.parentNode.insertBefore(card, grid);
+      FollowHero.place();
+    }
+    /* drobė: po rūšies aprašu – nuoroda į tos rūšies priežiūros gidą (jei toks gidas yra config.guides) */
+    if (sp && sp.category && (C.guides || {})[sp.category + '-care'] && !$('.mb-careln')) {
+      var dsc1 = first(C.selectors.categoryDescription);
+      var cl = el('<a class="mb mb-dyn mb-careln" href="/products/' + esc(sp.category) + '-care">' + esc(sp.name) + ' care guide</a>');
+      if (dsc1 && dsc1.parentNode) dsc1.parentNode.insertBefore(cl, dsc1.nextSibling);
+    }
+    /* kategorijos su subkategorijomis (dovanos, vazonai ir įrankiai): plytelės → mygtukai po aprašu, kaip „By species“ */
+    var subs = first(C.selectors.subcategories);
+    if (!(cid === Number(CID.bonsaiTrees)) && subs && !$('.mb-subpills')) {
+      var tiles = $$('a', subs).map(function (a) { var t = (a.textContent || '').replace(/\s+/g, ' ').trim(); return t ? [t, a.getAttribute('href')] : null; }).filter(Boolean);
+      var seen = {}; tiles = tiles.filter(function (x) { if (seen[x[1]]) return false; seen[x[1]] = 1; return true; });
+      if (tiles.length) {
+        var sp2 = el('<nav class="mb mb-dyn mb-catpills mb-subpills" aria-label="Browse by type"><span class="mb-catpills__label">Browse</span>' + tiles.map(function (x) { return '<a class="mb-pill" href="' + esc(x[1]) + '">' + esc(x[0]) + '</a>'; }).join('') + '</nav>');
+        var dsc2 = first(C.selectors.categoryDescription);
+        if (dsc2 && dsc2.parentNode) dsc2.parentNode.insertBefore(sp2, dsc2.nextSibling); else subs.parentNode.insertBefore(sp2, subs);
+        H.classList.add('mb-hide-subcats');
+      }
+    }
+    if (treeCat && !sp && grid && M.finder !== false && CC.finderBanner !== false) {
       var fb = el('<div class="mb mb-dyn mb-findband"><div><strong>Still not sure which one?</strong><span>Three quick questions and we will narrow it down for you.</span></div><a class="mb-btn mb-btn--gold" href="' + esc(C.urls.finder) + '">Find my tree</a></div>');
       grid.parentNode.insertBefore(fb, grid.nextSibling);
       var cd = $('.mb-catdesc'); if (cd && cd.previousSibling !== fb) fb.parentNode.insertBefore(fb, cd);
     }
-    if (sp && CC.followOnSpecies && M.follow && grid) {
-      var box = el('<div class="mb-dyn"></div>'); box.appendChild(followCta(sp, 'mb-follow--band'));
-      var ref = $('.mb-catdesc') || grid; ref.parentNode.insertBefore(box, ref.nextSibling);
-    }
   }
+
+  /* sekimo kortelė rūšies puslapyje: kompiuteryje – dešinėje, šalia pavadinimo (drobė), telefone – po aprašu */
+  var FollowHero = {
+    place: function () {
+      var card = $('.mb-follow--hero'); if (!card) return;
+      var ttl = $('.ec-store__category-page .ec-page-title'); if (!ttl || !isDesktop()) { card.style.marginTop = ''; return; }
+      var crumbs = $('.ec-breadcrumbs, .breadcrumbs', ttl), top = (crumbs ? crumbs.getBoundingClientRect().bottom + 16 : ttl.getBoundingClientRect().top);
+      card.style.marginTop = '0px';
+      var mt = Math.round(top - card.getBoundingClientRect().top);
+      if (mt < 0) card.style.marginTop = mt + 'px';
+    }
+  };
+  addEventListener('resize', debounce(function () { safe('followHero', FollowHero.place)(); }, 150));
 
   /* ================= 12b. Product cards in category and search grids (canvas: badge, meta line, button) ================= */
   var Grid = {
@@ -1803,18 +1842,21 @@
       var grid = $('.grid__products'); if (!grid) return;
       var cards = $$('.grid-product', grid).filter(function (c) { return !c.classList.contains('mb-artcard'); });
       if (!cards.length) return;
-      var noun = H.classList.contains('mb-cat-trees') || /bonsai/i.test(D.title) ? 'trees' : 'products';
+      var many = H.classList.contains('mb-cat-trees') || H.classList.contains('mb-cat-treecat') ? 'trees' : /gift/.test(location.pathname) ? 'gifts' : H.classList.contains('mb-p-search') ? 'results' : 'products';
+      var noun = cards.length === 1 ? many.replace(/s$/, '') : many;
       var head = $('.mb-gridhead');
       if (!head) { head = el('<div class="mb mb-gridhead"><span></span></div>'); var g = grid.closest('.grid') || grid; g.parentNode.insertBefore(head, g); }
       var shown = GridHead.shown || GridHead.step; GridHead.shown = shown;
       cards.forEach(function (c, i) { c.classList.toggle('mb-hidden', i >= shown); });
       var vis = Math.min(shown, cards.length);
-      var txt = vis >= cards.length ? 'Showing all <b>' + cards.length + '</b> ' + noun : 'Showing <b>' + vis + '</b> of <b>' + cards.length + '</b> ' + noun;
+      var avail = cards.filter(function (c) { return !$('.mb-gsold', c); }).length;
+      var txt = H.classList.contains('mb-cat-species') ? '<b>' + cards.length + '</b> ' + noun + ' · <b>' + avail + '</b> available' :
+        vis >= cards.length ? (cards.length === 1 ? '<b>1</b> ' + noun : 'Showing all <b>' + cards.length + '</b> ' + noun) : 'Showing <b>' + vis + '</b> of <b>' + cards.length + '</b> ' + noun;
       if ($('span', head).innerHTML !== txt) $('span', head).innerHTML = txt;
       var more = $('.mb-more');
       if (cards.length > shown) {
-        if (!more) { more = el('<div class="mb mb-more"><span></span><button type="button">Show more ' + noun + '</button></div>'); (grid.closest('.grid') || grid).parentNode.insertBefore(more, (grid.closest('.grid') || grid).nextSibling); more.querySelector('button').addEventListener('click', function () { GridHead.shown += GridHead.step; GridHead.ensure(); }); }
-        var mt = 'Showing ' + vis + ' of ' + cards.length + ' ' + noun; if ($('span', more).textContent !== mt) $('span', more).textContent = mt;
+        if (!more) { more = el('<div class="mb mb-more"><span></span><button type="button">Show more ' + many + '</button></div>'); (grid.closest('.grid') || grid).parentNode.insertBefore(more, (grid.closest('.grid') || grid).nextSibling); more.querySelector('button').addEventListener('click', function () { GridHead.shown += GridHead.step; GridHead.ensure(); }); }
+        var mt = 'Showing ' + vis + ' of ' + cards.length + ' ' + many; if ($('span', more).textContent !== mt) $('span', more).textContent = mt;
       } else if (more) more.remove();
     },
     reset: function () { GridHead.shown = 0; $$('.mb-gridhead, .mb-more').forEach(function (n) { n.remove(); }); }
@@ -2263,6 +2305,22 @@
     }
   };
 
+  /* Omnisend formos: svetainės šriftai (Omnisend leidžia tik savo šriftus: Georgia → Newsreader, Arial → Figtree) */
+  var OsFonts = {
+    raf: 0,
+    run: function () {
+      OsFonts.raf = 0;
+      $$('#omnisend-forms-wrapper p, #omnisend-forms-wrapper input, #omnisend-forms-wrapper button, .mb-osform p, .mb-osform input, .mb-osform button').forEach(function (n) {
+        if (n.__mbFont) return;
+        var ff = getComputedStyle(n).fontFamily || '';
+        if (/georgia/i.test(ff)) { n.style.setProperty('font-family', 'Newsreader, Georgia, serif', 'important'); n.style.setProperty('font-weight', '600', 'important'); n.style.setProperty('letter-spacing', '-0.01em', 'important'); }
+        else { n.style.setProperty('font-family', 'Figtree, system-ui, sans-serif', 'important'); if (n.tagName === 'P' && /^[A-Z ]{6,40}$/.test((n.textContent || '').trim())) n.style.setProperty('letter-spacing', '0.18em', 'important'); }
+        n.__mbFont = 1;
+      });
+    },
+    start: function () { new MutationObserver(function () { if (!OsFonts.raf) OsFonts.raf = requestAnimationFrame(OsFonts.run); }).observe(D.body, { childList: true, subtree: true }); OsFonts.run(); }
+  };
+
   var Keep = {
     t: 0, on: false,
     run: function () {
@@ -2300,7 +2358,7 @@
   function onEcwid(fn) { if (window.Ecwid && Ecwid.OnAPILoaded) Ecwid.OnAPILoaded.add(fn); else ecwidQueue.push(fn); }
   function route(page) {
     log('page', page);
-    clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
+    clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si', 'mb-cat-species', 'mb-cat-treecat', 'mb-hide-subcats'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
     var type = page && page.type;
     if (!/^(CART|CHECKOUT_|ORDER_CONFIRMATION)/.test(type || '')) { H.classList.remove('mb-co-ready'); Co.unlockH(); }
     if (type === 'CART') Co.unlockH();
@@ -2321,6 +2379,8 @@
       if (type === 'CART' && M.recent) safe('recent', function () { var t = first(C.selectors.cartTop); if (t) Recent.render(0, t.parentNode); })();
       if (/^(ACCOUNT_ROOT|ACCOUNT_SUBSCRIPTION|FAVORITES)$/.test(type || '') && M.account) safe('account', accountPage)();
       setTimeout(Keep.run, 300); setTimeout(Keep.run, 1500);
+      if (type === 'CATEGORY') { setTimeout(safe('followHero', FollowHero.place), 400); setTimeout(safe('followHero', FollowHero.place), 1600); }
+      if (type === 'FAVORITES' && C.favorites !== true) location.replace((C.storeBase || '/products') + '/account');
     });
   }
 
@@ -2346,6 +2406,10 @@
     safe('keep', Keep.start)();
     if (C.pricesAsEntered !== false) safe('prices', Prices.start)();
     if (C.productFit !== false) safe('fit', Fit.start)();
+    safe('osFonts', OsFonts.start)();
+    /* Favorites (Ecwid „Favorites“) išjungta: širdelės paslėptos CSS'e, puslapis nukreipiamas į paskyrą */
+    if (C.favorites === true) H.classList.add('mb-fav-on');
+    else if (/\/products\/account\/favorites/.test(location.pathname)) location.replace((C.storeBase || '/products') + '/account');
     if (/^\/products\/[^/]+\/?$/.test(location.pathname) && !/^\/products\/(cart|search|account|checkout|pages)/.test(location.pathname)) Catalog.all().then(function (items) {
       var here = location.pathname.replace(/\/$/, '');
       if (items.some(function (x) { return String(x.url || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0].replace(/\/$/, '') === here; }) && !$('.ec-store')) H.classList.add('mb-load-product');
@@ -2364,5 +2428,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.22' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.23' };
 })();
