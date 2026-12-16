@@ -1217,7 +1217,8 @@
       api('products', { productId: ids.join(','), limit: 100, responseFields: LFIELDS }).then(function (d) {
         var by = {}; ((d && d.items) || []).forEach(function (p) { by[p.id] = p; });
         cards.forEach(function (c) { var w = $('[data-product-id]', c); var p = w && by[Number(w.getAttribute('data-product-id'))]; if (p) Grid.card(c, p); });
-      }).catch(function (e) { cards.forEach(function (c) { c.removeAttribute('data-mb'); }); log('grid', e); });
+        H.classList.add('mb-gready');
+      }).catch(function (e) { H.classList.add('mb-gready'); cards.forEach(function (c) { c.removeAttribute('data-mb'); }); log('grid', e); });
     },
     card: function (c, p) {
       if (hasCat(p, CID.careGuides)) return;
@@ -1557,11 +1558,12 @@
       var shown = GridHead.shown || GridHead.step; GridHead.shown = shown;
       cards.forEach(function (c, i) { c.classList.toggle('mb-hidden', i >= shown); });
       var vis = Math.min(shown, cards.length);
-      $('span', head).innerHTML = vis >= cards.length ? 'Showing all <b>' + cards.length + '</b> ' + noun : 'Showing <b>' + vis + '</b> of <b>' + cards.length + '</b> ' + noun;
+      var txt = vis >= cards.length ? 'Showing all <b>' + cards.length + '</b> ' + noun : 'Showing <b>' + vis + '</b> of <b>' + cards.length + '</b> ' + noun;
+      if ($('span', head).innerHTML !== txt) $('span', head).innerHTML = txt;
       var more = $('.mb-more');
       if (cards.length > shown) {
         if (!more) { more = el('<div class="mb mb-more"><span></span><button type="button">Show more ' + noun + '</button></div>'); (grid.closest('.grid') || grid).parentNode.insertBefore(more, (grid.closest('.grid') || grid).nextSibling); more.querySelector('button').addEventListener('click', function () { GridHead.shown += GridHead.step; GridHead.ensure(); }); }
-        $('span', more).textContent = 'Showing ' + vis + ' of ' + cards.length + ' ' + noun;
+        var mt = 'Showing ' + vis + ' of ' + cards.length + ' ' + noun; if ($('span', more).textContent !== mt) $('span', more).textContent = mt;
       } else if (more) more.remove();
     },
     reset: function () { GridHead.shown = 0; $$('.mb-gridhead, .mb-more').forEach(function (n) { n.remove(); }); }
@@ -1692,6 +1694,7 @@
     if (M.finder) { safe('finder', finderInit)(); setTimeout(safe('finder', finderInit), 1500); }
     if (M.follow) { safe('followPage', followPage)(); }
     safe('keep', Keep.start)();
+    setTimeout(function () { H.classList.add('mb-gready'); }, 7000);
     onEcwid(safe('drawer', Drawer.init));
     var tries = 0;
     (function hook() {
@@ -1705,5 +1708,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.11' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.12' };
 })();

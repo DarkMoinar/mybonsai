@@ -61,8 +61,8 @@ window.MB_CONFIG = {
     'hanko-seal-meaning': ['Culture', 3, []]
   },
   assets: {
-    seal: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.11/img/seal-square.png',
-    signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.11/img/signin-window.jpg'
+    seal: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/seal-square.png',
+    signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/signin-window.jpg'
   },
 
   /* ---------- 3. Kategorijos: adresai (slug), ID kodas suranda pats ---------- */
