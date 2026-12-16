@@ -223,15 +223,23 @@
     if ($('#mb-footer')) return;
     var F = C.footer || {};
     var cols = (F.columns || []).map(function (c) {
-      return '<nav class="mb-footer__col" aria-label="' + esc(c.title) + '"><b>' + esc(c.title) + '</b>' + c.links.map(function (l) {
+      /* telefone (drobė HomeMobile) – sutraukiami skyriai „Shop +“, „Help and delivery +“, „About MyBonsai +“ */
+      var mt = c.mobileTitle || ({ SHOP: 'Shop', HELP: 'Help and delivery', ABOUT: 'About MyBonsai' })[String(c.title).toUpperCase()] || c.title;
+      return '<nav class="mb-footer__col" aria-label="' + esc(c.title) + '"><b>' + esc(c.title) + '</b><button type="button" class="mb-footer__acc" aria-expanded="false">' + esc(mt) + '<span aria-hidden="true">+</span></button><div class="mb-footer__links">' + c.links.map(function (l) {
         return l[1] === '#cookie-settings' ? '<button type="button" data-mb-cookie-settings>' + esc(l[0]) + '</button>' : '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a>';
-      }).join('') + '</nav>';
+      }).join('') + '</div></nav>';
     }).join('');
     var mail = '<a href="mailto:' + esc(C.contact.email) + '">' + esc(C.contact.email) + '</a>';
     var f = el('<footer class="mb-footer" id="mb-footer"><div class="mb-footer__inner"><div class="mb-footer__top">' +
       '<div class="mb-footer__brand"><img src="' + esc(F.logo) + '" alt="MyBonsai" width="150" height="36" loading="lazy"><em>' + esc(F.tagline) + '</em><p>' + esc(F.text || '').replace('{email}', mail) + '</p>' + (F.social || []).map(function (l) { return '<a href="' + esc(l[1]) + '" rel="noopener" target="_blank">' + esc(l[0]) + '</a>'; }).join(' · ') + '</div>' + cols + '</div>' +
       ((F.payments || []).length ? '<div class="mb-footer__pay">' + F.payments.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="mb-footer__mlinks"><a href="' + esc(C.urls.terms || '/pages/terms') + '">Terms</a><a href="' + esc(C.urls.privacy || '/pages/privacy-policy') + '">Privacy</a><button type="button" data-mb-cookie-settings>Cookie settings</button></div>' +
       '<p class="mb-footer__legal">' + esc(F.legal) + '</p></div></footer>');
+    f.addEventListener('click', function (e) {
+      var b = e.target.closest('.mb-footer__acc'); if (!b) return;
+      var col = b.closest('.mb-footer__col'), on = !col.classList.contains('is-open');
+      col.classList.toggle('is-open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); $('span', b).textContent = on ? '−' : '+';
+    });
     var nat = $('.ins-tile--footer');
     if (nat && nat.parentNode) nat.parentNode.insertBefore(f, nat); else ($('.ins-tiles') || D.body).appendChild(f);
     H.classList.add('mb-has-footer');
@@ -452,7 +460,7 @@
             var meta = [attr(p, C.attributes.latin) || p.subtitle, age || attr(p, C.attributes.where)].filter(Boolean).join(' · ');
             return '<a class="mb-suggest__row' + (sold ? ' is-sold' : '') + '" role="option" href="' + esc(p.url) + '" data-id="' + p.id + '"><img src="' + esc(p.thumbnailUrl || p.imageUrl || '') + '" alt="" loading="lazy"><span class="mb-suggest__name"><span class="mb-suggest__nm"><strong>' + mark(shortName(p.name), q) + '</strong>' + badge + '</span>' + (meta ? '<span class="mb-suggest__meta">' + esc(meta) + '</span>' : '') + '</span>' +
               (sold ? '<span class="mb-suggest__sold">Sold</span>' : '<span class="mb-suggest__price">' + esc(priceText(p)) + '</span>') + '</a>';
-          }).join('') + '<div class="mb-suggest__foot"><a href="#" data-all>' + (nAll === 1 ? 'See 1 result' : 'See all ' + (nAll ? nAll + ' ' : '') + 'results') + ' for “' + esc(x.mapped || q) + '”' + ico(I.arrow, 16) + '</a><span>Press <kbd>Enter</kbd></span></div>';
+          }).join('') + '<div class="mb-suggest__foot"><a href="#" data-all>' + (nAll === 1 ? 'See 1 result' : 'See all ' + (nAll ? nAll + ' ' : '') + 'results') + '<i class="mb-suggest__q"> for “' + esc(x.mapped || q) + '”</i>' + ico(I.arrow, 16) + '</a><span>Press <kbd>Enter</kbd></span></div>';
           var note = '';
           var lat = (x.species || []).filter(function (sp) { return String(sp.latin || '').toLowerCase().indexOf(q.toLowerCase()) === 0; })[0];
           if (lat) note = '<p class="mb-suggest__note">Showing <b>' + esc(lat.name) + '</b>. <i>' + esc(q.charAt(0).toUpperCase() + q.slice(1)) + '</i> is its Latin name.</p>';
@@ -489,9 +497,22 @@
     submit: function () {
       var v = (this.input && this.input.value || '').trim(); if (!v) return;
       var x = expandQuery(v); this.hide();
-      openSearch({ keyword: x.mapped || v });
+      var lat = (x.species || []).filter(function (sp) { return String(sp.latin || '').toLowerCase().indexOf(v.toLowerCase()) === 0; })[0];
+      var kw = x.mapped || (lat ? lat.name : v);
+      try { if (lat) sessionStorage.setItem('mb_latin', JSON.stringify({ kw: kw, q: v, name: lat.name })); else sessionStorage.removeItem('mb_latin'); } catch (e) {}
+      openSearch({ keyword: kw });
     }
   };
+
+  /* paieška lotyniškai: rezultatų puslapyje ta pati eilutė kaip pasiūlymuose (drobė „SearchMobile“) */
+  function latinNote() {
+    var t = $('.ec-page-title'); if (!t || $('.mb-latin-note')) return;
+    var s = null; try { s = JSON.parse(sessionStorage.getItem('mb_latin')); } catch (e) {}
+    var kw = (location.search.match(/[?&]keyword=([^&]*)/) || [])[1]; kw = kw ? decodeURIComponent(kw.replace(/\+/g, ' ')) : '';
+    if (!s || !kw || String(s.kw).toLowerCase() !== kw.toLowerCase()) return;
+    var n = el('<p class="mb mb-dyn mb-latin-note">Showing <b>' + esc(s.name) + '</b>. <i>' + esc(s.q.charAt(0).toUpperCase() + s.q.slice(1)) + '</i> is its Latin name.</p>');
+    t.parentNode.insertBefore(n, t.nextSibling);
+  }
 
   /* ================= 4b. Header search bar (canvas: logo · search · icons, menu below) ================= */
   function headerSearch() {
@@ -557,6 +578,49 @@
   }
 
   /* ================= 5. Search page: guides strip, no results, finder header ================= */
+  /* drobė: „Indoor trees that forgive a missed watering … All of them are in stock today.“ */
+  function finLead(fr) {
+    var a = fr.ans || {}, w = { window: 'Indoor trees for a bright windowsill', desk: 'Trees that cope with a shelf or desk', garden: 'Outdoor trees for a garden or patio' }[a.where] || 'Trees',
+      t = { few: ' that forgive a missed watering', learn: ' that are easy to learn on' }[a.time] || '';
+    return w + t + '. All of them are in stock today.' + (fr.note ? ' ' + fr.note : '');
+  }
+  /* drobė: „Before your tree arrives“ – 3 gidai po rezultatais */
+  function finGuides(ans) {
+    if ($('.mb-finguides')) return;
+    var want = ['first-bonsai-first-four-weeks', ans && ans.where === 'garden' ? 'outdoor-bonsai-winter-uk' : 'indoor-bonsai-light', 'how-to-water-a-bonsai'];
+    guideList().then(function (list) {
+      var slug = function (u) { return String(u || '').split('?')[0].replace(/\/$/, '').split('/').pop(); };
+      var picked = want.map(function (w) { return list.filter(function (x) { return slug(x.url) === w; })[0]; }).filter(Boolean);
+      if (!picked.length || $('.mb-finguides') || !H.classList.contains('mb-finder-res')) return;
+      var sec = el('<section class="mb mb-dyn mb-srchguides mb-finguides" aria-labelledby="mb-fg-h"><h2 id="mb-fg-h" class="mb-srchguides__h">BEFORE YOUR TREE ARRIVES</h2><div class="mb-srchguides__row">' + picked.map(function (g) {
+        return '<a class="mb-srchguide" href="' + esc(g.url) + '"><span class="mb-srchguide__img">' + ((g.hdThumbnailUrl || g.thumbnailUrl || g.imageUrl) ? '<img src="' + esc(g.hdThumbnailUrl || g.thumbnailUrl || g.imageUrl) + '" alt="" loading="lazy">' : '') + '</span><span class="mb-srchguide__t"><small>CARE GUIDE</small><strong>' + esc(g.name) + '</strong><em>Read the guide' + ico(I.arrow, 15) + '</em></span></a>';
+      }).join('') + '</div></section>');
+      var after = $('.mb-finmore') || $('.grid__wrap') || $('.grid__products');
+      if (after && after.parentNode) after.parentNode.insertBefore(sec, after.nextSibling);
+    }).catch(function (e) { log('finGuides', e); });
+  }
+  /* drobė Search: „Applied: Indoor × In stock × Clear all“ (pagal Ecwid filtrus adrese) */
+  function applied(head, kw) {
+    var q = new URLSearchParams(location.search), chips = [];
+    q.forEach(function (v, k) {
+      if (k === 'keyword' || !v) return;
+      if (/^attribute_/.test(k)) v.split(',').forEach(function (x) { if (x) chips.push({ k: k, v: x, l: x }); });
+      else if (k === 'inventory') chips.push({ k: k, v: v, l: v === 'instock' ? 'In stock' : 'Out of stock' });
+      else if (k === 'onsale') chips.push({ k: k, v: v, l: 'On sale' });
+      else if (k === 'categories') v.split(',').forEach(function (x) { chips.push({ k: k, v: x, l: CATNAME[x] || 'Category' }); });
+      else if (/^price/.test(k)) chips.push({ k: k, v: v, l: (k === 'priceFrom' ? 'From £' : k === 'priceTo' ? 'Up to £' : '£') + v.replace('-', '–£') });
+    });
+    if (!chips.length) return;
+    var row = el('<div class="mb-srchhead__applied"><span>Applied:</span>' + chips.map(function (c, i) { return '<button type="button" class="mb-pill" data-ap="' + i + '">' + esc(c.l) + ' <span aria-hidden="true">×</span><span class="mb-sr">Remove this filter</span></button>'; }).join('') + '<a href="#" class="mb-srchhead__clear" data-ap-clear>Clear all</a></div>');
+    head.appendChild(row);
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ap]'), c = e.target.closest('[data-ap-clear]'); if (!b && !c) return; e.preventDefault();
+      var p = {}; if (kw) p.keyword = kw;
+      if (b) { var drop = chips[+b.getAttribute('data-ap')];
+        q.forEach(function (v, k) { if (k === 'keyword') return; var vals = v.split(','); if (k === drop.k) vals = vals.filter(function (x) { return x !== drop.v; }); vals = vals.filter(Boolean); if (vals.length && !(k === drop.k && !/^(attribute_|categories)/.test(k))) p[k] = vals.join(','); }); }
+      openSearch(p);
+    });
+  }
   function searchPage(page) {
     var kw = (page.keywords || '').trim();
     var fr = ssGet('mb_finder', null);
@@ -564,7 +628,7 @@
       ssSet('mb_finder', null);
       var place = String(fr.labels[0] || '').toLowerCase(), forWhat = place ? (/^(bright|shelf|garden)/.test(place) ? 'a ' + place : place) : 'you';
       H.classList.add('mb-finder-res');
-      var fh = el('<div class="mb mb-dyn mb-finderhead"><nav class="mb-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Tree finder</span></nav><span class="mb-finderhead__eyebrow">Tree finder · your results</span><h1 class="mb-finderhead__h">Trees for ' + esc(forWhat) + '</h1>' + (fr.note ? '<p class="mb-finderhead__lead">' + esc(fr.note) + '</p>' : '') +
+      var fh = el('<div class="mb mb-dyn mb-finderhead"><nav class="mb-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Tree finder</span></nav><span class="mb-finderhead__eyebrow">Tree finder · your results</span><h1 class="mb-finderhead__h">Trees for ' + esc(forWhat) + '</h1><p class="mb-finderhead__lead">' + esc(finLead(fr)) + '</p>' +
         '<div class="mb-finderhead__ans"><span>Your answers:</span>' + (fr.ans ? ['where', 'time', 'who'].filter(function (k) { return fr.ans[k] && C.finder[k][fr.ans[k]] && !(k === 'who' && fr.ans[k] === 'me'); }).map(function (k) { return '<button type="button" class="mb-pill" data-fin-drop="' + k + '">' + esc(C.finder[k][fr.ans[k]].label) + ' <span aria-hidden="true">×</span><span class="mb-sr">Remove this answer</span></button>'; }).join('') : fr.labels.map(function (l) { return '<a class="mb-pill" href="' + esc(C.urls.finder) + '">' + esc(l) + ' <span aria-hidden="true">×</span></a>'; }).join('')) + '<a class="mb-finderhead__change" href="' + esc(C.urls.finder) + '">Change my answers</a></div></div>');
       insertTop(fh);
       if (fr.ans) {
@@ -581,10 +645,10 @@
           if (!chips || $('.mb-finmore')) return;
           var box = el('<div class="mb mb-dyn mb-finmore"><h2>Want more choice?</h2><p>Each option widens one answer and shows how many more trees you would see.</p><div class="mb-finmore__opts">' + chips + '</div></div>');
           box.addEventListener('click', function (e) { var b = e.target.closest('[data-fin-relax]'); if (b) runFinder(relax(b.getAttribute('data-fin-relax'))); });
-          waitFor(['.grid-product'], 8000).then(function () { var g = $('.grid__wrap') || $('.grid__products'); if (g && !$('.mb-finmore')) g.parentNode.insertBefore(box, g.nextSibling); });
+          waitFor(['.grid-product'], 8000).then(function () { var g = $('.grid__wrap') || $('.grid__products'); if (g && !$('.mb-finmore')) g.parentNode.insertBefore(box, g.nextSibling); var fg = $('.mb-finguides'); if (fg) box.parentNode.insertBefore(fg, box.nextSibling); });
         }).catch(function (e) { log('finder more', e); });
       }
-      waitFor(['.grid-product'], 8000).then(function () { var n = $$('.grid-product').length, h = $('.mb-finderhead__h'); if (h && n) h.textContent = n + (n === 1 ? ' tree for ' : ' trees for ') + forWhat; });
+      waitFor(['.grid-product'], 8000).then(function () { var n = $$('.grid-product').length, h = $('.mb-finderhead__h'); if (h && n) h.textContent = n + (n === 1 ? ' tree for ' : ' trees for ') + forWhat; setTimeout(function () { finGuides(fr.ans); }, 900); });
     }
     if (!kw) return;
     var x = expandQuery(kw);
@@ -593,6 +657,8 @@
     var head = el('<div class="mb mb-dyn mb-srchhead"><nav class="mb-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Search</span></nav><h1 class="mb-srchhead__h">Search results for “' + esc(kw) + '”</h1><p class="mb-srchhead__n" aria-live="polite"></p></div>');
     head.addEventListener('click', function (e) { var a = e.target.closest('[data-mb-kw]'); if (!a) return; e.preventDefault(); openSearch({ keyword: a.getAttribute('data-mb-kw') }); });
     insertTop(head);
+    safe('applied', applied)(head, kw);
+    var hq = D.getElementById('mb-hq'); if (hq && D.activeElement !== hq && !hq.value) hq.value = kw;
     articleIds().then(function (arts) {
       var tasks = [products({ keyword: kw, searchMethod: 'STOREFRONT', limit: 100, responseFields: 'total,items(id,categoryIds,attributes(name,value))' })];
       if (CID.careGuides) tasks.push(products({ keyword: kw, searchMethod: 'STOREFRONT', category: CID.careGuides, limit: 4 }));
@@ -703,14 +769,41 @@
 
   /* Species follow: the Omnisend forms live on the Instant Site page C.follow.pageUrl (one form per species) */
   function followUrl(sp) { return C.follow.pageUrl + (sp ? '?species=' + encodeURIComponent(sp.slug) + '#follow-' + sp.slug : ''); }
+  /* išsiuntimo dienos tekstu iš C.delivery.dispatchDays, pvz. „Monday to Thursday“ */
+  function dispatchDaysText() {
+    var dn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], dd = ((C.delivery || {}).dispatchDays || [1, 2, 3, 4]).slice().sort();
+    var run = dd.every(function (d, i) { return !i || d === dd[i - 1] + 1; });
+    return dd.length > 2 && run ? dn[dd[0]] + ' to ' + dn[dd[dd.length - 1]] : dd.map(function (d) { return dn[d]; }).join(', ');
+  }
   function followFormId(sp) { var f = (C.follow && C.follow.forms) || {}; return sp ? f[sp.slug] || '' : ''; }
   function followCta(sp, variant) {
     var name = sp ? (sp.inText || sp.name.toLowerCase()) : 'new', fid = followFormId(sp);
     var body = fid ? '<div class="mb-osform" id="omnisend-embedded-v2-' + esc(fid) + '"></div>' :
       '<a class="mb-btn mb-btn--small" href="' + esc(followUrl(sp)) + '" data-mb-follow="' + esc(sp ? sp.slug : '') + '">' + (sp ? 'Follow ' + esc(name) : 'Choose species to follow') + '</a>';
-    return el('<div class="mb mb-follow ' + (variant || '') + '">' + (sp ? '<span class="mb-follow__eyebrow">FOLLOW ' + esc(sp.name.toUpperCase()) + '</span>' : '') +
+    var card = el('<div class="mb mb-follow ' + (variant || '') + '">' + (sp ? '<span class="mb-follow__eyebrow">FOLLOW ' + esc(sp.name.toUpperCase()) + '</span>' : '') +
       '<h3 class="mb-follow__h">' + (sp ? 'New ' + esc(name) + ' trees, straight to your inbox' : 'New trees, straight to your inbox') + '</h3>' +
       '<p class="mb-follow__p">We collect new arrivals in the species you follow and send one email once there are at least three. Never more than one email a week.</p>' + body + '</div>');
+    if (fid) {
+      /* head kodas paruošia formos vietą dar prieš Omnisend (#mb-ospool) – ją ir naudojame, kad forma visada įsikeltų */
+      var pooled = D.getElementById('omnisend-embedded-v2-' + fid), slot = $('.mb-osform', card);
+      if (pooled && slot && pooled.closest && pooled.closest('#mb-ospool')) slot.parentNode.replaceChild(pooled, slot);
+      osFallback(card, sp, name);
+    }
+    return card;
+  }
+  /* jei Omnisend forma neįsikėlė per 10 s – vietoj tuščio ploto mygtukas į /follow */
+  function osFallback(card, sp, name) {
+    var t0 = Date.now();
+    (function chk() {
+      var f = $('.mb-osform', card); if (!f) return;
+      if (f.querySelector('input, form, iframe')) { card.classList.add('mb-follow--ready'); return; }
+      if (Date.now() - t0 > (C.follow && C.follow.waitMs || 10000)) {
+        if (!card.isConnected) return;
+        var a = el('<a class="mb-btn mb-btn--small mb-follow__btn" href="' + esc(followUrl(sp)) + '" data-mb-follow="' + esc(sp ? sp.slug : '') + '">' + (sp ? 'Follow ' + esc(name) : 'Choose species to follow') + '</a>');
+        f.parentNode.replaceChild(a, f); card.classList.add('mb-follow--fallback'); return;
+      }
+      setTimeout(chk, 400);
+    })();
   }
   D.addEventListener('click', function (e) {
     var a = e.target.closest('[data-mb-follow]'); if (!a) return;
@@ -812,7 +905,7 @@
       else if (type) more += '<details class="mb-pdet"><summary>Care</summary><p>' + (care ? esc(care[0]) + '. Water ' + esc(care[1].charAt(0).toLowerCase() + care[1].slice(1)) + '. ' : '') + '<a href="' + esc(guide) + '">' + esc(guideText) + '</a></p></details>';
       D2.other.forEach(function (o) { more += '<details class="mb-pdet"><summary>' + esc(o.title) + '</summary>' + inner(o.nodes) + '</details>'; });
       more += '<details class="mb-pdet"><summary>What is in the box</summary>' + (D2.box && D2.box.length ? inner(D2.box) : '<p>' + (type ? 'Your tree in its pot, packed upright in a sturdy box marked as a live plant, so it arrives settled.' : 'Your order, carefully packed in a sturdy box.') + '</p>') + '</details>';
-      more += '<details class="mb-pdet"><summary>Delivery and returns</summary><p>Tracked UK delivery. We dispatch Monday to Wednesday, so trees never wait in a depot over the weekend. <a href="' + esc(C.urls.delivery) + '">Delivery</a> · <a href="' + esc(C.urls.returns) + '">Returns</a></p></details>';
+      more += '<details class="mb-pdet"><summary>Delivery and returns</summary><p>Tracked UK delivery. We dispatch ' + dispatchDaysText() + ', so trees never wait in a depot over the weekend. <a href="' + esc(C.urls.delivery) + '">Delivery</a> · <a href="' + esc(C.urls.returns) + '">Returns</a></p></details>';
       host.parentNode.insertBefore(el('<div class="mb mb-dyn mb-pdets">' + more + '</div>'), host.nextSibling);
     }
   }
@@ -1251,7 +1344,7 @@
         }
         /* „Live trees leave us…“ – kairėje po prekėmis, kaip drobėje */
         var prods = $('.ec-cart__sidebar .ec-cart__products');
-        if (prods && H.classList.contains('mb-p-cart') && !$('.mb-cartnote')) prods.parentNode.insertBefore(el('<p class="mb mb-dyn mb-cartnote">' + ico(I.van, 20) + '<span>Live trees leave us Monday to Wednesday, so they never wait in a depot over the weekend.</span></p>'), prods.nextSibling);
+        if (prods && H.classList.contains('mb-p-cart') && !$('.mb-cartnote')) prods.parentNode.insertBefore(el('<p class="mb mb-dyn mb-cartnote">' + ico(I.van, 20) + '<span>Live trees leave us ' + dispatchDaysText() + ', so they never wait in a depot over the weekend.</span></p>'), prods.nextSibling);
       } finally {
         var root = $('.ec-cart') || $('.ecwid-productBrowser');
         if (CartPlus.obs && root) CartPlus.obs.observe(root, { childList: true, subtree: true });
@@ -1746,7 +1839,7 @@
         '</div><aside class="mb-gp__side">' +
         (tocLinks ? '<nav class="mb-gp__toc" aria-label="In this guide"><p class="mb-gp__label">In this guide</p><ol>' + tocLinks + '</ol></nav>' : '') +
         '<div class="mb-gp__shop" hidden><p class="mb-gp__label mb-gp__label--gold">For this guide</p><div class="mb-gp__prods"></div></div>' +
-        '<div class="mb-gp__stuck"><h2>Stuck with your tree?</h2><p>Send a photo to a bonsai keeper. We reply within one working day.</p><a href="' + esc(C.urls.contact || '/contact') + '">Ask a bonsai keeper →</a></div>' +
+        '<div class="mb-gp__stuck"><h2>Stuck with your tree?</h2><p>Send a photo to a bonsai keeper. ' + esc(C.contact.replyShort || 'We reply 7 days a week.') + '</p><a href="' + esc(C.urls.contact || '/contact') + '">Ask a bonsai keeper →</a></div>' +
         '</aside></div></article>');
       var main = $('.mb-gp__main', art); main.appendChild(body); if (faq) main.appendChild(faq);
       $$('a', body).forEach(function (a) { var h = a.getAttribute('href') || ''; if (/^https?:\/\/(www\.)?mybonsai\.co\.uk/i.test(h)) a.setAttribute('href', h.replace(/^https?:\/\/(www\.)?mybonsai\.co\.uk/i, '')); });
@@ -1842,11 +1935,12 @@
       var grid = $('.grid__products'); if (!grid) return;
       var cards = $$('.grid-product', grid).filter(function (c) { return !c.classList.contains('mb-artcard'); });
       if (!cards.length) return;
-      var many = H.classList.contains('mb-cat-trees') || H.classList.contains('mb-cat-treecat') ? 'trees' : /gift/.test(location.pathname) ? 'gifts' : H.classList.contains('mb-p-search') ? 'results' : 'products';
+      var fin = H.classList.contains('mb-finder-res');
+      var many = fin || H.classList.contains('mb-cat-trees') || H.classList.contains('mb-cat-treecat') ? 'trees' : /gift/.test(location.pathname) ? 'gifts' : H.classList.contains('mb-p-search') ? 'results' : 'products';
       var noun = cards.length === 1 ? many.replace(/s$/, '') : many;
       var head = $('.mb-gridhead');
       if (!head) { head = el('<div class="mb mb-gridhead"><span></span></div>'); var g = grid.closest('.grid') || grid; g.parentNode.insertBefore(head, g); }
-      var shown = GridHead.shown || GridHead.step; GridHead.shown = shown;
+      var shown = GridHead.shown || (fin ? 4 : GridHead.step); GridHead.shown = shown;
       cards.forEach(function (c, i) { c.classList.toggle('mb-hidden', i >= shown); });
       var vis = Math.min(shown, cards.length);
       var avail = cards.filter(function (c) { return !$('.mb-gsold', c); }).length;
@@ -1855,8 +1949,12 @@
       if ($('span', head).innerHTML !== txt) $('span', head).innerHTML = txt;
       var more = $('.mb-more');
       if (cards.length > shown) {
-        if (!more) { more = el('<div class="mb mb-more"><span></span><button type="button">Show more ' + many + '</button></div>'); (grid.closest('.grid') || grid).parentNode.insertBefore(more, (grid.closest('.grid') || grid).nextSibling); more.querySelector('button').addEventListener('click', function () { GridHead.shown += GridHead.step; GridHead.ensure(); }); }
+        if (!more) { more = el('<div class="mb mb-more"><span></span><button type="button"></button></div>'); more.querySelector('button').addEventListener('click', function () { GridHead.shown += H.classList.contains('mb-finder-res') ? 999 : GridHead.step; GridHead.ensure(); }); }
+        /* drobė: „Showing … / Show more“ visada iškart po kortelėmis (prieš „Still not sure“ ir SEO tekstą) */
+        if (more.previousElementSibling !== grid || more.parentNode !== grid.parentNode) grid.parentNode.insertBefore(more, grid.nextSibling);
         var mt = 'Showing ' + vis + ' of ' + cards.length + ' ' + many; if ($('span', more).textContent !== mt) $('span', more).textContent = mt;
+        var left = cards.length - vis, bt = fin ? 'Show ' + left + ' more ' + (left === 1 ? 'tree' : 'trees') : 'Show more ' + many; if ($('button', more).textContent !== bt) $('button', more).textContent = bt;
+        more.classList.toggle('mb-more--fin', fin);
       } else if (more) more.remove();
     },
     reset: function () { GridHead.shown = 0; $$('.mb-gridhead, .mb-more').forEach(function (n) { n.remove(); }); }
@@ -2159,7 +2257,7 @@
             '<div class="mb-oc__total"><span>Total</span><b>' + Co.money(o.total) + '</b></div>' + (Number(o.tax) ? '<p class="mb-oc__vat">Includes VAT of ' + Co.money(o.tax) + '</p>' : '') : '') +
           '<div class="mb-oc__meta">' + (addr.length ? '<div><h3>Delivering to</h3><p>' + addr.map(esc).join('<br>') + '</p></div>' : '') + (o.paymentMethod ? '<div><h3>Paid with</h3><p>' + esc(o.paymentMethod) + '</p></div>' : '') + (email ? '<div><h3>Confirmation sent to</h3><p>' + esc(email) + '</p></div>' : '') + '</div></div>' +
           '<aside class="mb-oc__side"><div class="mb-oc__acc"><span class="mb-oc__eye">YOUR ACCOUNT IS READY</span><p>Sign in with your email to track this order, see past orders and keep your favourite trees in one place.</p><a class="mb-btn mb-btn--gold" href="' + esc(acct) + '">Sign in</a></div>' +
-          '<div class="mb-oc__q"><h2>Questions about your order?</h2><p>Reply to your confirmation email or <a href="' + esc(C.urls.contact || '/contact') + '">contact a bonsai keeper</a>. We reply within one working day.</p></div></aside></div></section>' +
+          '<div class="mb-oc__q"><h2>Questions about your order?</h2><p>Reply to your confirmation email or <a href="' + esc(C.urls.contact || '/contact') + '">contact a bonsai keeper</a>. ' + esc(C.contact.replyShort || 'We reply 7 days a week.') + '</p></div></aside></div></section>' +
           '<section class="mb-oc__wait" hidden><div class="mb-oc__in"><span class="mb-oc__eye">WHILE YOU WAIT</span><div class="mb-oc__guides"></div></div></section></div>';
         var node = el(html); w.insertBefore(node, w.firstChild); H.classList.add('mb-oc-on'); Co.ocBusy = false;
         Co.unlockH(); try { window.scrollTo(0, 0); } catch (e) {}
@@ -2321,6 +2419,59 @@
     start: function () { new MutationObserver(function () { if (!OsFonts.raf) OsFonts.raf = requestAnimationFrame(OsFonts.run); }).observe(D.body, { childList: true, subtree: true }); OsFonts.run(); }
   };
 
+
+  /* ================= Bonsai Letter juosta (Care guides ir straipsniai), 1.0.24 =================
+     Viena Omnisend forma: head kodas ją paruošia #mb-ospool, čia ji perkeliama ten, kur reikia
+     (pradžios puslapio 09 sekcija arba ši juosta prieš footerį). */
+  var Letter = {
+    id: function () { return (C.omnisend && C.omnisend.letterFormId) || '6b22b01285d2aba3c07ce57a'; },
+    nodes: function () { return $$('[id="omnisend-embedded-v2-' + Letter.id() + '"]'); },
+    live: function () {
+      var all = Letter.nodes();
+      for (var i = 0; i < all.length; i++) if (all[i].querySelector('input, form, iframe')) return all[i];
+      return all.filter(function (n) { return n.closest('#mb-ospool'); })[0] || null;
+    },
+    mount: function (slot) {
+      var n = Letter.live(); if (!n || !slot || n === slot || slot.contains(n)) return !!(slot && slot.contains(n));
+      slot.parentNode.replaceChild(n, slot); return true;
+    },
+    want: function () {
+      var p = location.pathname.replace(/\/$/, '');
+      return p === String(C.urls.careGuides || '/care-guides').replace(/\/$/, '') || H.classList.contains('mb-gp-on');
+    },
+    band: function () {
+      var b = D.getElementById('mb-letterband'); if (b) return b;
+      var L = C.letter || {};
+      b = el('<section class="mb mb-sec mb-letterwrap mb-letterband" id="mb-letterband" aria-labelledby="mb-letterband-h" hidden><div class="mb-wrap"><div class="mb-lettercard"><div class="mb-lettercard__txt">' +
+        '<span class="mb-eyebrow">' + esc(L.eyebrow || 'The Bonsai Letter') + '</span><h2 class="mb-h2" id="mb-letterband-h">' + esc(L.title || '15% off your first tree') + '</h2>' +
+        '<p class="mb-lead">' + esc(L.text || 'Seasonal care notes and a first look at new one-of-a-kind trees. About one email a fortnight.') + '</p></div>' +
+        '<div class="mb-lettercard__form"><div class="mb-osform mb-letterslot"></div></div></div></div></section>');
+      var f = D.getElementById('mb-footer');
+      if (f && f.parentNode) f.parentNode.insertBefore(b, f); else return null;
+      return b;
+    },
+    sync: function () {
+      /* pradžios puslapis: statinė 09 sekcija */
+      var home = $$('.mb-lettercard__form .mb-osform').filter(function (n) { return !n.closest('#mb-letterband'); })[0];
+      if (home && !home.querySelector('input, form, iframe')) Letter.mount(home);
+      var b = D.getElementById('mb-letterband');
+      if (!Letter.want()) { if (b) b.hidden = true; return; }
+      b = b || Letter.band(); if (!b) return;
+      b.hidden = false;
+      var slot = $('.mb-letterslot', b);
+      if (slot) Letter.mount(slot);
+      var holder = $('.mb-lettercard__form', b);
+      if (!b.__t0) b.__t0 = Date.now();
+      var ok = holder && holder.querySelector('input, form, iframe');
+      b.classList.toggle('mb-letterband--ready', !!ok);
+      if (!ok && !b.__fb && Date.now() - b.__t0 > (C.follow && C.follow.waitMs || 10000)) {
+        b.__fb = 1;
+        holder.insertAdjacentHTML('beforeend', '<a class="mb-btn mb-letterband__fb" href="/#mb-letter-h">Get my code</a>');
+      }
+      if (!ok && !b.__fb && !b.__poll) { b.__poll = setTimeout(function () { b.__poll = 0; safe('letter', Letter.sync)(); }, 600); }
+    }
+  };
+
   var Keep = {
     t: 0, on: false,
     run: function () {
@@ -2330,6 +2481,9 @@
       if (/\/pages\/|cookie-policy/.test(location.pathname)) safe('legalOther', legalOther)();
       safe('signin', SignIn.ensure)();
       safe('gridHead', GridHead.ensure)();
+      safe('letter', Letter.sync)();
+      if (/\/products\/search/.test(location.pathname)) safe('latinNote', latinNote)();
+      if (/\/products\/search/.test(location.pathname)) $$('.ec-store option[value="relevance"]').forEach(function (o) { if (o.textContent !== 'Best match') o.textContent = 'Best match'; });
       safe('sticky', stickyCartState)();
       if (/\/products\/(cart|checkout)/.test(location.pathname)) safe('checkout', Co.ensure)();
       if (/\/products\/account/.test(location.pathname)) safe('account', Acc.ensure)();
@@ -2363,7 +2517,7 @@
     if (!/^(CART|CHECKOUT_|ORDER_CONFIRMATION)/.test(type || '')) { H.classList.remove('mb-co-ready'); Co.unlockH(); }
     if (type === 'CART') Co.unlockH();
     if (type !== 'ORDER_CONFIRMATION') Co.placing(false);
-    H.className = H.className.replace(/\bmb-load-product\b|\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b|\bmb-srch(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
+    H.className = H.className.replace(/\bmb-load-product\b|\bmb-finder-res\b|\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b|\bmb-srch(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
     if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT' || type === 'CART')) catsReady.then(function () { safe('grid', Grid.watch)(); });
     catsReady.then(function () {
       var a = M.articles ? safe('articles', articlesOnPage)(page) : null;
@@ -2428,5 +2582,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.23' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.24' };
 })();

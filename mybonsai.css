@@ -2777,3 +2777,90 @@ html:root.mb-cat-species .ec-size .ec-wrapper .grid__wrap-inner { margin-left: 0
 :root .ec-size .ec-wrapper .grid__products .grid-product.mb-card { border: 0 !important; border-radius: 0 !important; background: transparent !important; }
 /* nuorodos aprašo tekste – to paties dydžio kaip tekstas */
 :root .ec-size .ec-wrapper .mb-catdesc a, :root .ec-size .ec-wrapper .grid__description a { font-size: inherit !important; }
+/* ===== 1.0.24 – paieška lotyniškai rezultatuose, sekimo formos atsarginis mygtukas ===== */
+
+/* „Showing Chinese elm. Ulmus is its Latin name.“ po paieškos rezultatų antrašte */
+:root .ec-size .ec-wrapper .mb-latin-note, :root .mb-latin-note { margin: -10px 0 14px; font-size: 15px; line-height: 1.5; color: #5E5650; }
+:root .mb-latin-note b { color: #26211F; font-weight: 600; }
+:root .mb-latin-note i { font-style: italic; color: #26211F; }
+
+/* sekimo kortelė: kol forma kraunasi – vieta; jei neįsikėlė – mygtukas į /follow */
+:root .mb-follow--ready .mb-osform { min-height: 0 !important; }
+:root .ec-size .ec-wrapper .mb-follow--fallback .mb-follow__btn, :root .mb-follow--fallback .mb-follow__btn { align-self: flex-start; margin-top: 6px; }
+:root #mb-ospool { pointer-events: none; }
+/* 1.0.24 – Bonsai Letter juosta Care guides ir straipsnių puslapiuose */
+:root #mb-letterband[hidden] { display: none !important; }
+:root .mb-letterband--ready .mb-letterband__fb { display: none; }
+:root .mb-letterband__fb { margin-top: 4px; }
+:root .mb-letterband .mb-lettercard__form .mb-osform:empty { min-height: 120px; }
+
+/* 1.0.24 – medžio testo rezultatai (drobė FinderResults) */
+:root .mb-finderhead__ans .mb-pill span[aria-hidden] { margin-left: 6px; }
+:root .mb-finderhead__ans .mb-pill { font-weight: 500 !important; }
+:root .mb-finderhead__lead { margin: 0 0 22px !important; font-size: 17px !important; line-height: 1.5; color: #4A433E !important; }
+:root .mb-finderhead__change { font-weight: 500 !important; }
+:root .mb-more--fin span { display: none; }
+:root .ec-size .ec-wrapper .mb-finmore .mb-finmore__opt, html:root .mb-finmore button.mb-finmore__opt {
+  display: inline-flex !important; align-items: center !important; min-height: 38px !important; padding: 0 16px !important;
+  border: 1px solid #CFC3AD !important; border-radius: 999px !important; background: #FFFFFF !important; color: #26211F !important;
+  font: 500 14px/1 var(--mb-sans) !important; text-decoration: none !important; white-space: nowrap; cursor: pointer; box-shadow: none !important; }
+:root .ec-size .ec-wrapper .mb-finmore .mb-finmore__opt:hover, html:root .mb-finmore button.mb-finmore__opt:hover { border-color: #112F14 !important; }
+:root .ec-size .ec-wrapper .mb-finmore__opts, html:root .mb-finmore__opts { gap: 10px !important; margin-top: 6px; }
+:root .mb-finguides { margin-top: 34px; }
+@media (max-width: 767px) { :root .ec-size .ec-wrapper .mb-finmore .mb-finmore__opt, html:root .mb-finmore button.mb-finmore__opt { white-space: normal; text-align: left; min-height: 40px !important; padding: 8px 14px !important; line-height: 1.3 !important; } }
+
+/* 1.0.24 – paieška telefone: „See all N results →“ visada matomas apačioje */
+:root .mb-suggest__q { font-style: normal; }
+@media (max-width: 767px) {
+  html:root.mb-sm-open .mb-suggest__foot { position: sticky !important; bottom: 0; z-index: 3; margin: 12px 0 0 !important; padding: 14px 12px 16px !important; background: linear-gradient(rgba(243, 239, 230, 0), #F3EFE6 28%) !important; }
+  html:root.mb-sm-open .mb-suggest__q { display: none; }
+}
+
+/* 1.0.24 – paieškos rezultatai: „Applied: … × Clear all“ (drobė Search) */
+:root .mb-srchhead__applied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 4px; font: 400 14px var(--mb-sans); color: #26211F; }
+:root .mb-srchhead__applied > span { font-weight: 600; margin-right: 4px; }
+:root .ec-size .ec-wrapper .mb-srchhead__applied .mb-pill, html:root .mb-srchhead__applied .mb-pill { cursor: pointer; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px !important; border-radius: 999px !important; background: #E4EADF !important; border: 1px solid #112F14 !important; color: #26211F !important; font: 500 14px/1 var(--mb-sans) !important; }
+:root .mb-srchhead__applied .mb-pill span[aria-hidden] { margin-left: 6px; }
+:root .ec-size .ec-wrapper .mb-srchhead__clear, html:root .mb-srchhead__clear { margin-left: 6px; color: #26211F !important; text-decoration: underline !important; text-underline-offset: 3px; font-weight: 500; }
+
+/* 1.0.24 – footeris: telefone sutraukiami skyriai (drobė HomeMobile) */
+:root .mb-footer__links { display: contents; }
+:root .mb-footer__acc, :root .mb-footer__mlinks { display: none; }
+@media (max-width: 767px) {
+  :root .mb-footer__inner { padding-top: 40px !important; gap: 24px !important; }
+  :root .mb-footer__top { gap: 0 !important; }
+  :root .mb-footer__brand { flex-basis: 100% !important; gap: 10px !important; margin-bottom: 18px; }
+  :root .mb-footer__brand p, :root .mb-footer__pay { display: none !important; }
+  :root .mb-footer__col { flex: 1 1 100% !important; gap: 0 !important; border-bottom: 1px solid rgba(228, 222, 204, .16); }
+  :root .mb-footer__col > b { display: none !important; }
+  :root .mb-footer .mb-footer__col .mb-footer__acc { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 18px 0 !important; font: 600 15px/1.2 var(--mb-sans) !important; color: #F3EBD3 !important; text-decoration: none !important; }
+  :root .mb-footer__acc span { font: 400 22px/1 var(--mb-sans); color: #BEA74F; }
+  :root .mb-footer__links { display: none; }
+  :root .mb-footer__col.is-open .mb-footer__links { display: flex; flex-direction: column; gap: 12px; padding: 0 0 18px; }
+  :root .mb-footer__mlinks { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; }
+  :root .mb-footer .mb-footer__mlinks a, :root .mb-footer .mb-footer__mlinks button { color: #E4DECC !important; text-decoration: underline !important; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: 400 13px var(--mb-sans) !important; cursor: pointer; }
+  :root .mb-footer__legal { border-top: 0 !important; padding-top: 0 !important; font-size: 12px !important; }
+}
+/* drobė: footerio nuorodos 13 → 15 px pastabos – nuorodos 15 px kompiuteryje lieka, telefone 15 px sąraše */
+
+/* 1.0.24 – smulkmenos iš QA 4 rato */
+/* Care guides: „Care by tree“ kortelių pavadinimai Newsreader 18/600 */
+:root .mb-cg .mb-cg-trees a span, :root .mb-p7 .mb-cg-trees a span { font: 600 18px/1.15 Newsreader, Georgia, serif !important; letter-spacing: 0 !important; }
+/* E-dovanų kortelė: sumų mygtukai 700 */
+html:root.mb-gift .ec-size .ec-wrapper .details-product-option .form-control__inline-label label { font-weight: 700 !important; }
+/* Viršutinis meniu: lotyniški pavadinimai 400 */
+:root .mb-mega .mb-mega__sp small, :root .mb-mm .mb-mega__sp small, :root .mb-mm small { font-weight: 400 !important; }
+/* Straipsniai: „In short“ ir patarimo blokai žemesni (mažesni vidiniai tarpai), kaip drobėje */
+:root .mb-gp__short { padding: 22px 26px 14px !important; }
+:root .mb-gp__short li { margin-bottom: 6px !important; }
+@media (max-width: 767px) {
+  :root .mb-gp__short { padding: 18px 18px 10px !important; margin-bottom: 30px !important; }
+  :root .mb-gp__short li { font-size: 16px !important; }
+  /* Pradinis: DUK eilutės žemesnės */
+  :root .mb-seo__grid .mb-faq summary { padding: 12px 0 !important; font-size: 17px !important; line-height: 1.3 !important; }
+}
+/* „Show N more“ visada per visą plotį, centre (paieškos puslapyje grid__wrap yra flex) */
+:root .ec-size .ec-wrapper .grid__wrap > .mb-more, :root .ec-size .ec-wrapper .grid__wrap-inner > .mb-more, :root .grid__wrap-inner > .mb-more { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; }
+:root .ec-size .ec-wrapper .grid__wrap-inner:has(> .mb-more) { flex-wrap: wrap !important; }
+:root .ec-size .ec-wrapper .grid__wrap-inner > .mb-more--fin { margin: 30px 0 4px !important; }
+:root .ec-size .ec-wrapper .mb-finmore, html:root .mb-finmore { margin-top: 30px !important; }

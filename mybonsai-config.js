@@ -206,19 +206,21 @@ window.MB_CONFIG = {
   /* ---------- 7. Kontaktai ---------- */
   contact: {
     whatsapp: '',                       // nenaudojama: „Ask about this tree“ siūlo tik el. paštą
-    email: 'info@mybonsai.co.uk',
-    replyNote: 'A bonsai keeper replies Monday to Friday, 9:00–17:00 UK time, usually within one working day.'
+    email: 'hello@mybonsai.co.uk',
+    phone: '+44 7438 221943',
+    replyNote: 'A bonsai keeper replies 7 days a week, usually within a day.',
+    replyShort: 'We reply 7 days a week.'
   },
 
   /* ---------- 8. Pristatymo data prekės puslapyje ---------- */
   delivery: {
     timeZone: 'Europe/London',
-    dispatchDays: [1, 2, 3],   // pirmadienis, antradienis, trečiadienis
-    cutoff: '12:00',           // iki kada užsakius išsiunčiama tą pačią dieną
-    transitDays: [1, 2],       // kurjeris veža 1–2 darbo dienas; rodoma „arrives by“ pagal 2
+    dispatchDays: [1, 2, 3, 4], // pirmadienis–ketvirtadienis (Tomas 2026-12-16: pristatymai Pr–Pn)
+    cutoff: '11:00',           // iki kada užsakius išsiunčiama tą pačią dieną
+    transitDays: [1],          // Royal Mail Tracked 24 – kitą darbo dieną
     holidays: ['2026-12-25', '2026-12-28', '2027-01-01', '2027-03-26', '2027-03-29', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'], // England & Wales bank holidays
     pausedUntil: '',           // pvz. '2027-01-11' – jei sustabdote siuntimą (šalčiai)
-    remoteNote: 'Scottish Highlands and islands can take 1–2 extra days.'
+    remoteNote: 'Mainland Great Britain only.'
   },
 
   /* ---------- 9. Rūšių prenumerata ---------- */
@@ -315,7 +317,7 @@ window.MB_CONFIG = {
     ],
     payments: [],   // įrašysime, kai bus prijungti mokėjimai (pvz. ['Visa', 'Mastercard', 'Apple Pay'])
     social: [],     // pvz. [['Instagram', 'https://www.instagram.com/...']]
-    legal: 'MyBonsai is a trading name of My Bonsai Ltd, registered in England & Wales, company no. 16185081. Registered office: 4th Floor Office, 205 Regent Street, London, W1B 4HB. VAT no. Lorem ipsum.',
+    legal: 'MyBonsai is a trading name of My Bonsai Ltd, registered in England & Wales, company no. 16185081. Registered office: 4th Floor Office, 205 Regent Street, London, W1B 4HB. VAT no. GB486444064.',
     logo: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.0/img/logo-mybonsai-gold.png'
   },
 
