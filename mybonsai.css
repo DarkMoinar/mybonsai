@@ -2676,3 +2676,27 @@ html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb-img:focus:not(:f
   html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 .details-gallery__thumb-bg { display: none !important; }
   html:root.mb-pd-v1:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__thumbs--preview .details-gallery__photoswipe-thumb-index-0 .details-gallery__thumb-img { mix-blend-mode: multiply; transform: translate(var(--mbx, 0%), var(--mby, 0%)) scale(var(--mbs, .92)) !important; transform-origin: 50% 50% !important; }
 }
+/* ===== 1.0.22 – Omnisend formos: naujienlaiškis „The Bonsai Letter“ ir rūšių sekimas ===== */
+/* Naujienlaiškio kortelė pagal drobę (šviesi, su rėmeliu) */
+:root .mb-letterwrap.mb-sec { padding: 88px 0; }
+:root .mb-lettercard { border: 1px solid #DDD3C2; border-radius: 10px; background: #FBF8F2; padding: 52px 56px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+:root .mb-lettercard__txt { flex: 1 1 400px; display: flex; flex-direction: column; gap: 12px; }
+:root .mb-lettercard__txt .mb-eyebrow { margin: 0; color: #6B5D22; letter-spacing: 0.2em; }
+:root .mb-lettercard__txt .mb-h2 { font-size: 44px; line-height: 1.05; }
+:root .mb-lettercard__txt .mb-lead { font-size: 17px; line-height: 1.55; color: #4A433E; }
+:root .mb-lettercard__form { flex: 1 1 400px; min-width: 0; }
+@media (max-width: 760px) {
+  :root .mb-letterwrap.mb-sec { padding: 48px 0; }
+  :root .mb-lettercard { padding: 28px 22px; gap: 22px; }
+  :root .mb-lettercard__txt .mb-h2 { font-size: 32px; }
+  :root .mb-lettercard__txt .mb-lead { font-size: 15px; }
+}
+/* Omnisend formos – svetainės šriftai (Omnisend leidžia rinktis tik savo šriftus) */
+:root .mb .mb-osform { width: 100%; }
+:root .mb .mb-osform, :root .mb .mb-osform input, :root .mb .mb-osform button, :root .mb .mb-osform p, :root .mb .mb-osform a, :root .mb .mb-osform div { font-family: var(--mb-sans) !important; }
+:root .mb .mb-osform [class*="-success-sections-container"] > div:first-child p { font-family: var(--mb-serif) !important; font-weight: 600 !important; font-size: 22px !important; line-height: 1.2 !important; color: #26211F !important; }
+:root .mb .mb-osform input { min-height: 50px; }
+:root .mb .mb-osform button[type="submit"] { min-height: 50px; cursor: pointer; }
+:root .mb .mb-osform button[type="submit"]:hover { background: #0B200D !important; }
+:root .mb .mb-osform a { text-decoration: underline; }
+:root .mb-followbox .mb-osform { margin-top: 18px; }

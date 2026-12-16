@@ -142,7 +142,21 @@
       var e = Consent.ecwidValue(s);
       var setE = function () { try { if (window.Ecwid && Ecwid.setTrackingConsent) Ecwid.setTrackingConsent(e); } catch (x) {} };
       setE(); onEcwid(setE);
+      Consent.omnisend(s);
       return e;
+    },
+    /* Omnisend: perduodame lankytojo pasirinkimą (Omnisend jį laiko tik atmintyje, todėl siunčiame kiekviename puslapyje) */
+    omnisend: function (s) {
+      var sig = { necessary: true, analytics: !!s.analytics, marketing: !!s.marketing, preferences: false };
+      var send = function () {
+        try {
+          var O = window.__omnisendCookieConsent, api = O && O.getConsentAPI && O.getConsentAPI();
+          if (api && api.consentManager) { api.consentManager.setConsent(sig); return true; }
+        } catch (x) {}
+        return false;
+      };
+      clearInterval(Consent.oT); if (send()) return;
+      var n = 0; Consent.oT = setInterval(function () { if (send() || ++n > 120) clearInterval(Consent.oT); }, 250);
     },
     ecwidValue: function (s) { return s.analytics && s.marketing ? 'ACCEPTED' : s.analytics ? 'ANALYTICS_ONLY' : s.marketing ? 'PERSONALIZATION_ONLY' : 'DECLINED'; },
     save: function (a, m) {
@@ -172,7 +186,7 @@
         '<p class="mb-small" style="margin-top:8px">Choose which cookies we may use. You can change this any time from the link in the footer.</p>' +
         row('mb-c-ess', 'Essential', 'Basket, checkout, security and your cookie choice. Always on.', true, true) +
         row('mb-c-an', 'Analytics', 'Anonymous statistics, such as Google Analytics, that show us which pages help.', s.analytics) +
-        row('mb-c-mk', 'Marketing', 'Ads on Google, Meta and similar, and measuring whether they work.', s.marketing) +
+        row('mb-c-mk', 'Marketing', 'Ads on Google, Meta and similar, measuring whether they work, and emails that follow what you browse (Omnisend).', s.marketing) +
         '<div class="mb-consent__btns" style="margin-top:20px"><button type="button" class="mb-btn mb-btn--line" data-cs="reject">Reject all</button><button type="button" class="mb-btn" data-cs="save">Save my choice</button></div>', 'mb-consent-modal');
       var sh = $('.mb-sheet');
       sh.addEventListener('click', function (e) {
@@ -2350,5 +2364,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.21' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.22' };
 })();
