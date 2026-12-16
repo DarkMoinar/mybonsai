@@ -14,6 +14,8 @@
   /* ================= helpers ================= */
   var D = document, H = D.documentElement;
   var M = C.modules || {};
+  /* Prekių nuotraukų fonas: 'b' (numatytas), 'a' (atsarginis) arba 'off' */
+  if (C.productBackground === 'a') H.classList.add('mb-pbg-a'); else if (C.productBackground === 'off') H.classList.add('mb-pbg-off');
   function log() { if (C.debug && window.console) console.log.apply(console, ['[MyBonsai]'].concat([].slice.call(arguments))); }
   function safe(name, fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { if (window.console) console.warn('[MyBonsai] ' + name + ' failed:', e); } }; }
   function $(s, r) { return (r || D).querySelector(s); }
@@ -31,7 +33,9 @@
   function attr(p, name) { var a = (p && p.attributes) || []; for (var i = 0; i < a.length; i++) if ((a[i].name || '').toLowerCase() === String(name).toLowerCase()) return a[i].value || ''; return ''; }
   function tlabel(one) { var L = C.labels || {}; return one ? (L.oneOfAKind || 'ONE OF A KIND') : (L.pickedForYou || 'PICKED FOR YOU'); }
   function inStock(p) { return p && p.inStock !== false && (p.unlimited || p.quantity == null || p.quantity > 0); }
-  function priceText(p) { return p.defaultDisplayedPriceFormatted || (C.currency + (p.price != null ? Number(p.price).toFixed(2) : '')); }
+  /* Kaina rodoma tokia, kokia įrašyta prie prekės (visiems lankytojams, nepriklausomai nuo šalies) */
+  function fmtPrice(n) { n = Number(n) || 0; return (C.currency || '£') + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n))); }
+  function priceText(p) { return p.price != null ? fmtPrice(p.price) : (p.defaultDisplayedPriceFormatted || ''); }
   function spLive(s) { return !!(s && s.categoryId); } /* rūšis su įjungta kategorija */
   function speciesBy(key, val) { val = String(val || '').toLowerCase(); return (C.species || []).filter(function (s) { return String(s[key] || '').toLowerCase() === val; })[0] || null; }
   function hasCat(p, id) { return !!(id && p && p.categoryIds && p.categoryIds.indexOf(Number(id)) > -1); }
@@ -1837,7 +1841,8 @@
     paint: function (cart) {
       var p = $('.mb-drawer'); if (!p) return;
       var items = (cart && cart.items) || [], cur = C.currency || '£';
-      var sub = items.reduce(function (a, i) { return a + (Number(i.product && i.product.price) || 0) * (i.quantity || 1); }, 0);
+      var unit = function (pr) { var c = (Catalog.items || []).filter(function (x) { return Number(x.id) === Number(pr && pr.id); })[0]; return c && c.price != null && !(c.options && c.options.length) ? Number(c.price) : Number(pr && pr.price) || 0; };
+      var sub = items.reduce(function (a, i) { return a + unit(i.product) * (i.quantity || 1); }, 0);
       var free = Number(C.freeDeliveryOver || 0), left = free - sub;
       $('h2 span', p).textContent = '(' + ((cart && cart.productsQuantity) || 0) + ')';
       var money = function (n) { return cur + Number(n).toFixed(2); };
@@ -1850,7 +1855,7 @@
           var ht = cp ? attr(cp, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '') : '', q = i.quantity || 1;
           var step = !one && !(i.options && Object.keys(i.options).length);
           var meta = tt ? (one ? 'Qty ' + q + ' · this exact tree' : [ht, 'picked for you by hand'].concat(step ? [] : ['Qty ' + q]).filter(Boolean).join(' · ')) : (step ? '' : 'Qty ' + q);
-          return '<li><img src="' + esc(Drawer.img[pr.id] || pr.smallThumbnailUrl || pr.thumbnailUrl || pr.imageUrl || '') + '" data-pid="' + esc(pr.id) + '" alt="" width="72" height="72"><div><a href="' + esc(pr.url || '#') + '">' + esc(pr.name) + '</a>' + (tt ? '<em class="mb-drawer__badge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</em>' : '') + (meta ? '<span>' + esc(meta) + '</span>' : '') + (step ? '<span class="mb-qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" data-k="' + k + '" aria-label="One less"' + (q <= 1 ? ' disabled' : '') + '>−</button><output>' + q + '</output><button type="button" data-q="1" data-k="' + k + '" aria-label="One more">+</button></span>' : '') + '</div><b>' + money((Number(pr.price) || 0) * q) + '</b><button type="button" data-k="' + k + '">Remove</button></li>';
+          return '<li><img src="' + esc(Drawer.img[pr.id] || pr.smallThumbnailUrl || pr.thumbnailUrl || pr.imageUrl || '') + '" data-pid="' + esc(pr.id) + '" alt="" width="72" height="72"><div><a href="' + esc(pr.url || '#') + '">' + esc(pr.name) + '</a>' + (tt ? '<em class="mb-drawer__badge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</em>' : '') + (meta ? '<span>' + esc(meta) + '</span>' : '') + (step ? '<span class="mb-qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" data-k="' + k + '" aria-label="One less"' + (q <= 1 ? ' disabled' : '') + '>−</button><output>' + q + '</output><button type="button" data-q="1" data-k="' + k + '" aria-label="One more">+</button></span>' : '') + '</div><b>' + money(unit(pr) * q) + '</b><button type="button" data-k="' + k + '">Remove</button></li>';
         }).join('') + '</ul>' + Drawer.xsell(items);
       var need = items.map(function (i) { return i.product && i.product.id; }).filter(function (id) { return id && !Drawer.img[id]; });
       if (need.length) products({ productId: need.join(','), limit: 20 }).then(function (d) { (d.items || []).forEach(function (x) { Drawer.img[x.id] = x.thumbnailUrl || x.imageUrl || ''; }); $$('.mb-drawer__items img[data-pid]').forEach(function (im) { var u = Drawer.img[im.getAttribute('data-pid')]; if (u && im.getAttribute('src') !== u) im.src = u; }); }).catch(function () {});
@@ -2119,6 +2124,31 @@
     }
   };
 
+  /* Ecwid kainas parduotuvėje perrašome į įrašytas prie prekės (Ecwid ne UK lankytojams atima PVM) */
+  var Prices = {
+    t: 0, busy: false,
+    set: function (n, txt) {
+      if (!n) return;
+      var tn = [].slice.call(n.childNodes).filter(function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0];
+      if (tn) { if (tn.nodeValue.trim() !== txt) tn.nodeValue = txt; }
+      else if (!n.children.length && n.textContent.trim() !== txt) n.textContent = txt;
+    },
+    fix: function () {
+      var map = {}; (Catalog.items || []).forEach(function (x) { if (x.price != null) map[x.id] = x.price; });
+      var cur = window.__mbProduct; if (cur && cur.price != null) map[cur.id] = cur.price;
+      $$('.grid-product').forEach(function (g) {
+        var m = String(g.className).match(/grid-product--id-(\d+)/); if (!m || map[m[1]] == null) return;
+        Prices.set($('.grid-product__price-value', g), fmtPrice(map[m[1]]));
+      });
+      if (cur && cur.price != null && !(cur.options && cur.options.length)) $$('.ec-store__product-page .details-product-price__value').forEach(function (n) { Prices.set(n, fmtPrice(cur.price)); });
+    },
+    run: function () { if (Prices.busy) return; Prices.busy = true; try { Prices.fix(); } catch (e) { log('prices', e); } Prices.busy = false; },
+    start: function () {
+      Catalog.all().then(Prices.run).catch(function () {});
+      new MutationObserver(function () { clearTimeout(Prices.t); Prices.t = setTimeout(Prices.run, 120); }).observe(D.body, { childList: true, subtree: true, characterData: true });
+    }
+  };
+
   var Keep = {
     t: 0, on: false,
     run: function () {
@@ -2200,6 +2230,7 @@
     if (M.finder) { safe('finder', finderInit)(); setTimeout(safe('finder', finderInit), 1500); }
     if (M.follow) { safe('followPage', followPage)(); }
     safe('keep', Keep.start)();
+    if (C.pricesAsEntered !== false) safe('prices', Prices.start)();
     if (/^\/products\/[^/]+\/?$/.test(location.pathname) && !/^\/products\/(cart|search|account|checkout|pages)/.test(location.pathname)) Catalog.all().then(function (items) {
       var here = location.pathname.replace(/\/$/, '');
       if (items.some(function (x) { return String(x.url || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0].replace(/\/$/, '') === here; }) && !$('.ec-store')) H.classList.add('mb-load-product');
@@ -2218,5 +2249,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.19' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.20' };
 })();

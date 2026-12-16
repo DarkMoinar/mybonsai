@@ -314,6 +314,9 @@ window.MB_CONFIG = {
   apiUrlParams: {},
 
   /* ---------- 17. Slapukai ---------- */
+  /* Prekių pirmos nuotraukos svetainėje rodomos ant fono: 'b' (dabar), 'a' (atsarginis fonas) arba 'off' (be fono, balta) */
+  productBackground: 'b',
+
   consent: {
     storageKey: 'mb_consent_v1',
     policyUrl: '/cookie-policy'

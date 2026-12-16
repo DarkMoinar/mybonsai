@@ -2605,3 +2605,17 @@ html:root .mb-gp__body p.mb-gp__readmore { font-size: 15px !important; color: #5
 :root .ec-size .ec-wrapper .mb-finmore, html:root .mb-finmore { background: #FBF8F2 !important; border: 1px solid #E5DCCB !important; border-radius: 10px !important; padding: 24px 26px !important; }
 :root .mb-cg-trees > a > span { font-family: var(--mb-serif) !important; font-weight: 600 !important; font-size: 18px !important; }
 html:root.mb-gift .ec-size .ec-wrapper .details-product-option__title { font-family: var(--mb-sans) !important; font-weight: 700 !important; font-size: 15px !important; }
+/* ===== 1.0.20 – automatinis prekių fonas: balta nuotraukos dalis virsta fonu B (medis – originalus) ===== */
+html:root:not(.mb-artcat):not(.mb-pbg-off) .ec-size .ec-wrapper .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .grid-product__image-wrap,
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper,
+html:root:not(.mb-pbg-off) .mb-po__img,
+html:root:not(.mb-pbg-off) .mb-latest__img { background: #F4EFE6 url("https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.20/img/product-bg-b.jpg") center / cover no-repeat !important; }
+html:root.mb-pbg-a:not(.mb-artcat) .ec-size .ec-wrapper .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .grid-product__image-wrap,
+html:root.mb-pbg-a:not(.mb-gift) .ec-size .ec-wrapper .details-gallery__main-image-wrapper,
+html:root.mb-pbg-a .mb-po__img,
+html:root.mb-pbg-a .mb-latest__img { background-image: url("https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.20/img/product-bg-a.jpg") !important; }
+html:root:not(.mb-artcat):not(.mb-pbg-off) .ec-size .ec-wrapper .grid-product:not(.mb-artcard):not(.grid-product--id-883310365) .grid-product__picture,
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper img,
+html:root:not(.mb-pbg-off) .mb-po__img img,
+html:root:not(.mb-pbg-off) .mb-latest__img img { mix-blend-mode: multiply; background: transparent !important; padding: 4% !important; box-sizing: border-box !important; object-fit: contain !important; }
+html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__main-image-wrapper, html:root:not(.mb-gift):not(.mb-pbg-off) .ec-size .ec-wrapper .details-gallery__image-wrapper { background-color: #F4EFE6 !important; }
