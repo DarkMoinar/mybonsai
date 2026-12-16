@@ -1415,24 +1415,22 @@
     push: function (event, ecommerce, extra) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ ecommerce: null });
-      var o = { event: event, event_id: event + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ecommerce: ecommerce };
+      var o = { event: event, ecommerce: ecommerce };
       if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
       window.dataLayer.push(o);
       log('dataLayer', event, o);
     },
-    item: function (prod, qty, cartLine) {
-      var T = Track.cfg();
+    /* Prekė pagal patvirtintą struktūrą: item_name, item_id, price, currency, item_category, quantity */
+    item: function (prod, qty) {
+      var cat = (prod.categoryIds || []).map(function (i) { return CATNAME[i]; }).filter(Boolean)[0];
       var it = {
-        item_id: String(T.itemId === 'sku' && prod.sku ? prod.sku : prod.id),
         item_name: prod.name || '',
-        item_brand: T.brand || 'MyBonsai',
+        item_id: String(Track.cfg().itemId === 'sku' && prod.sku ? prod.sku : prod.id),
         price: Math.round((Number(prod.price) || 0) * 100) / 100,
-        quantity: qty || 1
+        currency: Track.cur()
       };
-      (prod.categoryIds || []).map(function (i) { return CATNAME[i]; }).filter(Boolean).slice(0, 5).forEach(function (n, i) { it[i ? 'item_category' + (i + 1) : 'item_category'] = n; });
-      var opts = cartLine && cartLine.options ? Object.keys(cartLine.options).map(function (k) { return cartLine.options[k]; }).join(' / ') : '';
-      if (opts) it.item_variant = opts;
-      if (T.googleVertical !== false) it.google_business_vertical = 'retail';
+      if (cat) it.item_category = cat;
+      it.quantity = qty || 1;
       return it;
     },
     total: function (items) { return Math.round(items.reduce(function (s, i) { return s + i.price * i.quantity; }, 0) * 100) / 100; },
@@ -1475,9 +1473,9 @@
           ssSet(key, true);
         }
         Track.lines(lines).then(function (items) {
-          var ec = { currency: Track.cur(), value: Track.total(items), items: items };
-          if (cart.couponName) ec.coupon = cart.couponName;
-          if (event === 'begin_checkout' && cart.total != null) ec.value = Math.round(Number(cart.total) * 100) / 100;
+          var ec = { currency: Track.cur(), value: Track.total(items) };
+          if (event === 'begin_checkout' && cart.couponName) ec.coupon = cart.couponName;
+          ec.items = items;
           Track.push(event, ec);
         });
       });
@@ -1504,27 +1502,48 @@
       if (tx) { done.push(tx); lsSet('mb_tx_v1', done.slice(-30)); }
       var lines = (order.items || []).map(function (l) { return { line: l, qty: l.quantity || 1 }; });
       Track.lines(lines).then(function (items) {
-        var ec = { transaction_id: tx, affiliation: Track.cfg().affiliation || 'MyBonsai UK', currency: Track.cur(), value: Number(order.total) || Track.total(items), tax: Number(order.tax) || 0, shipping: Number(order.shipping) || 0, items: items };
-        if (Number(order.couponDiscount || order.discount) > 0) ec.discount = Math.round(Number(order.couponDiscount || order.discount) * 100) / 100;
+        var r2 = function (n) { return Math.round((Number(n) || 0) * 100) / 100; };
+        /* value = visa suma su PVM ir pristatymu, po nuolaidos; coupon – tik jei buvo kodas */
+        var ec = { transaction_id: tx, value: r2(order.total != null ? order.total : Track.total(items)), tax: r2(order.tax), shipping: r2(order.shipping), currency: Track.cur() };
         if (order.couponName) ec.coupon = order.couponName;
+        ec.items = items;
         var extra = {};
         if (Track.cfg().userData) {
           var bp = order.billingPerson || order.shippingPerson || {}, nm = String(bp.name || '').trim().split(/\s+/);
           var clean = function (o) { Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') { clean(o[k]); if (!Object.keys(o[k]).length) delete o[k]; } else if (!o[k]) delete o[k]; }); return o; };
-          extra.user_data = clean({
+          var ud = clean({
             email: String((order.customer && order.customer.email) || order.email || '').trim().toLowerCase(),
             phone_number: String(bp.phone || '').replace(/[^\d+]/g, ''),
             address: { first_name: nm[0] || '', last_name: nm.slice(1).join(' '), street: bp.street || '', city: bp.city || '', postal_code: bp.postalCode || '', country: bp.countryCode || '' }
           });
+          if (Object.keys(ud).length) extra.user_data = ud;
         }
         Track.push('purchase', ec, extra);
       });
     },
+    /* add_shipping_info (kai pasirinktas pristatymas) ir add_payment_info (paspaudus „Place order“) */
+    stepEvent: function (event, extraKey, extraVal) {
+      if (!(window.Ecwid && Ecwid.Cart && Ecwid.Cart.get)) return;
+      Ecwid.Cart.get(function (cart) {
+        var lines = ((cart && cart.items) || []).map(function (l) { return { line: l, qty: l.quantity || 1 }; }); if (!lines.length) return;
+        var sig = 'mb_' + event + '_' + (cart.cartId || cart.id || 'x') + '_' + (extraVal || '');
+        if (ssGet(sig, false)) return; ssSet(sig, true);
+        Track.lines(lines).then(function (items) {
+          var ec = { currency: Track.cur(), value: Track.total(items) };
+          if (extraVal) ec[extraKey] = extraVal;
+          ec.items = items;
+          Track.push(event, ec);
+        });
+      });
+    },
+    shipName: function () { var t = $('.ec-cart-step--delivery.ec-cart-step--done .ec-cart-step__text'); return t ? t.textContent.trim().replace(/,\s*[£$€][\d.,]+$|,\s*Free$/i, '') : ''; },
+    payName: function () { var r = $('.ec-cart-step--payment .ec-radiogroup__item--checked .ec-radiogroup__title'); return r ? r.textContent.trim() : ''; },
     page: function (page) {
       var t = page && page.type;
       if (t === 'PRODUCT') Track.viewItem(page);
       else if (t === 'CART') Track.cartEvent('view_cart', false);
       else if (/^CHECKOUT_(ADDRESS|ADDRESS_BOOK|DELIVERY|PAYMENT_DETAILS)$/.test(t || '')) Track.cartEvent('begin_checkout', true);
+      if (t === 'CHECKOUT_PAYMENT_DETAILS') setTimeout(function () { var n = Track.shipName(); if (n) Track.stepEvent('add_shipping_info', 'shipping_tier', n); }, 600);
     },
     init: function () {
       onEcwid(function () {
@@ -1762,6 +1781,15 @@
     },
     esc: function (e) { if (e.key === 'Escape') Drawer.close(); },
     close: function (now) { D.removeEventListener('keydown', Drawer.esc); H.classList.remove('mb-drawer-open'); $$('.mb-drawerpart').forEach(function (n) { if (now) n.remove(); else { n.classList.remove('is-on'); setTimeout(function () { n.remove(); }, 250); } }); },
+    /* „Goes well with“ – viena pasiūlyta prekė, kurios dar nėra krepšelyje (kaip drobėje) */
+    xsell: function (items) {
+      var inCart = items.map(function (i) { return Number(i.product && i.product.id); });
+      var order = (C.drawerXsell || [881603948, 881828480, 881855859, 881856762, 881855297]).filter(function (id) { return inCart.indexOf(Number(id)) < 0; });
+      var all = Catalog.items || [], p = null;
+      for (var k = 0; k < order.length && !p; k++) p = all.filter(function (x) { return Number(x.id) === Number(order[k]) && x.inStock !== false; })[0] || null;
+      if (!p) return '';
+      return '<div class="mb-drawer__xs"><img src="' + esc(p.thumbnailUrl || p.imageUrl || '') + '" alt="" width="56" height="56"><span><small>GOES WELL WITH</small>' + esc(shortName(p.name)) + ' · ' + esc(priceText(p)) + '</span><button type="button" data-xs="' + esc(p.id) + '">Add</button></div>';
+    },
     paint: function (cart) {
       var p = $('.mb-drawer'); if (!p) return;
       var items = (cart && cart.items) || [], cur = C.currency || '£';
@@ -1774,10 +1802,14 @@
         (shipMsg ? '<div class="mb-drawer__ship"><p>' + esc(shipMsg) + '</p><span><i style="width:' + Math.max(4, Math.min(100, free ? sub / free * 100 : 100)) + '%"></i></span></div>' : '') +
         '<ul class="mb-drawer__items">' + items.map(function (i, k) {
           var pr = i.product || {};
-          return '<li><img src="' + esc(Drawer.img[pr.id] || pr.smallThumbnailUrl || pr.thumbnailUrl || pr.imageUrl || '') + '" data-pid="' + esc(pr.id) + '" alt="" width="72" height="72"><div><a href="' + esc(pr.url || '#') + '">' + esc(pr.name) + '</a><span>Qty ' + (i.quantity || 1) + '</span></div><b>' + money((Number(pr.price) || 0) * (i.quantity || 1)) + '</b><button type="button" data-k="' + k + '">Remove</button></li>';
-        }).join('') + '</ul>';
+          var cp = (Catalog.items || []).filter(function (x) { return Number(x.id) === Number(pr.id); })[0], tt = cp ? attr(cp, C.attributes.treeType) : '', one = tt && tt.toLowerCase() === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
+          var ht = cp ? attr(cp, C.attributes.height).replace(/\s*incl\.?\s*pot/i, '') : '', q = i.quantity || 1;
+          var meta = tt ? (one ? 'Qty ' + q + ' · this exact tree' : [ht, 'picked for you by hand', 'Qty ' + q].filter(Boolean).join(' · ')) : 'Qty ' + q;
+          return '<li><img src="' + esc(Drawer.img[pr.id] || pr.smallThumbnailUrl || pr.thumbnailUrl || pr.imageUrl || '') + '" data-pid="' + esc(pr.id) + '" alt="" width="72" height="72"><div><a href="' + esc(pr.url || '#') + '">' + esc(pr.name) + '</a>' + (tt ? '<em class="mb-drawer__badge' + (one ? ' is-one' : '') + '">' + tlabel(one) + '</em>' : '') + '<span>' + esc(meta) + '</span></div><b>' + money((Number(pr.price) || 0) * q) + '</b><button type="button" data-k="' + k + '">Remove</button></li>';
+        }).join('') + '</ul>' + Drawer.xsell(items);
       var need = items.map(function (i) { return i.product && i.product.id; }).filter(function (id) { return id && !Drawer.img[id]; });
       if (need.length) products({ productId: need.join(','), limit: 20 }).then(function (d) { (d.items || []).forEach(function (x) { Drawer.img[x.id] = x.thumbnailUrl || x.imageUrl || ''; }); $$('.mb-drawer__items img[data-pid]').forEach(function (im) { var u = Drawer.img[im.getAttribute('data-pid')]; if (u && im.getAttribute('src') !== u) im.src = u; }); }).catch(function () {});
+      $$('[data-xs]', p).forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; Ecwid.Cart.addProduct({ id: Number(b.getAttribute('data-xs')), quantity: 1 }); }); });
       $$('.mb-drawer__items button', p).forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; Ecwid.Cart.removeProduct(Number(b.getAttribute('data-k'))); }); });
       $('.mb-drawer__foot', p).innerHTML = '<dl><dt>Subtotal</dt><dd>' + money(sub) + '</dd><dt>UK delivery</dt><dd>' + (free && left <= 0 ? '<span class="mb-free">Free</span>' : 'Calculated at checkout') + '</dd><dt class="mb-drawer__tot">Total</dt><dd class="mb-drawer__tot">' + money(sub) + '</dd></dl>' +
         '<p class="mb-drawer__vat">Including VAT. Have a discount code? Add it at checkout.</p>' +
@@ -1889,7 +1921,7 @@
         '<p class="mb-cosum__vat">' + (vat ? 'Includes VAT of ' + Co.money(vat) : '&nbsp;') + '</p>';
       setHTML(sum, html);
       Acc.txt($('.ec-cart__body .ec-cart__credits-and-coupons--title', body), { 'Apply a promo coupon': 'Discount code' });
-      Acc.txt($('.ec-cart__body .ec-cart-discount-group', body), { 'Enter your coupon code': 'Enter code' });
+      var cin = $('.ec-cart__body .ec-cart-coupon__input input', body); if (cin && cin.getAttribute('placeholder') !== 'Enter code') cin.setAttribute('placeholder', 'Enter code');
       Acc.txt($('.ec-related-products__title'), { 'Everything it needs': 'Goes well with', 'You may also like': 'Goes well with' });
       var cbtn = $('.ec-cart__checkout button', body);
       if (cbtn && !cbtn._mbLock) { cbtn._mbLock = 1; cbtn.addEventListener('click', function () { Co.maxH = 0; Co.lockH(); }); }   /* perėjimas į checkout be footerio šuolio */
@@ -1936,6 +1968,7 @@
       var pbtn = place && place.closest('button');
       if (pbtn && !pbtn._mbPlace) { pbtn._mbPlace = 1; pbtn.addEventListener('click', function () {
         Co.placing(true);
+        safe('payInfo', function () { Track.stepEvent('add_payment_info', 'payment_type', Track.payName() || 'Card'); })();
         var t0 = Date.now(); (function watch() {
           if ($('.ec-store__confirmation-page') || !H.classList.contains('mb-placing')) return;
           var busy = $('.ec-cart-step--current .form-control--primary.form-control--loading, .ec-cart-step--current .form-control--primary.form-control--disabled');
@@ -1945,7 +1978,7 @@
       }); }
     },
     /* Ecwid „Shipping“ → mūsų „Delivery“ (keičiamas tik teksto mazgas – Vue nuoroda lieka ta pati) */
-    MAP: { 'Shipping & Delivery': 'Delivery address', 'Address': 'Delivery address', 'Shipping method': 'Delivery method', 'Shipping': 'Delivery', 'Estimated shipping': 'Estimated delivery', 'Please choose a shipping method:': 'Choose a delivery method:' },
+    MAP: { 'Shipping & Delivery': 'Delivery address', 'Address': 'Delivery address', 'Shipping method': 'Delivery method', 'Shipping': 'Delivery', 'Estimated shipping': 'Estimated delivery', 'Please choose a shipping method:': 'Choose a delivery method:', 'Payment information': 'Payment' },
     relabel: function () {
       $$('.ec-cart-step__title, .ec-cart-summary__title, .ec-cart-step__section > p').forEach(function (e) {
         var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
@@ -2131,5 +2164,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.16' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.18' };
 })();

@@ -2046,6 +2046,10 @@ html:root.mb-p-cart .ins-tile--product-browser, html:root[class*="mb-p-checkout"
 :root .ec-store__cart-page .ec-cart-coupon__text .ec-link { font-weight: 600 !important; color: var(--mb-ink) !important; text-decoration: underline !important; }
 :root .ec-store__cart-page .ec-cart-coupon__icon { display: none !important; }
 :root .ec-store__cart-page .ec-cart-coupon .form-control:not(.form-control--button) { border-radius: 8px !important; min-height: 50px; }
+:root .ec-store__cart-page .ec-cart__body .ec-cart-coupon__input .form-control__placeholder { display: none !important; }
+:root .ec-store__cart-page .ec-cart__body .ec-cart-coupon__input .form-control { height: 50px !important; min-height: 50px !important; display: flex !important; align-items: center; background: #FFFFFF; border: 1px solid #CFC3AD !important; box-sizing: border-box; }
+:root .ec-store__cart-page .ec-cart__body .ec-cart-coupon__input input { height: 48px !important; padding: 0 16px !important; font-size: 16px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+:root .ec-store__cart-page .ec-cart__body .ec-cart-coupon__input input::placeholder { color: #8A8178; opacity: 1; }
 :root .ec-store__cart-page .ec-cart-email { margin: 0 !important; }
 :root .ec-store__cart-page .ec-cart-email__text { font-size: 14px !important; line-height: 1.5 !important; color: #5E5650 !important; margin-bottom: 8px !important; }
 :root .ec-store__cart-page .ec-cart-email .form-control { border-radius: 8px !important; min-height: 50px; }
@@ -2166,7 +2170,7 @@ html:root.mb-p-cart .ec-size .ec-wrapper .ec-store__cart-page .ec-related-produc
 :root .ec-store__checkout-page .ec-cart-step--current .form-control--primary .form-control__button-text { font: 700 17px var(--mb-sans) !important; }
 @media (min-width: 1024px) {
   :root .ec-store__checkout-page .ec-cart { display: flex !important; flex-direction: row-reverse; align-items: flex-start; gap: 48px; }
-  :root .ec-store__checkout-page .ec-cart__sidebar { flex: 0 0 360px !important; width: 360px !important; max-width: 360px !important; padding: 0 !important; position: sticky; top: 24px; margin-top: 116px !important; }
+  :root .ec-store__checkout-page .ec-cart__sidebar { flex: 0 0 360px !important; width: 360px !important; max-width: 360px !important; padding: 0 !important; position: static !important; margin-top: 116px !important; }
   :root .ec-store__checkout-page .ec-cart__body { flex: 1 1 auto !important; width: auto !important; max-width: none !important; padding: 0 !important; }
   :root .ec-store__checkout-page .ec-cart__sidebar .ec-page-title { display: none !important; }
 }
@@ -2298,10 +2302,26 @@ html:root.mb-oc-on .ins-tile--product-browser .ins-tile__wrap, :root .ins-tile--
   :root .ec-store__favorites-page .page-title__name { font-size: 38px !important; }
   :root .ec-store .mb-favempty { padding: 22px 20px !important; }
 }
+
+/* ---------- 1.0.17: krepšelio langas (drawer) – ženkliukai ir „Goes well with“ kaip drobėje ---------- */
+:root .mb-drawer__items div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+:root .mb-drawer__items div span { margin-top: 0 !important; }
+:root .mb-drawer__badge { display: inline-block; font: 700 10px/1.2 var(--mb-sans); font-style: normal; letter-spacing: 0.08em; padding: 4px 8px; border-radius: 3px; background: #DDE6DE; color: #26211F; }
+:root .mb-drawer__badge.is-one { background: #840B14; color: #FFFFFF; }
+:root .mb-drawer__xs { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding: 12px; background: #FFFFFF; border: 1px solid #E5DCCB; border-radius: 10px; }
+:root .mb-drawer__xs img { width: 56px; height: 56px; object-fit: contain; border-radius: 6px; flex: none; background: #FFFFFF; }
+:root .mb-drawer__xs span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font: 600 15px/1.3 var(--mb-sans); color: var(--mb-ink); }
+:root .mb-drawer__xs small { font: 700 11px var(--mb-sans); letter-spacing: 0.16em; color: #6B5D22; }
+:root .mb-drawer__xs button { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #26211F; background: transparent; font: 600 14px var(--mb-sans); color: #26211F; cursor: pointer; }
+:root .mb-drawer__xs button:disabled { opacity: 0.5; cursor: default; }
 /* ===== 1.0.15 – paskyra (prisijungus) pagal drobę ===== */
 html:root.mb-acc-in .ec-store__account-page .ec-cart { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: end; max-width: none !important; }
 html:root.mb-acc-in .ec-store__account-page .ec-cart__sidebar, html:root.mb-acc-in .ec-store__account-page .ec-cart__sidebar-inner, html:root.mb-acc-in .ec-store__account-page .ec-cart__body, html:root.mb-acc-in .ec-store__account-page .ec-cart__body-inner { display: contents !important; }
-html:root.mb-acc-in .ec-store__account-page .ec-page-title { grid-column: 1; grid-row: 1; display: flex; flex-direction: column-reverse; gap: 14px; margin: 0 !important; }
+html:root.mb-acc-in .ec-store__account-page .ec-page-title { grid-column: 1; grid-row: 1; display: flex; flex-direction: column-reverse; gap: 32px; margin: 0 !important; padding: 0 !important; }
+html:root.mb-acc-in .ec-store__account-page .ec-breadcrumbs .breadcrumbs__link { font-size: 14px !important; color: #5E5650 !important; }
+html:root.mb-acc-in .ec-store__account-page .ec-breadcrumbs .breadcrumbs__link--last { color: var(--mb-ink) !important; font-weight: 600 !important; text-decoration: none !important; }
+html:root.mb-acc-in .ec-store__account-page .ec-breadcrumbs .breadcrumbs__link:not(.breadcrumbs__link--last) { text-decoration: underline !important; }
+html:root.mb-acc-in .ec-store__account-page .ec-cart__body-inner > .ec-confirmation:not(:first-child) { display: none !important; }
 html:root.mb-acc-in .ec-store__account-page .ec-page-title .page-title__name { font: 600 52px/1.04 var(--mb-serif) !important; letter-spacing: -0.015em; margin: 0 !important; }
 html:root.mb-acc-in .ec-store__account-page .ec-breadcrumbs { margin: 0 !important; }
 html:root.mb-acc-in .ec-store__account-page .ec-breadcrumbs > :nth-child(3), html:root.mb-acc-in .ec-store__account-page .ec-breadcrumbs > :nth-child(4) { display: none !important; }
