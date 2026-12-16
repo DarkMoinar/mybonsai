@@ -27,6 +27,7 @@
   function ssGet(k, d) { try { var v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function ssSet(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function isDesktop() { return window.matchMedia('(min-width: 1024px)').matches; }
+  function setHTML(n, h) { if (n && n._mbh !== h) { n.innerHTML = h; n._mbh = h; } }
   function attr(p, name) { var a = (p && p.attributes) || []; for (var i = 0; i < a.length; i++) if ((a[i].name || '').toLowerCase() === String(name).toLowerCase()) return a[i].value || ''; return ''; }
   function tlabel(one) { var L = C.labels || {}; return one ? (L.oneOfAKind || 'ONE OF A KIND') : (L.pickedForYou || 'PICKED FOR YOU'); }
   function inStock(p) { return p && p.inStock !== false && (p.unlimited || p.quantity == null || p.quantity > 0); }
@@ -62,7 +63,7 @@
   var Catalog = {
     p: null,
     all: function () {
-      if (!Catalog.p) Catalog.p = products({ limit: 100 }).then(function (d) { return d.items || []; }).catch(function (e) { Catalog.p = null; throw e; });
+      if (!Catalog.p) Catalog.p = products({ limit: 100 }).then(function (d) { Catalog.items = d.items || []; return Catalog.items; }).catch(function (e) { Catalog.p = null; throw e; });
       return Catalog.p;
     },
     byId: function (id) {
@@ -1161,7 +1162,9 @@
         CartPlus.total = order && order.subtotal != null ? Number(order.subtotal) : items.reduce(function (a, i) { return a + (Number(i.price || (i.product && i.product.price)) || 0) * (i.quantity || 1); }, 0);
         var ids = items.map(function (i) { return (i.product && i.product.id) || i.productId; }).filter(Boolean);
         CartPlus.paint();
-        if (ids.length) products({ productId: ids.join(','), limit: 100 }).then(function (d) { (d.items || []).forEach(function (x) { CartPlus.data[x.id] = x; }); CartPlus.paint(); }).catch(function () {});
+        if (ids.length) Catalog.all().then(function (all) { all.forEach(function (x) { CartPlus.data[x.id] = x; }); CartPlus.paint(); }).catch(function () {
+          products({ productId: ids.join(','), limit: 100 }).then(function (d) { (d.items || []).forEach(function (x) { CartPlus.data[x.id] = x; }); CartPlus.paint(); }).catch(function () {});
+        });
       };
       if (Ecwid.Cart.calculateTotal) Ecwid.Cart.calculateTotal(done); else Ecwid.Cart.get(done);
     },
@@ -1169,12 +1172,15 @@
       var top = $('.ec-cart__products'), side = $('.ec-cart__sidebar-inner') || (top && top.parentNode);
       if (CartPlus.obs) CartPlus.obs.disconnect();
       try {
+        if (Catalog.items && !Object.keys(CartPlus.data).length) Catalog.items.forEach(function (x) { CartPlus.data[x.id] = x; });
+        var dsub = Co.dom($('.ec-cart__sidebar')).rows.filter(function (r) { return r.kind === 'sub'; })[0];
+        if (dsub && dsub.value != null) CartPlus.total = dsub.value;
         var over = Number(C.freeDeliveryOver || 0);
         if (top && over && CartPlus.total != null) {
           var bar = $('.mb-cartship'), left = Math.max(0, over - CartPlus.total), pct = Math.min(100, Math.round(CartPlus.total / over * 100));
           var html = '<span class="mb-cartship__t">' + ico(I.van, 18) + (left > 0 ? 'You are ' + esc(C.currency) + left.toFixed(2) + ' away from free UK delivery.' : 'You have unlocked free UK delivery.') + '</span><span class="mb-cartship__bar"><i style="width:' + pct + '%"></i></span>';
           if (!bar) { bar = el('<div class="mb mb-dyn mb-cartship" role="status"></div>'); top.parentNode.insertBefore(bar, top); }
-          if (bar.innerHTML !== html) bar.innerHTML = html;
+          setHTML(bar, html);
         }
         $$('.ec-cart-item:not(.ec-cart-item--summary)').forEach(function (row) {
           if ($('.mb-cbadge, .mb-cmeta', row)) return;
@@ -1193,12 +1199,14 @@
         if (tHost && !$('.mb-carttrust', tHost)) {
           var seal = C.footer && C.footer.logo ? C.footer.logo.replace(/[^/]+$/, 'seal-red.png') : '';
           var ck = '<path d="M20 6L9 17l-5-5"/>';
-          tHost.appendChild(el('<div class="mb mb-dyn mb-carttrust"><p class="mb-carttrust__note">' + ico(I.van, 20) + '<span>Live trees leave us Monday to Wednesday, so they never wait in a depot over the weekend.</span></p><ul>' +
-            '<li>' + (seal ? '<img src="' + esc(seal) + '" alt="" width="20" height="20">' : ico(ck, 18)) + 'Inspected and packed by hand before dispatch</li>' +
+          tHost.appendChild(el('<div class="mb mb-dyn mb-carttrust"><ul>' +
+            '<li>' + (seal ? '<img src="' + esc(seal) + '" alt="" width="24" height="24">' : ico(ck, 18)) + 'Inspected and packed by hand before dispatch</li>' +
             '<li>' + ico(I.leaf, 18) + 'Care for life from our bonsai keepers</li>' +
-            '<li>' + ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 18) + 'Secure checkout</li>' +
-            '<li>' + ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M12 6v13"/>', 18) + 'Have a gift card? Redeem it at checkout.</li></ul></div>'));
+            '<li>' + ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 18) + 'Secure checkout</li></ul></div>'));
         }
+        /* „Live trees leave us…“ – kairėje po prekėmis, kaip drobėje */
+        var prods = $('.ec-cart__sidebar .ec-cart__products');
+        if (prods && H.classList.contains('mb-p-cart') && !$('.mb-cartnote')) prods.parentNode.insertBefore(el('<p class="mb mb-dyn mb-cartnote">' + ico(I.van, 20) + '<span>Live trees leave us Monday to Wednesday, so they never wait in a depot over the weekend.</span></p>'), prods.nextSibling);
       } finally {
         var root = $('.ec-cart') || $('.ecwid-productBrowser');
         if (CartPlus.obs && root) CartPlus.obs.observe(root, { childList: true, subtree: true });
@@ -1350,8 +1358,41 @@
       var si = acc && anon && !!$('.ec-signin-form', st) && !H.classList.contains('mb-signin-on');
       if (H.classList.contains('mb-acc-in') !== signedIn) H.classList.toggle('mb-acc-in', signedIn);
       if (H.classList.contains('mb-acc-si') !== si) H.classList.toggle('mb-acc-si', si);
+      if (signedIn) Acc.orders(st);
       if (signedIn) Acc.txt(st, { 'Account': 'My account', 'Sign Out': 'Sign out', 'Favorites': 'Favourites', 'Have questions? Contact us': 'Questions about an order?', 'You haven\u2019t favorited anything yet': 'No favourites yet.' });
       if (si) Acc.txt($('.ec-signin-form', st), { 'Join us or sign in': 'Sign in to your account', 'Enter code from email': 'Check your email', 'Submit Code': 'Sign in', 'Continue': 'Send me a code' });
+    },
+    /* Užsakymų kortelės kaip drobėje: nuotraukos | Order #, būsena, data · suma, prekės | Buy again, Order details */
+    FUL: /awaiting-processing|processing|shipped|delivered|will-not-deliver|returned|ready-for-pickup|out-for-delivery/,
+    orders: function (st) {
+      $$('.ec-cart-order', st).forEach(function (o) {
+        var num = (($('.ec-confirmation__number', o) || {}).textContent || '').trim(), date = (($('.ec-confirmation__date', o) || {}).textContent || '').trim().replace(/\s+\d{1,2}:\d{2}.*$/, '');
+        var tot = (($('.ec-confirmation__title > .ec-confirmation__float', o) || {}).textContent || '').trim();
+        var sts = $$('.ec-confirmation__status', o), st1 = sts.filter(function (e) { return Acc.FUL.test(e.className); })[0] || sts[0];
+        var stTxt = st1 ? st1.textContent.trim() : '', stCls = st1 && /shipped|delivered|out-for-delivery|ready-for-pickup/.test(st1.className) ? ' is-ok' : '';
+        var items = $$('.ec-cart-item:not(.ec-cart-item--summary)', o).map(function (it) {
+          var pi = $('.ec-cart-item__picture-inner', it), bg = pi ? getComputedStyle(pi).backgroundImage : '';
+          return { img: (bg.match(/url\("?([^")]+)"?\)/) || [])[1] || '', name: (($('.ec-cart-item__title', it) || {}).textContent || '').trim() };
+        });
+        var names = items.map(function (i) { return shortName(i.name); }).filter(Boolean).join(', ');
+        var open = o.classList.contains('mb-ord-open');
+        var html = '<div class="mb-ord__thumbs">' + items.slice(0, 3).map(function (i) { return '<span>' + (i.img ? '<img src="' + esc(i.img) + '" alt="" width="60" height="60">' : '') + '</span>'; }).join('') + '</div>' +
+          '<div class="mb-ord__info"><div class="mb-ord__top"><span class="mb-ord__no">' + esc(num) + '</span>' + (stTxt ? '<span class="mb-ord__st' + stCls + '">' + esc(stTxt) + '</span>' : '') + '</div>' +
+          '<span class="mb-ord__meta">' + esc([date, tot].filter(Boolean).join(' · ')) + '</span>' + (names ? '<span class="mb-ord__names">' + esc(names) + '</span>' : '') + '</div>' +
+          '<div class="mb-ord__btns"><button type="button" class="mb-btn" data-mb-ord="again">Buy again</button><button type="button" class="mb-btn mb-btn--line" data-mb-ord="details" aria-expanded="' + open + '">' + (open ? 'Hide details' : 'Order details') + '</button></div>';
+        var card = $('.mb-ord', o);
+        if (!card) {
+          card = el('<div class="mb mb-ord"></div>'); o.insertBefore(card, o.firstChild);
+          card.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-mb-ord]'); if (!b) return;
+            if (b.getAttribute('data-mb-ord') === 'again') { var a = $('.ec-confirmation__actions .form-control--button button', o) || $('.ec-confirmation__footer .form-control--button button', o); if (a) a.click(); return; }
+            var willOpen = !o.classList.contains('mb-ord-open'); o.classList.toggle('mb-ord-open', willOpen);
+            if (willOpen && !$('.ec-cart-summary', o)) { var v = $('.ec-cart-item-sum--cta a, .ec-cart-item-sum--cta .form-control__select-text', o); if (v) v.click(); }
+            Acc.orders(st);
+          });
+        }
+        setHTML(card, html);
+      });
     },
     fav: function (st) {
       Acc.txt($('.ec-page-title', st), { 'My Favorites': 'Favourites', 'Favorites': 'Favourites', 'Store': 'My account' });
@@ -1770,46 +1811,138 @@
       else if (st.classList.contains('ec-store__checkout-page')) Co.checkout();
       else if (st.classList.contains('ec-store__confirmation-page')) Co.thanks();
     },
-    /* Krepšelis: dešinėje „Order summary“ kortelė (sumos + el. paštas + „Checkout securely“), kairėje prekės */
+    /* Krepšelis/checkout rodomas tik kai mūsų blokai vietoje ir šriftai užsikrovę (CSS slepia iki tol, atsarginis atidengimas po 2,5 s) */
+    ready: function () {
+      if (H.classList.contains('mb-co-ready')) return;
+      var ok = ($('.ec-store__cart-page') && (($('.mb-cosum') && ($('.mb-cartship') || !C.freeDeliveryOver)) || !$('.ec-cart-item'))) || ($('.ec-store__checkout-page') && $('.mb-cosumm'));
+      if (!ok) return;
+      var go = function () { H.classList.add('mb-co-ready'); };
+      if (D.fonts && D.fonts.status !== 'loaded') { D.fonts.ready.then(go); setTimeout(go, 1200); } else go();
+    },
+    /* Checkout'e puslapio aukštis nemažėja (footeris nešokinėja tarp žingsnių ir po „Place order“) */
+    placing: function (on) {
+      if (!on) { H.classList.remove('mb-placing'); clearTimeout(Co.plT); return; }
+      if (!$('#mb-placing')) D.body.appendChild(el('<div id="mb-placing" class="mb" role="status" aria-live="polite"><span class="mb-placing__dot"></span><p>Placing your order…</p></div>'));
+      H.classList.add('mb-placing'); clearTimeout(Co.plT);
+      Co.plT = setTimeout(function () { if (!$('.ec-store__confirmation-page')) Co.placing(false); }, 12000);
+    },
+    lockH: function () {
+      var pb = $('.ins-tile--product-browser'); if (!pb) return;
+      var h = pb.offsetHeight; if (h > (Co.maxH || 0)) { Co.maxH = h; pb.style.minHeight = h + 'px'; }
+    },
+    unlockH: function () { var pb = $('.ins-tile--product-browser'); if (pb) pb.style.minHeight = ''; Co.maxH = 0; },
+    /* Ecwid'o rodomos sumos iš DOM (sinchroniškai – nėra laukimo, todėl niekas nešokinėja) */
+    num: function (t) { var m = String(t || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : null; },
+    dom: function (root) {
+      var r = { rows: [], total: null, vat: null, items: [] }; if (!root) return r;
+      $$('.ec-cart-summary__row', root).forEach(function (tr) {
+        var tt = $('.ec-cart-summary__title', tr), pr = $('.ec-cart-summary__price', tr), note = $('.ec-cart-summary__note', tr);
+        if (note) { var mv = note.textContent.match(/£\s?[\d.,]+/); if (mv) r.vat = Co.num(mv[0]); return; }
+        if (!tt || !pr) return;
+        var label = tt.textContent.trim(), val = (pr.firstChild && pr.firstChild.nodeType === 3 ? pr.firstChild.nodeValue : (pr.querySelector('span') || pr).childNodes[0] && (pr.querySelector('span') || pr).childNodes[0].nodeValue) || pr.textContent;
+        var cls = tr.className;
+        if (/--total/.test(cls)) { r.total = Co.num(val); return; }
+        if (/--taxes/.test(cls) || /excl\. tax/i.test(label)) return;
+        var kind = /--shipping/.test(cls) ? 'ship' : /--items/.test(cls) ? 'sub' : /discount|coupon/i.test(cls + label) ? 'disc' : 'other';
+        r.rows.push({ kind: kind, label: label, value: Co.num(pr.textContent), text: pr.textContent.trim() });
+      });
+      $$('.ec-cart-item:not(.ec-cart-item--summary)', root).forEach(function (it) {
+        var pi = $('.ec-cart-item__picture-inner', it), bg = pi ? getComputedStyle(pi).backgroundImage : '', img = (bg.match(/url\("?([^")]+)"?\)/) || [])[1] || '';
+        var a = $('.ec-cart-item__title', it), href = a ? a.getAttribute('href') : '';
+        var cnt = $('.ec-cart-item__count-inner', it), sel = $('.ec-cart-item__count select', it);
+        var q = sel ? Number(sel.value) : Co.num(cnt ? cnt.textContent : '1') || 1;
+        r.items.push({ img: img, name: a ? a.textContent.trim() : '', href: href, qty: q, price: Co.num(($('.ec-cart-item__price-inner', it) || {}).textContent) });
+      });
+      return r;
+    },
+    /* Prekės aprašo eilutė (One of a kind / Picked for you / prekės grupė) iš jau užkrauto katalogo */
+    sub: function (name, href) {
+      var all = Catalog.items || [], slug = String(href || '').split('/').pop(), p = all.filter(function (x) { return x.url && x.url.split('/').pop() === slug; })[0] || all.filter(function (x) { return x.name === name; })[0];
+      if (!p) return '';
+      var t = attr(p, C.attributes.treeType); if (t) { var one = t.toLowerCase() === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase(); return one ? 'One of a kind' : 'Picked for you'; }
+      var g = (C.goods || {})[p.id]; return g && g.meta ? String(g.meta).split(' · ').slice(-1)[0] : '';
+    },
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    /* Krepšelis pagal drobę: kairėje prekės, dešinėje 360 px „Order summary“ (sumos, nuolaidos kodas, el. paštas, „Checkout securely“, patikimumas) */
     cart: function () {
       var body = $('.ec-cart__body-inner'), side = $('.ec-cart__sidebar-inner'); if (!body || !side) return;
-      var h1 = $('.ec-cart__sidebar .page-title__name');
-      var q = 0; $$('.ec-cart-item:not(.ec-cart-item--summary)').forEach(function () { q++; });
-      if (h1) { var cnt = $('.mb-cocount', h1); var t = '(' + q + (q === 1 ? ' item)' : ' items)'); if (!cnt) h1.appendChild(el('<span class="mb mb-cocount">' + t + '</span>')); else if (cnt.textContent !== t) cnt.textContent = t; }
-      if (!$('.mb-cocont', side)) side.insertBefore(el('<a class="mb mb-cocont" href="' + esc(C.urls.bonsaiTrees || '/') + '">← Continue shopping</a>'), side.firstChild);
+      var tbox = $('.ec-page-title', side), h1 = tbox && $('.page-title__name', tbox);
+      var items = $$('.ec-cart__sidebar .ec-cart-item:not(.ec-cart-item--summary)'), q = 0;
+      items.forEach(function (it) { var s = $('.ec-cart-item__count select', it); q += s ? Number(s.value) || 1 : 1; });
+      if (h1) { var cnt = $('.mb-cocount', h1), t = '(' + q + (q === 1 ? ' item)' : ' items)'); if (!cnt) h1.appendChild(el('<span class="mb mb-cocount">' + t + '</span>')); else if (cnt.textContent !== t) cnt.textContent = t; }
+      if (tbox && !$('.mb-cocont', tbox)) tbox.appendChild(el('<a class="mb mb-cocont" href="' + esc(C.urls.bonsaiTrees || '/') + '">← Continue shopping</a>'));
+      Acc.txt($('.ec-breadcrumbs', side), { 'Your basket': 'Basket' });
+      var d = Co.dom($('.ec-cart__sidebar'));
       var sum = $('.mb-cosum', body);
       if (!sum) { sum = el('<div class="mb mb-cosum" aria-live="polite"></div>'); body.insertBefore(sum, body.firstChild); }
-      var o = Co.total; if (!o) { Co.calc(function () { Co.cart(); }); return; }
-      var over = Number(C.freeDeliveryOver || 0), sub = Number(o.subtotal) || 0, disc = Number(o.couponDiscount || o.discount || 0);
-      var html = '<h2 class="mb-cosum__h">Order summary</h2><dl class="mb-cosum__rows"><div><dt>Subtotal</dt><dd>' + Co.money(sub) + '</dd></div>' +
-        (disc > 0 ? '<div class="is-disc"><dt>Discount</dt><dd>−' + Co.money(disc) + '</dd></div>' : '') +
-        '<div><dt>UK delivery</dt><dd>' + (over && sub >= over ? '<span class="mb-free">Free</span>' : 'Calculated at checkout') + '</dd></div></dl>' +
-        '<div class="mb-cosum__total"><span>Total</span><b>' + Co.money(o.total) + '</b></div>' +
-        (Number(o.tax) ? '<p class="mb-cosum__vat">Includes VAT of ' + Co.money(o.tax) + '</p>' : '');
-      if (sum.innerHTML !== html) sum.innerHTML = html;
+      var over = Number(C.freeDeliveryOver || 0), subRow = d.rows.filter(function (r) { return r.kind === 'sub'; })[0], sub = subRow ? subRow.value : null;
+      if (sub == null && Co.total) sub = Number(Co.total.subtotal);
+      var total = d.total != null ? d.total : Co.total ? Number(Co.total.total) : null;
+      var vat = d.vat != null ? d.vat : Co.total && Number(Co.total.tax) ? Number(Co.total.tax) : null;
+      if (vat == null && !Co.total && !Co.calcing) { Co.calcing = true; Co.calc(function () { Co.calcing = false; Co.cart(); }); }
+      var discs = d.rows.filter(function (r) { return r.kind === 'disc'; });
+      var shipR = d.rows.filter(function (r) { return r.kind === 'ship'; })[0];
+      var html = '<h2 class="mb-cosum__h">Order summary</h2><div class="mb-cosum__row"><span>Subtotal</span><span>' + (sub != null ? Co.money(sub) : '') + '</span></div>' +
+        discs.map(function (r) { return '<div class="mb-cosum__row is-disc"><span>' + esc(r.label) + '</span><span>' + esc(r.text) + '</span></div>'; }).join('') +
+        '<div class="mb-cosum__row"><span>UK delivery</span><span>' + ((over && sub != null && sub >= over) || (shipR && shipR.value === 0) ? '<b class="mb-free">Free</b>' : shipR && shipR.value ? Co.money(shipR.value) : 'Calculated at checkout') + '</span></div>' +
+        '<div class="mb-cosum__total"><span>Total</span><b>' + (total != null ? Co.money(total) : '') + '</b></div>' +
+        '<p class="mb-cosum__vat">' + (vat ? 'Includes VAT of ' + Co.money(vat) : '&nbsp;') + '</p>';
+      setHTML(sum, html);
+      Acc.txt($('.ec-cart__body .ec-cart__credits-and-coupons--title', body), { 'Apply a promo coupon': 'Discount code' });
+      Acc.txt($('.ec-cart__body .ec-cart-discount-group', body), { 'Enter your coupon code': 'Enter code' });
+      Acc.txt($('.ec-related-products__title'), { 'Everything it needs': 'Goes well with', 'You may also like': 'Goes well with' });
+      var cbtn = $('.ec-cart__checkout button', body);
+      if (cbtn && !cbtn._mbLock) { cbtn._mbLock = 1; cbtn.addEventListener('click', function () { Co.maxH = 0; Co.lockH(); }); }   /* perėjimas į checkout be footerio šuolio */
+      if (!$('.mb-cogift', body)) { var chk = $('.ec-cart__checkout', body); if (chk) chk.parentNode.insertBefore(el('<p class="mb mb-cogift">Have a gift card? Redeem it at checkout.</p>'), chk.nextSibling); }
     },
-    /* Checkout: kairėje žingsniai, dešinėje „Order summary“; telefone – suskleidžiama juosta */
+    /* Checkout: mūsų „Order summary“ (iš Ecwid DOM), telefone – suskleidžiama juosta */
+    summ: function (d) {
+      var R = d.rows, total = d.total, n = 0; d.items.forEach(function (i) { n += i.qty || 1; });
+      var ship = R.filter(function (r) { return r.kind === 'ship'; })[0], sub = R.filter(function (r) { return r.kind === 'sub'; })[0];
+      var shipTxt = ship ? (ship.value === 0 ? '<b class="mb-free">Free</b>' : esc(ship.text)) : 'Calculated at next step';
+      return { n: n, total: total, html: '<ul class="mb-cosumm__items">' + d.items.map(function (i) {
+        var s = Co.sub(i.name, i.href);
+        return '<li><span class="mb-cosumm__img">' + (i.img ? '<img src="' + esc(i.img) + '" alt="" width="64" height="64">' : '') + '<b>' + (i.qty || 1) + '</b></span><span class="mb-cosumm__nm"><strong>' + esc(shortName(i.name)) + '</strong>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span><span class="mb-cosumm__pr">' + (i.price != null ? Co.money(i.price) : '') + '</span></li>';
+      }).join('') + '</ul><a class="mb-cosumm__code" href="' + esc((C.storeBase || '/products') + '/cart') + '">Have a discount code?</a>' +
+        '<div class="mb-cosum__row"><span>Subtotal</span><span>' + (sub ? Co.money(sub.value) : '') + '</span></div>' +
+        R.filter(function (r) { return r.kind === 'disc'; }).map(function (r) { return '<div class="mb-cosum__row is-disc"><span>' + esc(r.label) + '</span><span>' + esc(r.text) + '</span></div>'; }).join('') +
+        '<div class="mb-cosum__row"><span>Delivery</span><span>' + shipTxt + '</span></div>' +
+        '<div class="mb-cosum__total"><span>Total</span><b>' + (total != null ? Co.money(total) : '') + '</b></div>' +
+        '<p class="mb-cosum__vat">' + (d.vat ? 'Includes VAT of ' + Co.money(d.vat) : '&nbsp;') + '</p>' };
+    },
     checkout: function () {
       var body = $('.ec-cart__body-inner'), side = $('.ec-cart__sidebar-inner'); if (!body || !side) return;
-      var h1 = $('.ec-cart__sidebar .page-title__name'); if (h1 && h1.textContent !== 'Order summary') h1.textContent = 'Order summary';
-      Co.relabel();
-      var sTitle = $('.ec-cart__sidebar .ec-page-title');
-      if (sTitle && !$('.mb-coedit', sTitle)) sTitle.appendChild(el('<a class="mb mb-coedit" href="' + esc((C.storeBase || '/products') + '/cart') + '">Edit basket</a>'));
+      Co.relabel(); Co.lockH();
       var bTitle = $('.ec-page-title', body);
       if (bTitle && !$('.mb-cocrumb', body)) bTitle.parentNode.insertBefore(el('<nav class="mb mb-cocrumb" aria-label="Breadcrumb"><a href="' + esc((C.storeBase || '/products') + '/cart') + '">Basket</a><span aria-hidden="true">/</span><span aria-current="page">Checkout</span></nav>'), bTitle);
-      if (bTitle && !$('.mb-cosecure', bTitle)) bTitle.appendChild(el('<span class="mb mb-cosecure">' + ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 15) + 'Secure checkout</span>'));
-      if (sTitle && !$('.mb-cosecure', sTitle)) sTitle.appendChild(el('<span class="mb mb-cosecure mb-cosecure--m">' + ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 15) + 'Secure</span>'));
-      var o = Co.total;
-      if (!o) { Co.calc(function () { Co.checkout(); }); return; }
-      var place = $$('.ec-cart-step--current .form-control__button-text').filter(function (s) { return /place order/i.test(s.textContent) || s.getAttribute('data-mb') === '1'; })[0];
-      if (place) { var lbl = 'Place order · ' + Co.money(o.total); if (place.textContent !== lbl) { place.textContent = lbl; place.setAttribute('data-mb', '1'); } }
-      if (!$('.mb-cobar', side)) {
-        var bar = el('<button type="button" class="mb mb-cobar" aria-expanded="false"><span>Order summary (<b></b>)</span><strong></strong><i aria-hidden="true">' + ico('<path d="M6 9l6 6 6-6"/>', 18) + '</i></button>');
-        bar.addEventListener('click', function () { var open = !$('.ec-cart__sidebar').classList.contains('mb-open'); $('.ec-cart__sidebar').classList.toggle('mb-open', open); bar.setAttribute('aria-expanded', open ? 'true' : 'false'); });
-        var tt = $('.ec-page-title', side); side.insertBefore(bar, tt ? tt.nextSibling : side.firstChild);
+      if (bTitle && !$('.mb-cosecure', bTitle)) bTitle.appendChild(el('<span class="mb mb-cosecure">' + ico(Co.lock, 15) + 'Secure checkout</span>'));
+      var sTitle = $('.ec-page-title', side);
+      if (sTitle && !$('.mb-cosecure', sTitle)) sTitle.appendChild(el('<span class="mb mb-cosecure mb-cosecure--m">' + ico(Co.lock, 15) + 'Secure</span>'));
+      var d = Co.dom($('.ec-cart__sidebar')), S = Co.summ(d);
+      var box = $('.mb-cosumm', side);
+      if (!box) {
+        box = el('<div class="mb mb-cosumm"><div class="mb-cosumm__head"><h2>Order summary</h2><a href="' + esc((C.storeBase || '/products') + '/cart') + '">Edit basket</a></div>' +
+          '<button type="button" class="mb-cobar" aria-expanded="false"><span>Order summary (<b></b>)</span><strong></strong><i aria-hidden="true">' + ico('<path d="M6 9l6 6 6-6"/>', 18) + '</i></button><div class="mb-cosumm__body"></div></div>');
+        var bar = $('.mb-cobar', box);
+        bar.addEventListener('click', function () { var open = !box.classList.contains('mb-open'); box.classList.toggle('mb-open', open); bar.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+        var tt = $('.ec-page-title', side); side.insertBefore(box, tt ? tt.nextSibling : side.firstChild);
       }
-      var cb = $('.mb-cobar', side), n = (o.cart && o.cart.productsQuantity) || $$('.ec-cart-item:not(.ec-cart-item--summary)').length;
-      if (cb) { if ($('b', cb).textContent !== String(n)) $('b', cb).textContent = n; if ($('strong', cb).textContent !== Co.money(o.total)) $('strong', cb).textContent = Co.money(o.total); }
+      setHTML($('.mb-cosumm__body', box), S.html);
+      var b = $('.mb-cobar b', box), st = $('.mb-cobar strong', box), tot = S.total != null ? Co.money(S.total) : '';
+      if (b.textContent !== String(S.n)) b.textContent = S.n; if (st.textContent !== tot) st.textContent = tot;
+      var place = $$('.ec-cart-step--current .form-control__button-text').filter(function (s) { return /place order/i.test(s.textContent) || s.getAttribute('data-mb') === '1'; })[0];
+      if (place && S.total != null) { var lbl = 'Place order · ' + Co.money(S.total); if (place.textContent !== lbl) { place.textContent = lbl; place.setAttribute('data-mb', '1'); } }
+      /* „Place order“ → kol Ecwid kuria užsakymą ir krauna padėkos puslapį, rodome ramią „Placing your order…“ būseną vietoj tuščio ekrano */
+      var pbtn = place && place.closest('button');
+      if (pbtn && !pbtn._mbPlace) { pbtn._mbPlace = 1; pbtn.addEventListener('click', function () {
+        Co.placing(true);
+        var t0 = Date.now(); (function watch() {
+          if ($('.ec-store__confirmation-page') || !H.classList.contains('mb-placing')) return;
+          var busy = $('.ec-cart-step--current .form-control--primary.form-control--loading, .ec-cart-step--current .form-control--primary.form-control--disabled');
+          if (!busy && Date.now() - t0 > 1500 && $('.ec-store__checkout-page')) { Co.placing(false); return; }   /* pvz. klaida formoje – grąžiname */
+          setTimeout(watch, 300);
+        })();
+      }); }
     },
     /* Ecwid „Shipping“ → mūsų „Delivery“ (keičiamas tik teksto mazgas – Vue nuoroda lieka ta pati) */
     MAP: { 'Shipping & Delivery': 'Delivery address', 'Address': 'Delivery address', 'Shipping method': 'Delivery method', 'Shipping': 'Delivery', 'Estimated shipping': 'Estimated delivery', 'Please choose a shipping method:': 'Choose a delivery method:' },
@@ -1856,12 +1989,12 @@
         var lines = items.map(function (i) {
           var p = i.product || {}, cp = by[p.id] || {}, img = (p.mediaItem && (p.mediaItem.image160pxUrl || p.mediaItem.image400pxUrl)) || p.imageUrl || cp.thumbnailUrl || '';
           var tt = attr(cp, C.attributes.treeType), one = tt && tt.toLowerCase() === String(C.attributes.oneOfAKind || 'One of a kind').toLowerCase();
-          var sub = tt ? tlabel(one) : '';
+          var sub = tt ? (one ? 'One of a kind' : 'Picked for you') : ((C.goods || {})[p.id] && C.goods[p.id].meta ? String(C.goods[p.id].meta).split(' · ').slice(-1)[0] : '');
           var opts = i.options ? Object.keys(i.options).map(function (k) { return i.options[k]; }).join(' · ') : '';
           return '<li><span class="mb-oc__img"><img src="' + esc(img) + '" alt="" width="64" height="64"><b>' + (i.quantity || 1) + '</b></span><span class="mb-oc__nm"><strong>' + esc(shortName(p.name || '')) + '</strong>' + (sub || opts ? '<small>' + esc([sub, opts].filter(Boolean).join(' · ')) + '</small>' : '') + '</span><span class="mb-oc__pr">' + Co.money((Number(p.price) || 0) * (i.quantity || 1)) + '</span></li>';
         }).join('');
         var ship = o.shippingPerson || null, addr = ship ? [ship.name, ship.street, [ship.city, ship.postalCode].filter(Boolean).join(', ')].filter(Boolean) : [];
-        var shipRow = o.shippingMethod || Number(o.shipping) > 0 ? '<div><dt>' + esc(o.shippingMethod || 'Delivery') + '</dt><dd>' + (Number(o.shipping) > 0 ? Co.money(o.shipping) : '<span class="mb-free">Free</span>') + '</dd></div>' : '';
+        var shipRow = o.shippingMethod || Number(o.shipping) > 0 ? '<div><dt>' + esc(o.shippingMethod || 'Delivery') + '</dt><dd>' + (Number(o.shipping) > 0 ? Co.money(o.shipping) : '<b class="mb-free">Free</b>') + '</dd></div>' : '';
         var disc = Number(o.couponDiscount || o.discount || 0);
         var img = (C.assets && C.assets.orderImage) || '';
         var html = '<div class="mb mb-oc">' +
@@ -1876,11 +2009,13 @@
           (lines ? '<ul class="mb-oc__items">' + lines + '</ul>' : '') +
           (o.total != null ? '<dl class="mb-oc__rows"><div><dt>Subtotal</dt><dd>' + Co.money(o.subtotal) + '</dd></div>' + (disc > 0 ? '<div><dt>Discount' + (o.couponName ? ' (' + esc(o.couponName) + ')' : '') + '</dt><dd>−' + Co.money(disc) + '</dd></div>' : '') + shipRow + '</dl>' +
             '<div class="mb-oc__total"><span>Total</span><b>' + Co.money(o.total) + '</b></div>' + (Number(o.tax) ? '<p class="mb-oc__vat">Includes VAT of ' + Co.money(o.tax) + '</p>' : '') : '') +
-          '<div class="mb-oc__meta">' + (addr.length ? '<div><h3>Delivering to</h3><p>' + addr.map(esc).join('<br>') + '</p></div>' : '') + (o.paymentMethod ? '<div><h3>Payment</h3><p>' + esc(o.paymentMethod) + '</p></div>' : '') + (email ? '<div><h3>Confirmation sent to</h3><p>' + esc(email) + '</p></div>' : '') + '</div></div>' +
+          '<div class="mb-oc__meta">' + (addr.length ? '<div><h3>Delivering to</h3><p>' + addr.map(esc).join('<br>') + '</p></div>' : '') + (o.paymentMethod ? '<div><h3>Paid with</h3><p>' + esc(o.paymentMethod) + '</p></div>' : '') + (email ? '<div><h3>Confirmation sent to</h3><p>' + esc(email) + '</p></div>' : '') + '</div></div>' +
           '<aside class="mb-oc__side"><div class="mb-oc__acc"><span class="mb-oc__eye">YOUR ACCOUNT IS READY</span><p>Sign in with your email to track this order, see past orders and keep your favourite trees in one place.</p><a class="mb-btn mb-btn--gold" href="' + esc(acct) + '">Sign in</a></div>' +
           '<div class="mb-oc__q"><h2>Questions about your order?</h2><p>Reply to your confirmation email or <a href="' + esc(C.urls.contact || '/contact') + '">contact a bonsai keeper</a>. We reply within one working day.</p></div></aside></div></section>' +
           '<section class="mb-oc__wait" hidden><div class="mb-oc__in"><span class="mb-oc__eye">WHILE YOU WAIT</span><div class="mb-oc__guides"></div></div></section></div>';
         var node = el(html); w.insertBefore(node, w.firstChild); H.classList.add('mb-oc-on'); Co.ocBusy = false;
+        Co.unlockH(); try { window.scrollTo(0, 0); } catch (e) {}
+        Co.placing(false);
         /* „While you wait“: tos rūšies gidas + pirmosios savaitės + laistymas */
         var goods = items.map(function (i) { return (C.goods || {})[i.product && i.product.id]; }).filter(Boolean)[0];
         var want = [care && care[3], 'bonsai-delivery-day-one', 'first-bonsai-first-four-weeks', 'how-to-water-a-bonsai'].concat(goods ? goods.guides : []).filter(Boolean);
@@ -1910,9 +2045,21 @@
       if (/\/products\/(cart|checkout)/.test(location.pathname)) safe('checkout', Co.ensure)();
       if (/\/products\/account/.test(location.pathname)) safe('account', Acc.ensure)();
     },
+    fast: function () {
+      if (/\/products\/(cart|checkout)/.test(location.pathname)) { safe('checkout', Co.ensure)(); if (H.classList.contains('mb-p-cart')) safe('cartPlus', CartPlus.paint)(); }
+      if (/\/products\/account/.test(location.pathname)) safe('account', Acc.ensure)();
+      Co.ready();
+    },
     start: function () {
       if (Keep.on) return; Keep.on = true;
-      new MutationObserver(function () { if (!Keep.t) Keep.t = setTimeout(Keep.run, 250); }).observe(D.body, { childList: true, subtree: true });
+      new MutationObserver(function () {
+        /* krepšelis, checkout, paskyra: mūsų elementai dedami tame pačiame kadre kaip Ecwid'o (be 250 ms tarpo – nieko nesimato persipiešiant) */
+        if (!Keep.busy && /\/products\/(cart|checkout|account)/.test(location.pathname)) {
+          var now = Date.now(); if (now - (Keep.fT || 0) > 100) { Keep.fT = now; Keep.fN = 0; }
+          if (++Keep.fN <= 12) { Keep.busy = true; try { Keep.fast(); } finally { Keep.busy = false; } }   /* apsauga nuo amžino ciklo */
+        }
+        if (!Keep.t) Keep.t = setTimeout(Keep.run, 250);
+      }).observe(D.body, { childList: true, subtree: true });
       Keep.run();
     }
   };
@@ -1924,6 +2071,9 @@
     log('page', page);
     clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
     var type = page && page.type;
+    if (!/^(CART|CHECKOUT_|ORDER_CONFIRMATION)/.test(type || '')) { H.classList.remove('mb-co-ready'); Co.unlockH(); }
+    if (type === 'CART') Co.unlockH();
+    if (type !== 'ORDER_CONFIRMATION') Co.placing(false);
     H.className = H.className.replace(/\bmb-load-product\b|\bmb-p-[a-z_]+\b|\bmb-pd(-[a-z]+)?\b|\bmb-gift\b|\bmb-srch(-[a-z]+)?\b/g, '').replace(/\s+/g, ' ').trim(); if (type) H.classList.add('mb-p-' + String(type).toLowerCase());
     if (M.gridCards !== false && (type === 'CATEGORY' || type === 'SEARCH' || type === 'PRODUCT' || type === 'CART')) catsReady.then(function () { safe('grid', Grid.watch)(); });
     catsReady.then(function () {
@@ -1981,5 +2131,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.15' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.16' };
 })();
