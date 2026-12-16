@@ -62,7 +62,8 @@ window.MB_CONFIG = {
   },
   assets: {
     seal: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/seal-square.png',
-    signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/signin-window.jpg'
+    signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/signin-window.jpg',
+    orderImage: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.14/img/order-box.jpg'   // padėkos puslapis (1.0.14)
   },
 
   /* ---------- 1.0.13: ne medžių prekės (gruntas, trąšos, rinkiniai) – tas pats prekės puslapio dizainas kaip medžiams.
@@ -305,7 +306,8 @@ window.MB_CONFIG = {
     brand: 'MyBonsai',
     itemId: 'id',       // 'id' = Ecwid prekės ID; 'sku' = SKU. Turi sutapti su Meta katalogo ir Merchant Center ID (10 etapas)
     userData: true,     // purchase įvykyje perduoti el. paštą, telefoną ir adresą (Enhanced Conversions / Advanced Matching)
-    googleVertical: true
+    googleVertical: true,
+    affiliation: 'MyBonsai UK'   // purchase įvykio „affiliation“
   },
 
   /* ---------- 16. REST užklausų papildomi parametrai (paprastai nereikia) ---------- */
