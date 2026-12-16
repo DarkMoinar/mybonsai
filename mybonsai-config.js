@@ -65,6 +65,41 @@ window.MB_CONFIG = {
     signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/signin-window.jpg'
   },
 
+  /* ---------- 1.0.13: ne medžių prekės (gruntas, trąšos, rinkiniai) – tas pats prekės puslapio dizainas kaip medžiams.
+     Tik faktai iš prekių aprašymų. Raktas – Ecwid prekės ID. chips: [ikona, tekstas]; rows: [antraštė, reikšmė]; fit: [kada, kodėl]; use: [pavadinimas, tekstas]; box: ką gaunate. ---------- */
+  goods: {
+    881828480: { badge: 'BONSAI SOIL', meta: 'Japanese akadama clay · 14 L bag', kind: 'soil',
+      chips: [['leaf', 'Super hard grade'], ['box', '14 L bag'], ['pot', 'For bonsai potting mixes']],
+      rows: [['TYPE', 'Japanese clay substrate for bonsai'], ['GRADE', 'Super hard, heat-treated above 300°C'], ['PACK', '14 L bag'], ['WHAT IT DOES', 'Holds moisture, lets excess water drain and air reach the roots'], ['HOW TO USE', 'On its own, or mixed with pumice and lava rock']],
+      fit: [['You are repotting a bonsai', 'A firm, porous soil for the new pot'], ['You want soil that keeps its structure', 'The super hard grade keeps its granules for longer'], ['You mix your own soil', 'Combine it with pumice and lava rock']],
+      useTitle: 'How to use it', use: [['On its own', 'Use it as the whole potting mix for your tree.'], ['In a mix', 'Mix it with pumice and lava rock to adjust drainage and moisture retention for your tree.']],
+      box: ['One 14 L bag of Ryusen Super Hard Akadama'], guides: ['bonsai-soil-explained', 'how-to-repot-a-bonsai'] },
+    881856762: { badge: 'BONSAI SOIL', meta: 'Small-grain Japanese pumice · 16 L bag', kind: 'soil',
+      chips: [['leaf', 'Small grain'], ['box', '16 L bag'], ['pot', 'For shallow pots']],
+      rows: [['TYPE', 'Japanese pumice, a lightweight volcanic substrate'], ['GRAIN', 'Small'], ['PACK', '16 L bag'], ['WHAT IT DOES', 'Keeps potting mixes open so air reaches the roots and excess water drains; the grains hold some moisture'], ['BEST FOR', 'Shallow bonsai pots and trees with fine roots']],
+      fit: [['You are repotting a bonsai', 'Mix it with akadama and lava rock'], ['Your bonsai pot is shallow', 'The small granules suit shallow pots'], ['Your tree has fine roots', 'Small grains work well around them']],
+      useTitle: 'How to use it', use: [['When repotting', 'Mix it with akadama and lava rock to adjust drainage and moisture retention for your tree.'], ['Shallow pots, fine roots', 'The small granules are particularly useful in shallow bonsai pots and for trees with fine roots.']],
+      box: ['One 16 L bag of small-grain Japanese pumice'], guides: ['bonsai-soil-explained', 'how-to-repot-a-bonsai'] },
+    881855297: { badge: 'BONSAI SOIL', meta: 'Japanese kanuma · naturally acidic', kind: 'soil',
+      chips: [['leaf', 'Naturally acidic'], ['pot', 'For Satsuki azaleas'], ['drop', 'Holds moisture, drains well']],
+      rows: [['TYPE', 'Lightweight Japanese growing medium, naturally acidic'], ['BEST FOR', 'Satsuki azalea bonsai, other azaleas and rhododendrons'], ['WHAT IT DOES', 'Holds moisture, lets excess water drain and air reach the roots'], ['ALSO GOOD FOR', 'Shallow bonsai pots and plants with fine roots']],
+      fit: [['You grow Satsuki azaleas', 'Use it on its own when repotting'], ['Your plant likes acidic soil', 'Blend it into a mix for acid-loving plants'], ['Your bonsai pot is shallow', 'Good for shallow pots and fine roots']],
+      useTitle: 'How to use it', use: [['Satsuki azaleas', 'Use Kanuma on its own when repotting Satsuki azaleas.'], ['Other acid-loving plants', 'Blend it into a suitable growing mix.'], ['Before and after', 'Sift out any loose dust before use. After repotting, water thoroughly and let the excess drain.']],
+      box: ['Japanese kanuma bonsai soil'], guides: ['bonsai-soil-explained', 'how-to-repot-a-bonsai'] },
+    881603948: { badge: 'BONSAI FEED', meta: 'Plant-based liquid fertiliser · 250 ml', kind: 'feed',
+      chips: [['feed', 'Liquid feed'], ['box', '250 ml bottle'], ['leaf', 'Plant-based']],
+      rows: [['TYPE', 'Concentrated, plant-based liquid fertiliser'], ['FOR', 'Bonsai grown in soil'], ['PACK', '250 ml bottle'], ['DOSE', '½ capful in 1 litre of water, following the dosage on the bottle'], ['HOW', 'Add it to your watering can']],
+      fit: [['You feed your bonsai as part of its routine', 'Add it to your watering can'], ['Your bonsai grows in soil', 'Made for bonsai grown in soil'], ['You want a plant-based feed', 'A plant-based liquid fertiliser']],
+      useTitle: 'How to use it', steps: true, use: [['Shake', 'Shake the bottle well before use.'], ['Mix', 'Mix ½ capful of fertiliser with 1 litre of water, following the dosage on the bottle.'], ['Water', 'Water the soil with the diluted feed, using the amount of water your bonsai normally needs.'], ['Rinse', 'Follow the feeding schedule on the bottle and rinse the cap and watering can after use.']],
+      box: ['One 250 ml bottle of Pokon Bio Bonsai Plant Food'], guides: ['how-to-water-a-bonsai', 'first-bonsai-first-four-weeks'] },
+    881855859: { badge: 'CARE KIT', meta: 'Feed, pruning scissors and precision snips', kind: 'kit',
+      chips: [['box', '3 pieces'], ['scissors', 'Feed and 2 tools'], ['leaf', 'Good for beginners']],
+      rows: [['IN THE KIT', 'Pokon Bio liquid bonsai fertiliser (250 ml), black-handled pruning scissors, blue precision snips'], ['FOR', 'Routine bonsai care'], ['GOOD FOR', 'Beginners, and as a gift for someone who already owns a bonsai']],
+      fit: [['It is your first bonsai', 'A practical set for routine care'], ['You need a gift for a bonsai owner', 'A thoughtful gift for someone who already owns a bonsai'], ['You want to keep your tree in shape', 'Scissors and snips for trimming']],
+      useTitle: 'What each piece does', use: [['Pokon Bio fertiliser', 'Dilute the plant-based liquid feed in water according to the bottle’s instructions and apply it to the soil.'], ['Pruning scissors', 'Trim longer shoots and small twigs to maintain the tree’s shape.'], ['Precision snips', 'Make fine cuts in tight spaces and tidy individual leaves or soft shoots.']],
+      box: ['Pokon Bio Bonsai Fertiliser, 250 ml', 'Bonsai pruning scissors', 'Precision snips'], note: 'Wipe both tools clean and dry after use. The plant and pots in the photos are display props, not part of the kit.', guides: ['how-to-prune-a-bonsai', 'first-bonsai-first-four-weeks'] }
+  },
+
   /* ---------- 3. Kategorijos: adresai (slug), ID kodas suranda pats ---------- */
   categories: {
     bonsaiTrees: 'bonsai-trees',

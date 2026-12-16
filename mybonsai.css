@@ -1943,3 +1943,37 @@ html:root:not(.mb-gready) .ec-store.ec-store__search-page:not(:has(> .mb-srchhea
 :root .ec-store__search-page .grid-product--id-883224764,
 :root .ec-store__search-page .grid-product--id-883224765 { display: none !important; }
 :root :is(.ec-store__category-page:not(.ec-store__category-page--210669506), .ec-store__search-page) .grid__wrap-inner:not(:has(.mb-gridhead))::before { content: ""; display: block; height: 25px; }
+/* 1.0.13 – ne medžių prekės: žingsnių numeriai „How to use“ kortelėse */
+:root .mb-pl--steps .mb-pl__ico b { font: 700 17px/1 var(--mb-sans); color: #112F14; }
+/* 1.0.13 – prekės puslapis rodomas tik sudėjus galutinį maketą (be Ecwid numatyto vaizdo blyksnio); jei kodas nesuveiktų – po 3 s rodomas bet kokiu atveju */
+@keyframes mbReveal { to { visibility: visible; } }
+@keyframes mbFadeIn { from { opacity: 0; } }
+html:root:not(.mb-pd) .ec-store__product-page:not(:has(.mb-guide)) :is(.product-details, .ec-related-products) { visibility: hidden; animation: mbReveal 0s 3s forwards; }
+html:root.mb-pd .ec-store__product-page .product-details, html:root.mb-pd .mb-pfull { animation: mbFadeIn .2s ease-out; }
+html:root.mb-load-product .ecwid-pb-placeholder { visibility: hidden !important; }
+
+/* 1.0.13 – paieška: pranešimas apie lotynišką pavadinimą; telefone – paieška per visą ekraną (drobė „SearchMobile“) */
+:root .mb-suggest__note { margin: 14px 18px 0; padding: 12px 16px; border-radius: 10px; background: #E4EBDF; color: #26211F; font-size: 15px; line-height: 1.4; }
+:root .mb-hsearch .mb-hsearch__back, :root .mb-hsearch .mb-hsearch__clear { display: none; }
+@media (max-width: 1023px) {
+  html:root.mb-sm-open { overflow: hidden; }
+  html:root.mb-sm-open .mb-hsearch { position: fixed; top: 0; left: 0; right: 0; z-index: 3001; display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 6px; background: #F6F1E7; border-bottom: 1px solid #E5DCCB; box-sizing: border-box; }
+  html:root.mb-sm-open .mb-hsearch .mb-hsearch__back { display: flex; border-radius: 0; align-items: center; justify-content: center; flex: none; width: 40px; height: 44px; border: 0; background: none; color: #26211F; padding: 0; }
+  html:root.mb-sm-open .mb-hsearch__input { border-radius: 999px !important; border-right: 1px solid var(--mb-ink) !important; border-color: var(--mb-ink) !important; padding-right: 44px; font-size: 17px; }
+  html:root.mb-sm-open .mb-hsearch .mb-hsearch__clear { display: flex; border-radius: 999px; align-items: center; justify-content: center; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; color: #26211F; padding: 0; }
+  html:root.mb-sm-open .mb-hsearch button[type=submit] { display: none; }
+  html:root.mb-sm-open .mb-suggest { position: fixed !important; top: 69px !important; left: 0 !important; right: 0 !important; bottom: 0; width: auto !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #F6F1E7 !important; z-index: 3000; overflow: auto; padding-bottom: 24px; }
+  html:root.mb-sm-open .mb-suggest__note { margin: 14px 12px 4px; }
+  html:root.mb-sm-open .mb-suggest__grid { display: flex !important; flex-direction: column; }
+  html:root.mb-sm-open .mb-suggest__side, html:root.mb-sm-open .mb-suggest__main { display: contents !important; }
+  html:root.mb-sm-open .mb-suggest__grp { padding: 14px 12px 4px; background: none; }
+  html:root.mb-sm-open .mb-suggest__grp:has(.mb-suggest__q) { order: 5; }
+  html:root.mb-sm-open .mb-suggest__grp:has(.mb-suggest__sp) { order: 1; }
+  html:root.mb-sm-open .mb-suggest__head { order: 2; padding: 14px 12px 0; }
+  html:root.mb-sm-open .mb-suggest__row { order: 3; margin: 0 12px; }
+  html:root.mb-sm-open .mb-suggest__grp:has(.mb-suggest__guide) { order: 4; }
+  html:root.mb-sm-open .mb-suggest__foot { order: 6; margin: 18px 12px 0; padding: 0; border: 0; background: none; }
+  html:root.mb-sm-open .mb-suggest__foot a { width: 100%; justify-content: center; min-height: 56px; border-radius: 999px; background: var(--mb-green); color: #F3EBD3 !important; text-decoration: none; font-size: 17px; }
+  html:root.mb-sm-open .mb-suggest__foot span { display: none; }
+  html:root.mb-sm-open .mb-suggest__sp { background: #FFFFFF; border: 1px solid #E5DCCB; border-radius: 10px; }
+}
