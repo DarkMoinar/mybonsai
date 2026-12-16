@@ -2870,3 +2870,6 @@ html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb-img::after { box
 /* klaviatūra: fokusas lieka matomas, bet ant visos kortelės */
 html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb:has(.details-gallery__thumb-img:focus-visible) { outline: 2px solid #112F14; outline-offset: 2px; }
 html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb-img:focus-visible { outline: none !important; }
+/* ===== 1.0.26 ===== */
+/* Krepšelis: Stripe greitojo apmokėjimo mygtukai (Apple Pay, Google Pay, Link) prilipdavo prie „Checkout securely“ – tarpas 12 px (Stripe blokas turi −4 px) */
+:root .ec-size .ec-wrapper .ec-store__cart-page .ec-cart__buttons .ec-cart__button--stripe-express { display: block !important; width: 100% !important; max-width: none !important; margin: 16px 0 0 !important; }
