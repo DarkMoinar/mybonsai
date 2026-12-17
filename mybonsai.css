@@ -777,11 +777,14 @@ html:root .ins-header__logo img { max-width: none !important; object-fit: contai
 /* 00 Viršelis ir 01b plytelės telefone (kaip drobėje) */
 @media (max-width: 640px) {
   :root section.mb-hero { min-height: 640px; }
-  :root section.mb-hero .mb-hero__in { padding: 40px 22px 0; gap: 14px; }
+  /* 1.0.28: tree between the text and the button; the button sits near the bottom of the first screen */
+  :root section.mb-hero { display: flex; min-height: 0; height: 600px; height: clamp(480px, calc(100svh - 236px), 640px); }
+  :root section.mb-hero .mb-hero__shade { background: linear-gradient(180deg, rgba(10,28,13,.74) 0%, rgba(10,28,13,.5) 36%, rgba(10,28,13,.16) 60%, rgba(10,28,13,.26) 80%, rgba(10,28,13,.8) 100%); }
+  :root section.mb-hero .mb-hero__in { padding: 40px 22px 28px; gap: 14px; width: 100%; }
   :root section.mb-hero h1 { font-size: 46px; }
   :root section.mb-hero p { font-size: 16px; line-height: 1.5; }
   :root section.mb-hero picture img { object-position: center bottom; }
-  :root section.mb-hero .mb-hero__btns { width: 100%; margin-top: 4px; }
+  :root section.mb-hero .mb-hero__btns { width: 100%; margin-top: auto; }
   :root section.mb-hero .mb-btn--gold { flex: 1; justify-content: center; }
   :root section.mb-hero .mb-btn--line { display: none; }
   :root section.mb-cats.mb-sec { padding: 36px 0 16px !important; }

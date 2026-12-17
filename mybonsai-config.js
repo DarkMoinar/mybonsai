@@ -60,7 +60,8 @@ window.MB_CONFIG = {
   assets: {
     seal: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/seal-square.png',
     signin: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.12/img/signin-window.jpg',
-    orderImage: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.14/img/order-box.jpg'   // padėkos puslapis (1.0.14)
+    orderImage: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.14/img/order-box.jpg',   // padėkos puslapis (1.0.14)
+    giftOrderImage: 'https://cdn.jsdelivr.net/gh/DarkMoinar/mybonsai@1.0.28/img/order-gift-card.jpg'   // thank-you page for e-gift-card-only orders (1.0.28)
   },
 
   /* ---------- 1.0.13: ne medžių prekės (gruntas, trąšos, rinkiniai) – tas pats prekės puslapio dizainas kaip medžiams.
@@ -204,7 +205,7 @@ window.MB_CONFIG = {
   contact: {
     whatsapp: '',                       // nenaudojama: „Ask about this tree“ siūlo tik el. paštą
     email: 'hello@mybonsai.co.uk',
-    phone: '+44 7438 221943',
+    phone: '',                          // not shown anywhere for now (new UK number coming)
     replyNote: 'A bonsai keeper replies 7 days a week, usually within a day.',
     replyShort: 'We reply 7 days a week.'
   },

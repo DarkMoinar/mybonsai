@@ -2232,6 +2232,11 @@
       var go = function (cat) {
         var by = {}; (cat || []).forEach(function (p) { by[p.id] = p; });
         var trees = items.filter(function (i) { var p = by[i.product && i.product.id]; return p && attr(p, C.attributes.treeType); });
+        /* 1.0.28: e-gift cards are emailed automatically, so a gift-card-only order gets no packing or delivery steps */
+        var gcs = items.filter(function (i) { var p = by[i.product && i.product.id]; return !!((p && p.isGiftCard) || /gift[\s-]*card/i.test(String((i.product && i.product.name) || ''))); });
+        var gcOnly = items.length > 0 && gcs.length === items.length;
+        var gcMany = gcs.reduce(function (n, i) { return n + (Number(i.quantity) || 1); }, 0) > 1;
+        var gcNoun = gcMany ? 'e-gift cards are' : 'e-gift card is';
         var noun = trees.length > 1 ? 'trees are' : trees.length ? 'tree is' : 'order is';
         var cust = o.billingPerson || o.shippingPerson || {}, first = String(cust.name || (o.customer && o.customer.name) || '').trim().split(/\s+/)[0];
         var email = String((o.customer && o.customer.email) || o.email || '');
@@ -2241,6 +2246,7 @@
         var days = dd.length ? (dd.length > 2 ? dn[dd[0]] + ' to ' + dn[dd[dd.length - 1]] : dd.map(function (x) { return dn[x]; }).join(' and ')) : '';
         var steps = trees.length ? [['Final check.', 'A bonsai keeper checks your tree and packs it upright in a box marked as a live plant.' + (days ? ' Live trees leave us ' + days + ' only.' : '')], ['On its way.', 'It travels with tracked UK delivery.'], ['Its care guide.', 'The full care guide is ready to read now, so you know what it needs from day one.']]
           : [['Packing.', 'We pack your order by hand.'], ['On its way.', 'It travels with tracked UK delivery.'], ['Questions?', 'A bonsai keeper is happy to help with anything about your order.']];
+        if (gcOnly) steps = [['Sent by email.', 'Your ' + gcNoun + ' emailed automatically as soon as your payment is confirmed. There is nothing to pack or post.'], ['Ready to spend.', 'The code can be used at checkout on anything in our shop.'], ['Questions?', 'A bonsai keeper is happy to help with anything about your order.']];
         var sp = trees.length ? speciesBy('value', attr(by[trees[0].product.id], C.attributes.species)) : null;
         var key = sp && sp.slug, care = key && CARE[key], base = C.storeBase || '/products';
         var guideUrl = care && care[3] ? base + '/' + care[3] : (C.urls.careGuides || '/care-guides');
@@ -2256,15 +2262,17 @@
         var ship = o.shippingPerson || null, addr = ship ? [ship.name, ship.street, [ship.city, ship.postalCode].filter(Boolean).join(', ')].filter(Boolean) : [];
         var shipRow = o.shippingMethod || Number(o.shipping) > 0 ? '<div><dt>' + esc(o.shippingMethod || 'Delivery') + '</dt><dd>' + (Number(o.shipping) > 0 ? Co.money(o.shipping) : '<b class="mb-free">Free</b>') + '</dd></div>' : '';
         var disc = Number(o.couponDiscount || o.discount || 0);
-        var img = (C.assets && C.assets.orderImage) || '';
+        var gcP = gcs.length ? by[gcs[0].product && gcs[0].product.id] : null;
+        var img = gcOnly ? ((C.assets && C.assets.giftOrderImage) || (gcP && (gcP.hdThumbnailUrl || gcP.imageUrl)) || '') : ((C.assets && C.assets.orderImage) || '');
+        if (gcOnly) addr = [];
         var html = '<div class="mb mb-oc">' +
           '<section class="mb-oc__hero"><div class="mb-oc__in"><div class="mb-oc__txt">' + (C.assets && C.assets.seal ? '<img class="mb-oc__seal" src="' + esc(C.assets.seal) + '" alt="" width="40" height="40">' : '') +
           '<span class="mb-oc__eye">ORDER ' + (num ? '#' + num + ' ' : '') + 'CONFIRMED</span>' +
-          '<h1>Thank you' + (first ? ', ' + esc(first) : '') + '. Your ' + noun + ' on our bench.</h1>' +
-          '<p class="mb-oc__lead">' + (masked ? 'We have sent your confirmation to ' + esc(masked) + '. ' : '') + 'Here is what happens next.</p>' +
+          '<h1>Thank you' + (first ? ', ' + esc(first) : '') + '. Your ' + (gcOnly ? '<span style="white-space:nowrap">e-gift card' + (gcMany ? 's</span> are on their way.' : '</span> is on its way.') : noun + ' on our bench.') + '</h1>' +
+          '<p class="mb-oc__lead">' + (masked ? 'We have sent your confirmation to ' + esc(masked) + '. ' : '') + (gcs.length && !gcOnly ? 'Your ' + gcNoun + ' sent separately by email. ' : '') + 'Here is what happens next.</p>' +
           '<ol class="mb-oc__steps">' + steps.map(function (s, k) { return '<li><b>0' + (k + 1) + '</b><span><strong>' + esc(s[0]) + '</strong> ' + esc(s[1]) + '</span></li>'; }).join('') + '</ol>' +
-          '<div class="mb-oc__btns"><a class="mb-btn" href="' + esc(acct) + '">Track my order</a><a class="mb-btn mb-btn--line" href="' + esc(guideUrl) + '">' + esc(guideTxt) + '</a></div></div>' +
-          (img ? '<div class="mb-oc__pic"><img src="' + esc(img) + '" alt="A bonsai packed in its box" width="960" height="960"></div>' : '') + '</div></section>' +
+          '<div class="mb-oc__btns"><a class="mb-btn" href="' + esc(acct) + '">' + (gcOnly ? 'View my order' : 'Track my order') + '</a><a class="mb-btn mb-btn--line" href="' + esc(guideUrl) + '">' + esc(guideTxt) + '</a></div></div>' +
+          (img ? '<div class="mb-oc__pic"><img src="' + esc(img) + '" alt="' + (gcOnly ? 'A MyBonsai e-gift card' : 'A bonsai packed in its box') + '" width="960" height="960"></div>' : '') + '</div></section>' +
           '<section class="mb-oc__det"><div class="mb-oc__in"><div class="mb-oc__card"><h2>Order' + (num ? ' #' + num : '') + '</h2>' +
           (lines ? '<ul class="mb-oc__items">' + lines + '</ul>' : '') +
           (o.total != null ? '<dl class="mb-oc__rows"><div><dt>Subtotal</dt><dd>' + Co.money(o.subtotal) + '</dd></div>' + (disc > 0 ? '<div><dt>Discount' + (o.couponName ? ' (' + esc(o.couponName) + ')' : '') + '</dt><dd>−' + Co.money(disc) + '</dd></div>' : '') + shipRow + '</dl>' +
@@ -2278,6 +2286,7 @@
         Co.placing(false);
         /* „While you wait“: tos rūšies gidas + pirmosios savaitės + laistymas */
         var goods = items.map(function (i) { return (C.goods || {})[i.product && i.product.id]; }).filter(Boolean)[0];
+        if (gcOnly) return;
         var want = [care && care[3], 'bonsai-delivery-day-one', 'first-bonsai-first-four-weeks', 'how-to-water-a-bonsai'].concat(goods ? goods.guides : []).filter(Boolean);
         guideList().then(function (list) {
           var slug = function (u) { return String(u || '').split('?')[0].replace(/\/$/, '').split('/').pop(); };
@@ -2665,5 +2674,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.27' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.28' };
 })();
