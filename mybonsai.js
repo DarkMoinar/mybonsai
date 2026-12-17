@@ -1,9 +1,5 @@
-/*!
- * MyBonsai (mybonsai.co.uk) – storefront modules v1.0
- * Requires mybonsai-config.js (window.MB_CONFIG) loaded first.
- * Hosted on GitHub, served by jsDelivr (…/mybonsai.min.js is minified automatically).
- * Each module runs inside try/catch: if one breaks, the others keep working.
- * Switch a module off in mybonsai-config.js → modules.{name} = false.
+/*
+ * MyBonsai (www.mybonsai.co.uk) – storefront modules
  */
 (function () {
   'use strict';
@@ -37,7 +33,7 @@
   function fmtPrice(n) { n = Number(n) || 0; return (C.currency || '£') + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n))); }
   function priceText(p) { return p.price != null ? fmtPrice(p.price) : (p.defaultDisplayedPriceFormatted || ''); }
   function spLive(s) { return !!(s && s.categoryId); } /* rūšis su įjungta kategorija */
-  function speciesBy(key, val) { val = String(val || '').toLowerCase(); return (C.species || []).filter(function (s) { return String(s[key] || '').toLowerCase() === val; })[0] || null; }
+  function speciesBy(key, val) { val = String(val || '').toLowerCase(); if (!val || val === '0') return null; /* 1.0.27: tuščia/0 reikšmė (pvz. katalogo šaknis, categoryId 0) neturi atitikti rūšies su išjungta kategorija */ return (C.species || []).filter(function (s) { return String(s[key] || '').toLowerCase() === val; })[0] || null; }
   function hasCat(p, id) { return !!(id && p && p.categoryIds && p.categoryIds.indexOf(Number(id)) > -1); }
   function ico(path, size) { return '<svg aria-hidden="true" width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>'; }
   var I = {
@@ -233,12 +229,14 @@
     var f = el('<footer class="mb-footer" id="mb-footer"><div class="mb-footer__inner"><div class="mb-footer__top">' +
       '<div class="mb-footer__brand"><img src="' + esc(F.logo) + '" alt="MyBonsai" width="150" height="36" loading="lazy"><em>' + esc(F.tagline) + '</em><p>' + esc(F.text || '').replace('{email}', mail) + '</p>' + (F.social || []).map(function (l) { return '<a href="' + esc(l[1]) + '" rel="noopener" target="_blank">' + esc(l[0]) + '</a>'; }).join(' · ') + '</div>' + cols + '</div>' +
       ((F.payments || []).length ? '<div class="mb-footer__pay">' + F.payments.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
-      '<div class="mb-footer__mlinks"><a href="' + esc(C.urls.terms || '/pages/terms') + '">Terms</a><a href="' + esc(C.urls.privacy || '/pages/privacy-policy') + '">Privacy</a><button type="button" data-mb-cookie-settings>Cookie settings</button></div>' +
+      '<div class="mb-footer__mlinks"><a href="' + esc(C.urls.terms || '/products/pages/terms') + '">Terms</a><a href="' + esc(C.urls.privacy || '/products/pages/privacy-policy') + '">Privacy</a><button type="button" data-mb-cookie-settings>Cookie settings</button></div>' +
       '<p class="mb-footer__legal">' + esc(F.legal) + '</p></div></footer>');
     f.addEventListener('click', function (e) {
       var b = e.target.closest('.mb-footer__acc'); if (!b) return;
-      var col = b.closest('.mb-footer__col'), on = !col.classList.contains('is-open');
-      col.classList.toggle('is-open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); $('span', b).textContent = on ? '−' : '+';
+      var col = b.closest('.mb-footer__col'), on = !col.classList.contains('is-open'), box = $('.mb-footer__links', col);
+      if (!on && box) { Fold.slide(box, false, function () { col.classList.remove('is-open'); }); } else col.classList.toggle('is-open', on);
+      if (on && box) Fold.slide(box, true);
+      b.setAttribute('aria-expanded', on ? 'true' : 'false'); $('span', b).textContent = on ? '−' : '+';
     });
     var nat = $('.ins-tile--footer');
     if (nat && nat.parentNode) nat.parentNode.insertBefore(f, nat); else ($('.ins-tiles') || D.body).appendChild(f);
@@ -711,8 +709,8 @@
   }
   function articlesOnPage(page) {
     return articleIds().then(function (arts) {
-      if (page.type === 'PRODUCT' && arts.indexOf(Number(page.productId)) > -1) H.classList.add('mb-article');
-      if (page.type === 'CATEGORY' && Number(page.categoryId) === Number(CID.careGuides)) H.classList.add('mb-artcat');
+      H.classList.toggle('mb-article', page.type === 'PRODUCT' && arts.indexOf(Number(page.productId)) > -1);
+      H.classList.toggle('mb-artcat', page.type === 'CATEGORY' && !!CID.careGuides && Number(page.categoryId) === Number(CID.careGuides));
       if (page.type === 'CATEGORY' || page.type === 'SEARCH') { markArticleCards(arts); setTimeout(function () { markArticleCards(arts); }, 800); }
       return arts;
     });
@@ -782,7 +780,7 @@
       '<a class="mb-btn mb-btn--small" href="' + esc(followUrl(sp)) + '" data-mb-follow="' + esc(sp ? sp.slug : '') + '">' + (sp ? 'Follow ' + esc(name) : 'Choose species to follow') + '</a>';
     var card = el('<div class="mb mb-follow ' + (variant || '') + '">' + (sp ? '<span class="mb-follow__eyebrow">FOLLOW ' + esc(sp.name.toUpperCase()) + '</span>' : '') +
       '<h3 class="mb-follow__h">' + (sp ? 'New ' + esc(name) + ' trees, straight to your inbox' : 'New trees, straight to your inbox') + '</h3>' +
-      '<p class="mb-follow__p">We collect new arrivals in the species you follow and send one email once there are at least three. Never more than one email a week.</p>' + body + '</div>');
+      '<p class="mb-follow__p">We collect new arrivals in the species you follow and send one email once there are at least three, with up to five trees. Never more than one email every two months.</p>' + body + '</div>');
     if (fid) {
       /* head kodas paruošia formos vietą dar prieš Omnisend (#mb-ospool) – ją ir naudojame, kad forma visada įsikeltų */
       var pooled = D.getElementById('omnisend-embedded-v2-' + fid), slot = $('.mb-osform', card);
@@ -1442,6 +1440,7 @@
       if (dsc0 && dsc0.parentNode) dsc0.parentNode.insertBefore(card, dsc0.nextSibling); else grid.parentNode.insertBefore(card, grid);
       FollowHero.place();
     }
+    setTimeout(spWaitEnd, sp ? 60 : 0);
     /* drobė: po rūšies aprašu – nuoroda į tos rūšies priežiūros gidą (jei toks gidas yra config.guides) */
     if (sp && sp.category && (C.guides || {})[sp.category + '-care'] && !$('.mb-careln')) {
       var dsc1 = first(C.selectors.categoryDescription);
@@ -1769,7 +1768,7 @@
     set('textarea', 'Message', 'Tell us about your tree, or add your order number…');
     var b = f.querySelector('.section__button span'); if (b && b.textContent !== 'Send message') b.textContent = 'Send message';
     var last = f.lastElementChild, note = last && last.querySelector('p');
-    if (note && !note.querySelector('[data-mb]')) note.innerHTML = '<span data-mb>We use your details only to reply. </span><a href="/pages/privacy-policy">Privacy policy</a>';
+    if (note && !note.querySelector('[data-mb]')) note.innerHTML = '<span data-mb>We use your details only to reply. </span><a href="/products/pages/privacy-policy">Privacy policy</a>';
   }
 
   /* ================= teisiniai puslapiai: antraštės kaip drobėje ================= */
@@ -1783,7 +1782,22 @@
     var bc = pg.querySelectorAll('.ec-breadcrumbs a, .ec-breadcrumbs span:not([aria-hidden]), .ec-breadcrumbs .breadcrumbs__link'); var last = bc[bc.length - 1];
     if (last && !last.children.length && /terms|privacy|return|shipping|about|policy|condition|legal/i.test(last.textContent) && last.textContent.trim() !== t) last.textContent = t;
     if (document.title.indexOf(t) !== 0) document.title = t + ' | MyBonsai';
+    var ds = LEGAL_D[m[1]]; if (ds) {
+      var md = D.querySelector('meta[name="description"]'); if (!md) { md = D.createElement('meta'); md.name = 'description'; D.head.appendChild(md); }
+      md.setAttribute('content', ds);
+      var og = D.querySelector('meta[property="og:description"]'); if (og) og.setAttribute('content', ds);
+    }
   }
+  /* 1.0.27: Google aprašymai teisiniams puslapiams (Ecwid jiems neturi SEO laukų) */
+  var LEGAL_D = {
+    'terms': 'The terms of sale for MyBonsai (mybonsai.co.uk): ordering, prices, payment, delivery, cancellations and returns for bonsai trees, pots and tools.',
+    'returns': 'Returns and refunds at MyBonsai: return your order within 30 days of delivery and we pay for the return. How to send it back and when you are refunded.',
+    'privacy-policy': 'How MyBonsai collects, uses and protects your personal data when you shop, sign up for emails or contact us, and the rights you have under UK GDPR.',
+    'shipping-payment': 'MyBonsai delivery and payment: free UK delivery over £50, Royal Mail Tracked 24, dispatch Monday to Thursday, mainland Great Britain only.',
+    'about': 'Company information for MyBonsai: mybonsai.co.uk is a trading name of My Bonsai Ltd, registered in England & Wales, with contact details.'
+  };
+  LEGAL_D.privacy = LEGAL_D['privacy-policy']; LEGAL_D.shipping = LEGAL_D['shipping-payment'];
+  LEGAL_D['legal-info'] = LEGAL_D['company-info'] = LEGAL_D.about;
 
   /* ================= 1.0.11: kreiptis į drobę – straipsniai, teisiniai, prisijungimas, krepšelio langas ================= */
   function pbWrap() { return $('.ins-tile--product-browser .ins-tile__wrap'); }
@@ -2507,6 +2521,73 @@
     }
   };
 
+  /* ================= 1.0.27: išskleidžiami blokai (DUK, gidų klausimai, prekės skiltys, footeris telefone) atsidaro sklandžiai ================= */
+  var Fold = {
+    still: function () { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { return false; } },
+    ease: 'cubic-bezier(.2,.7,.2,1)',
+    /* el – turinio blokas: atidarant auga nuo 0 iki savo aukščio, uždarant – atvirkščiai */
+    slide: function (el, open, done) {
+      if (!el.animate || Fold.still()) { if (done) done(); return; }
+      if (el._mbA) el._mbA.cancel();
+      var h = el.scrollHeight, a = el.animate(open ? [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }] : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: open ? 280 : 220, easing: Fold.ease, fill: open ? 'none' : 'forwards' });
+      el.style.overflow = 'hidden'; el._mbA = a;
+      a.onfinish = function () { el._mbA = null; if (done) done(); el.style.overflow = ''; if (!open) a.cancel(); };
+      a.oncancel = function () { el._mbA = null; el.style.overflow = ''; };
+    },
+    details: function (d, s) {
+      var wasClosing = !!(d._mbA && d._mbClosing);
+      if (d._mbA) { d._mbA.cancel(); d._mbA = null; }
+      var cs = getComputedStyle(d), opening = wasClosing || !d.open, start = d.getBoundingClientRect().height, end;
+      d._mbClosing = !opening;
+      var closedH = function () { return s.getBoundingClientRect().bottom - d.getBoundingClientRect().top + (parseFloat(getComputedStyle(s).marginBottom) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0); };
+      if (opening) { d.open = true; end = d.getBoundingClientRect().height; start = closedH(); } else end = closedH();
+      d.style.overflow = 'hidden';
+      var a = d.animate({ height: [start + 'px', end + 'px'] }, { duration: opening ? 300 : 240, easing: Fold.ease, fill: opening ? 'none' : 'forwards' });
+      d._mbA = a;
+      if (opening) $$(':scope > :not(summary)', d).forEach(function (c) { if (c.animate) c.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: Fold.ease }); });
+      a.onfinish = function () { d._mbA = null; if (!opening) { d.open = false; a.cancel(); } d.style.overflow = ''; };
+      a.oncancel = function () { d.style.overflow = ''; };
+    },
+    init: function () {
+      D.addEventListener('click', function (e) {
+        var s = e.target.closest && e.target.closest('summary'); if (!s || e.defaultPrevented) return;
+        var d = s.parentElement; if (!d || d.tagName !== 'DETAILS' || !d.closest('.mb, .mb-gp, .mb-footer')) return;
+        if (!d.animate || Fold.still()) return;
+        e.preventDefault(); Fold.details(d, s);
+      });
+    }
+  };
+  safe('fold', Fold.init)();
+
+  /* ================= 1.0.27: ankstyvos puslapio klasės pagal adresą =================
+     Kad pirmo įkėlimo metu nesušmėžuotų Ecwid'o „žalias“ vaizdas (filtrų juosta, £0.00 kainos gidams, kitas rūšies antraštės užrašas),
+     kol dar laukiama kategorijų ir gidų duomenų iš API. Vėliau categoryPage()/articlesOnPage() tai patvirtina arba pataiso. */
+  var spWaitT = 0;
+  function spWaitEnd() { clearTimeout(spWaitT); H.classList.remove('mb-sp-wait', 'mb-srch-wait'); }
+  function presetFromPath(type) {
+    var base = String(C.storeBase || '/products').replace(/\/+$/, ''), p = location.pathname.replace(/\/+$/, '');
+    if (p === base && (!type || type === 'CATEGORY')) { H.classList.add('mb-hide-subcats'); return; } /* katalogo pradžia: Ecwid plytelės nesušmėžuoja (vėliau – mygtukai „Browse“) */
+    if (p.indexOf(base + '/') !== 0) return;
+    var slug = decodeURIComponent(p.slice(base.length + 1)); if (!slug || slug.indexOf('/') > -1) return;
+    /* paieška (tiesioginis atidarymas): kol neįdėta mūsų antraštė, Ecwid'o rezultatai nematomi – kitaip jie po sekundės nušoka žemyn */
+    if (slug === 'search' && (!type || (type === 'SEARCH' && H.classList.contains('mb-srch-wait')))) { H.classList.add('mb-srch-wait'); clearTimeout(spWaitT); spWaitT = setTimeout(spWaitEnd, 3500); return; }
+    var cats = C.categories || {}, isCat = !type || type === 'CATEGORY', isProd = !type || type === 'PRODUCT';
+    if (isCat && slug === cats.careGuides) H.classList.add('mb-artcat');
+    if (isProd && (C.guides || {})[slug]) H.classList.add('mb-article');
+    var sp = isCat ? (C.species || []).filter(function (s) { return s.category === slug; })[0] : null;
+    if (sp && sp.categoryId !== 0) {
+      H.classList.add('mb-cat-species', 'mb-cat-treecat', 'mb-sp-wait');
+      clearTimeout(spWaitT); spWaitT = setTimeout(spWaitEnd, 3500);
+      var ey = [sp.latin, sp.where === 'both' ? 'indoor or outdoor' : sp.where].filter(Boolean).join(' · ').replace(/["\\]/g, '');
+      var st = D.getElementById('mb-pre-eyebrow') || D.head.appendChild(D.createElement('style')); st.id = 'mb-pre-eyebrow';
+      st.textContent = 'html:root.mb-cat-species .ec-size .ec-wrapper .ec-store__category-page .ec-page-title::before{content:"' + ey + '" !important}';
+    } else {
+      var st0 = D.getElementById('mb-pre-eyebrow'); if (st0) st0.remove();
+      if (isCat && [cats.bonsaiTrees, cats.indoor, cats.outdoor, cats.beginners, cats.specimen].indexOf(slug) > -1) H.classList.add('mb-cat-treecat');
+    }
+  }
+  safe('preset', presetFromPath)();
+
   /* ================= router ================= */
   var ecwidQueue = [];
   function onEcwid(fn) { if (window.Ecwid && Ecwid.OnAPILoaded) Ecwid.OnAPILoaded.add(fn); else ecwidQueue.push(fn); }
@@ -2514,6 +2595,7 @@
     log('page', page);
     clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si', 'mb-cat-species', 'mb-cat-treecat', 'mb-hide-subcats'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
     var type = page && page.type;
+    var hadSrchWait = H.classList.contains('mb-srch-wait'); spWaitEnd(); if (hadSrchWait && type === 'SEARCH') H.classList.add('mb-srch-wait'); safe('preset', presetFromPath)(type);
     if (!/^(CART|CHECKOUT_|ORDER_CONFIRMATION)/.test(type || '')) { H.classList.remove('mb-co-ready'); Co.unlockH(); }
     if (type === 'CART') Co.unlockH();
     if (type !== 'ORDER_CONFIRMATION') Co.placing(false);
@@ -2526,6 +2608,7 @@
       if (M.tracking) safe('tracking', Track.page)(page);
       if (type === 'PRODUCT' && M.product) safe('product', productPage)(page);
       if (type === 'SEARCH' && M.searchPage) safe('searchPage', searchPage)(page);
+      if (type === 'SEARCH') setTimeout(spWaitEnd, 60);
       if (type === 'CATEGORY' && M.category) safe('category', categoryPage)(page);
       if (type === 'CART' && M.cartCheck) safe('cartCheck', cartCheck)();
       if (type === 'CART' && M.cartPlus !== false) safe('cartPlus', CartPlus.start)();
@@ -2582,5 +2665,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.24' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.27' };
 })();

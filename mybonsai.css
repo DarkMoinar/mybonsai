@@ -1,12 +1,6 @@
-/*!
- * MyBonsai (mybonsai.co.uk) – stiliai / styles  v1.0.9
- * 1. Spalvos ir šriftai   2. Bendri Ecwid / Instant Site stiliai
- * 3. Parduotuvė (prekių tinklelis, prekė, filtrai, krepšelis)
- * 4. Homepage ir puslapių sekcijos (mb-*)   5. JS moduliai   6. Telefonas
- * Kur: Ecwid → Website → Edit Site → Settings → Fonts & Styles → Advanced custom CSS.
- * Ecwid klasės (.ec-*, .grid-*, .ins-*) gali keistis – jei kas nors neatrodo, žr. gido 11 skyrių.
+/*
+ * MyBonsai (www.mybonsai.co.uk) – styles
  */
-
 /* ---------- 1. Spalvos ir šriftai ---------- */
 :root {
   --mb-bg: #F6F1E7;
@@ -2873,3 +2867,52 @@ html:root.mb-pd-v1 .ec-size .ec-wrapper .details-gallery__thumb-img:focus-visibl
 /* ===== 1.0.26 ===== */
 /* Krepšelis: Stripe greitojo apmokėjimo mygtukai (Apple Pay, Google Pay, Link) prilipdavo prie „Checkout securely“ – tarpas 12 px (Stripe blokas turi −4 px) */
 :root .ec-size .ec-wrapper .ec-store__cart-page .ec-cart__buttons .ec-cart__button--stripe-express { display: block !important; width: 100% !important; max-width: none !important; margin: 16px 0 0 !important; }
+/* ===== 1.0.27 ===== */
+/* Rūšies puslapis: kol sekimo kortelė dar neįdėta, prekių tinklelis nematomas – kad pirmo įkėlimo metu neperšoktų žemyn (max 3,5 s) */
+html:root.mb-sp-wait .ec-size .ec-wrapper .ec-store__category-page .grid__wrap,
+html:root.mb-sp-wait .ec-size .ec-wrapper .ec-store__category-page .grid__sort,
+html:root.mb-sp-wait .ec-size .ec-wrapper .ec-store__category-page .mb-gridhead { visibility: hidden !important; }
+/* Prekė jau krepšelyje: Ecwid'o „Add More“ ir „Go to Checkout“ – mūsų mygtukų stiliumi, „Go to Checkout“ iškart po „Add More“ (anksčiau – po pristatymo bloku, „Add More“ – Ecwid'o šriftu) */
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls { display: flex !important; flex-direction: column !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls > .details-product-purchase__bag-controls { display: contents !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls .details-product-purchase__add-buttons { order: 1; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls > .details-product-purchase__checkout-controls { order: 2; position: static !important; top: auto !important; left: auto !important; width: 100% !important; max-width: none !important; margin: 12px 0 0 !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls .mb-askbtn { order: 3; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls .mb-asknote { order: 4; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__controls .mb-delivery { order: 5; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__add-more,
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__checkout { width: 100% !important; max-width: none !important; margin: 0 !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__add-more .form-control__button,
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__checkout .form-control__button { width: 100% !important; height: 60px !important; border-radius: 999px !important; box-shadow: none !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__add-more .form-control__button { border: 1px solid var(--mb-ink) !important; background: transparent !important; color: var(--mb-ink) !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__checkout .form-control__button { border: 1px solid #112F14 !important; background: #112F14 !important; color: #F3EBD3 !important; }
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__add-more .form-control__button-text,
+html:root.mb-pd .ec-size .ec-wrapper .details-product-purchase__checkout .form-control__button-text { font: 700 18px var(--mb-sans) !important; letter-spacing: 0 !important; }
+/* Paieškos puslapis (tiesioginis atidarymas): kol neįdėta mūsų antraštė, rezultatai nematomi – kad nenušoktų žemyn (max 3,5 s) */
+html:root.mb-srch-wait .ec-size .ec-wrapper .ec-store__search-page .grid__filters,
+html:root.mb-srch-wait .ec-size .ec-wrapper .ec-store__search-page .grid__wrap,
+html:root.mb-srch-wait .ec-size .ec-wrapper .ec-store__search-page .grid__sort,
+html:root.mb-srch-wait .ec-size .ec-wrapper .ec-store__search-page .ec-page-title { visibility: hidden !important; }
+/* Gido puslapis: kol nesurinktas mūsų straipsnio maketas, Ecwid'o prekės vaizdas nematomas (žinomi gidai pažymimi iškart pagal adresą) */
+html:root.mb-article:not(.mb-gp-on) .ins-tile--product-browser .ins-tile__wrap > * { visibility: hidden; animation: mbShow 0s 4s forwards; }
+/* Telefonas: „This tree is for you if…“ kortelė buvo 374 px pločio – puslapį buvo galima pastumti į šoną 4 px */
+@media (max-width: 767px) { :root .ec-size .ec-wrapper .mb-pp__fit { flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important; } }
+/* Pagrindinis „Bonsai care“: užvedus pelę nuotrauka švelniai priartėja ir pašviesėja, antraštė pabraukiama auksine linija */
+:root section[aria-labelledby="mb-care-h"] .mb-care__card picture { display: block; overflow: hidden; border-radius: var(--mb-radius); }
+:root section[aria-labelledby="mb-care-h"] .mb-care__card img { display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .35s ease; }
+:root section[aria-labelledby="mb-care-h"] .mb-care__card .mb-h3 { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color .3s ease, color .3s ease; }
+@media (hover: hover) {
+  :root section[aria-labelledby="mb-care-h"] .mb-care__card:hover img { transform: scale(1.05); filter: brightness(1.08); }
+  :root section[aria-labelledby="mb-care-h"] .mb-care__card:hover .mb-h3 { text-decoration-color: var(--mb-gold); color: #FFFFFF; }
+}
+:root section[aria-labelledby="mb-care-h"] .mb-care__card:focus-visible { outline: 2px solid var(--mb-gold); outline-offset: 6px; border-radius: var(--mb-radius); }
+
+/* 1.0.27 – checkout: smaller gap between card fields and "Any special requests" */
+html:root .ec-cart-step--payment div:has(> form > .StripeElement) { margin-bottom: 4px !important; }
+
+/* 1.0.27 – care article on phones: tip block closer to the canvas */
+@media (max-width: 767px) {
+  :root .mb-gp__body .mb-guide-tip { padding: 22px 22px; margin: 28px 0; }
+  :root .mb-gp__body .mb-guide-tip p:first-child { margin: 0 0 8px; }
+  :root .mb-gp__body .mb-guide-tip p + p { font-size: 19px; line-height: 1.4; }
+}

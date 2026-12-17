@@ -1,8 +1,5 @@
-/*!
- * MyBonsai (www.mybonsai.co.uk) – nustatymai / settings
- * Failas gyvena GitHub repo „mybonsai“. Po pakeitimų: Commit → naujas Release (pvz. 1.0.1)
- * → Ecwid body kode pakeiskite versijos numerį abiejose eilutėse.
- * Kategorijų ID nereikia: kodas jas randa pagal adresą (slug), pvz. 'juniper-bonsai'.
+/*
+ * MyBonsai (www.mybonsai.co.uk) – settings
  */
 window.MB_CONFIG = {
   debug: false, // true = rašo pranešimus naršyklės konsolėje (testavimui)
@@ -191,9 +188,9 @@ window.MB_CONFIG = {
     soilFeed: '/products/bonsai-soil-feed',
     careGuides: '/care-guides',
     contact: '/contact',
-    delivery: '/pages/shipping-payment',
-    returns: '/pages/returns',
-    privacy: '/pages/privacy-policy',
+    delivery: '/products/pages/shipping-payment',
+    returns: '/products/pages/returns',
+    privacy: '/products/pages/privacy-policy',
     reportProblem: '/contact',          // kol nėra „Report a problem“ puslapio (grįšime po paleidimo)
     finder: '/#tree-finder'
   },
@@ -288,7 +285,7 @@ window.MB_CONFIG = {
       columns: [
         { title: 'Gifts', links: [['All bonsai gifts', '/products/bonsai-gifts'], ['Gifts under £50', '/products/bonsai-gifts-under-50'], ['E-gift cards', '/products/bonsai-e-gift-card']] },
         { title: 'Easy to give', links: [['Easy for beginners', '/products/bonsai-for-beginners'], ['Rare & specimen', '/products/specimen-bonsai'], ['Bonsai tools', '/products/bonsai-tools']] },
-        { title: 'Good to know', links: [['Giving a bonsai as a gift', '/products/bonsai-as-a-gift'], ['Your bonsai has arrived', '/products/bonsai-delivery-day-one'], ['Delivery', '/pages/shipping-payment']] }
+        { title: 'Good to know', links: [['Giving a bonsai as a gift', '/products/bonsai-as-a-gift'], ['Your bonsai has arrived', '/products/bonsai-delivery-day-one'], ['Delivery', '/products/pages/shipping-payment']] }
       ],
       cta: { eyebrow: 'E-GIFT CARD', title: 'Let them choose their own tree', text: 'Sent by email in minutes. From £25.', button: 'Buy an e-gift card', url: '/products/bonsai-e-gift-card' }
     },
@@ -312,8 +309,8 @@ window.MB_CONFIG = {
     text: 'Questions about a tree? Email {email} and one of our bonsai keepers will reply.',
     columns: [
       { title: 'SHOP', links: [['Indoor bonsai', '/products/indoor-bonsai'], ['Outdoor bonsai', '/products/outdoor-bonsai'], ['Rare & specimen', '/products/specimen-bonsai'], ['Gifts & e-gift cards', '/products/bonsai-gifts'], ['Pots, tools & soil', '/products/bonsai-pots-tools']] },
-      { title: 'HELP', links: [['Delivery', '/pages/shipping-payment'], ['Returns & refunds', '/pages/returns'], ['FAQs', '/faq'], ['Contact us', '/contact'], ['My account', '/products/account']] },
-      { title: 'ABOUT', links: [['Our story', '/our-story'], ['Care guides', '/care-guides'], ['Terms & conditions', '/pages/terms'], ['Privacy policy', '/pages/privacy-policy'], ['Cookie policy', '/cookie-policy'], ['Cookie settings', '#cookie-settings']] }
+      { title: 'HELP', links: [['Delivery', '/products/pages/shipping-payment'], ['Returns & refunds', '/products/pages/returns'], ['FAQs', '/faq'], ['Contact us', '/contact'], ['My account', '/products/account']] },
+      { title: 'ABOUT', links: [['Our story', '/our-story'], ['Care guides', '/care-guides'], ['Terms & conditions', '/products/pages/terms'], ['Privacy policy', '/products/pages/privacy-policy'], ['Cookie policy', '/cookie-policy'], ['Cookie settings', '#cookie-settings']] }
     ],
     payments: [],   // įrašysime, kai bus prijungti mokėjimai (pvz. ['Visa', 'Mastercard', 'Apple Pay'])
     social: [],     // pvz. [['Instagram', 'https://www.instagram.com/...']]
