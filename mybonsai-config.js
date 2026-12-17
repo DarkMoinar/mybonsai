@@ -212,7 +212,7 @@ window.MB_CONFIG = {
   /* ---------- 8. Pristatymo data prekės puslapyje ---------- */
   delivery: {
     timeZone: 'Europe/London',
-    dispatchDays: [1, 2, 3, 4], // pirmadienis–ketvirtadienis (Tomas 2026-12-16: pristatymai Pr–Pn)
+    dispatchDays: [1, 2, 3, 4], // Monday–Thursday
     cutoff: '11:00',           // iki kada užsakius išsiunčiama tą pačią dieną
     transitDays: [1],          // Royal Mail Tracked 24 – kitą darbo dieną
     holidays: ['2026-12-25', '2026-12-28', '2027-01-01', '2027-03-26', '2027-03-29', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28'], // England & Wales bank holidays
