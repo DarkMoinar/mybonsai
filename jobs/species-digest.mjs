@@ -1,6 +1,7 @@
 /**
  * MyBonsai – rūšių laiškų skaičiuoklė (GitHub Actions, kartą per dieną).
  *
+ * Kas ketvirtadienį 11:00 UK laiku patikrina, 12:00 UK laiku išsiunčia.
  * Kiekvienam sekėjui (Omnisend žyma follows-<rūšis>, subscribed) suskaičiuoja naujus, dar neparduotus
  * medžius jo rūšyse nuo jo paskutinio laiško. Jei jų >= min_trees (3) ir praėjo >= min_days_between (60) dienų –
  * siunčia Omnisend įvykį „species alert“ su iki 5 naujausių medžių (t1_…t5_). Laišką išsiunčia Omnisend
@@ -17,6 +18,7 @@ const cfg = JSON.parse(await readFile(new URL('./digest-config.json', import.met
 const env = process.env;
 const DRY = String(env.DRY_RUN ?? 'true').toLowerCase() !== 'false';
 const TEST = String(env.TEST_EMAIL || '').trim().toLowerCase();
+const SCHED = String(env.SCHEDULED || '').toLowerCase() === 'true';
 const OMNI = env.OMNISEND_BASE || 'https://api.omnisend.com';
 const ECWID = env.ECWID_BASE || 'https://app.ecwid.com/api/v3/';
 for (const k of ['OMNISEND_API_KEY', 'ECWID_STORE_ID', 'ECWID_PUBLIC_TOKEN']) {
@@ -26,6 +28,21 @@ const now = Math.floor(Date.now() / 1000);
 const DAY = 86400;
 const short = (email) => createHash('sha256').update(email).digest('hex').slice(0, 10);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* Weekly slot in UK time (Europe/London handles GMT/BST): check at check_hour, send at send_hour */
+const S = { weekday: 'Thu', check_hour: 11, send_hour: 12, timezone: 'Europe/London', ...(cfg.schedule || {}) };
+const local = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: S.timezone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { wd: p.weekday, h: +p.hour, m: +p.minute, text: `${p.weekday} ${p.hour}:${p.minute}` };
+};
+if (SCHED) {
+  const t = local();
+  if (t.wd !== S.weekday || t.h < S.check_hour || t.h > S.send_hour + 2) { console.log(`UK time ${t.text}: not the weekly slot (${S.weekday} ${S.check_hour}:00), nothing to do.`); process.exit(0); }
+  console.log(`UK time ${t.text}: weekly check, emails go out at ${S.send_hour}:00 UK time.`);
+}
+async function waitForSendHour() {
+  for (;;) { const t = local(); if (t.h >= S.send_hour) return; await sleep(Math.min(60000, ((S.send_hour - t.h) * 60 - t.m) * 60000)); }
+}
 
 async function http(method, url, headers = {}, body) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -148,6 +165,7 @@ if (TEST) {
 
 /* 3. Per follower: enough trees collected? */
 let sent = 0, waiting = 0, failed = 0;
+const queue = [];
 for (const [email, f] of followers) {
   if (f.last && now - f.last < cfg.min_days_between * DAY) continue;
   const since = f.last || Math.max(f.since || 0, now - cfg.first_lookback_days * DAY);
@@ -155,12 +173,17 @@ for (const [email, f] of followers) {
   const n = mine.length;
   const fallback = cfg.fallback_weeks > 0 && n > 0 && now - since >= cfg.fallback_weeks * 7 * DAY;
   if (n < cfg.min_trees && !fallback) { if (n) waiting++; continue; }
+  queue.push({ email, n, event: buildEvent(email, f.species, mine) });
+}
+console.log(`To send: ${queue.length}`);
 
-  const event = buildEvent(email, f.species, mine);
+/* 4. Send (scheduled runs wait until the send hour) */
+if (queue.length && SCHED && !DRY) { await waitForSendHour(); console.log(`UK time ${local().text}: sending.`); }
+for (const { email, n, event } of queue) {
   if (DRY) { console.log(`WOULD SEND to ${short(email)}: ${n} trees (${event.properties.species_names})`); sent++; continue; }
   const r = await omni('POST', '/api/events', event);
   if (r.status >= 200 && r.status < 300) {
-    await omni('POST', '/api/contacts', { identifiers: [{ type: 'email', id: email }], customProperties: { species_alert_last: new Date(now * 1000).toISOString() } });
+    await omni('POST', '/api/contacts', { identifiers: [{ type: 'email', id: email }], customProperties: { species_alert_last: new Date().toISOString() } });
     console.log(`SENT to ${short(email)}: ${n} trees`); sent++;
   } else { console.log(`FAILED for ${short(email)}: ${r.status} ${JSON.stringify(r.json).slice(0, 200)}`); failed++; }
   await sleep(200);
