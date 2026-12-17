@@ -1,0 +1,68 @@
+{
+  "_kas_cia": "Rūšių laiškų taisyklės. Slapti raktai čia NEDEDAMI – jie GitHub Secrets (žr. README).",
+  "site_url": "https://www.mybonsai.co.uk",
+  "bonsai_trees_category_slug": "bonsai-trees",
+  "species": {
+    "chinese-elm": {
+      "value": "Chinese elm",
+      "url": "/products/chinese-elm-bonsai"
+    },
+    "ficus": {
+      "value": "Ficus",
+      "url": "/products/ficus-bonsai"
+    },
+    "carmona": {
+      "value": "Carmona",
+      "url": "/products/carmona-bonsai"
+    },
+    "zanthoxylum": {
+      "value": "Zanthoxylum",
+      "url": "/products/zanthoxylum-bonsai"
+    },
+    "araucaria": {
+      "value": "Araucaria",
+      "url": "/products/araucaria-bonsai"
+    },
+    "ligustrum": {
+      "value": "Ligustrum",
+      "url": "/products/ligustrum-bonsai"
+    },
+    "japanese-maple": {
+      "value": "Japanese maple",
+      "url": "/products/japanese-maple-bonsai"
+    },
+    "juniper": {
+      "value": "Juniper",
+      "url": "/products/juniper-bonsai"
+    },
+    "pine": {
+      "value": "Pine",
+      "url": "/products/pine-bonsai"
+    },
+    "ginkgo": {
+      "value": "Ginkgo",
+      "url": "/products/ginkgo-bonsai"
+    },
+    "buxus": {
+      "value": "Buxus",
+      "url": "/products/buxus-bonsai"
+    }
+  },
+  "attributes": {
+    "species": "Species",
+    "latin": "Latin name",
+    "age": "Approx. age",
+    "height": "Height",
+    "tree_type": "Tree type"
+  },
+  "tag_prefix": "follows-",
+  "min_trees": 3,
+  "max_trees_in_email": 5,
+  "min_days_between": 60,
+  "fallback_weeks": 0,
+  "first_lookback_days": 30,
+  "event_name": "species alert",
+  "omnisend_version": "2026-03-15",
+  "lookback_days": 180,
+  "_taisykles": "Laiškas siunčiamas, kai sekamose rūšyse susikaupia bent 3 nauji medžiai (taip žadama formose), ne dažniau kaip kas 60 d. vienam žmogui. Laiške – iki 5 naujausių medžių, kiti – „And N more…“."
+}
