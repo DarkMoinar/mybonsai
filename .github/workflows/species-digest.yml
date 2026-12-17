@@ -1,0 +1,42 @@
+# MyBonsai – rūšių laiškai (nauji sekamos rūšies medžiai). Kasdien 09:05 UTC.
+# Laiškas žmogui – tik kai jo sekamoje rūšyje yra naujų medžių, ne dažniau kaip kas 60 d., iki 5 medžių.
+# Rankiniu būdu: Actions → Species alert digest → Run workflow
+#   dry_run = true  – nieko nesiunčia, žurnale parodo, kam ir kiek būtų išsiųsta
+#   test_email      – vienas bandomasis laiškas tik šiam adresui (sekėjams nieko nesiunčiama)
+name: Species alert digest
+on:
+  schedule:
+    - cron: '5 9 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (nothing is sent)'
+        type: choice
+        options: ['true', 'false']
+        default: 'true'
+      test_email:
+        description: 'Send one test email only to this address (optional)'
+        type: string
+        default: ''
+concurrency:
+  group: species-digest
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run digest
+        run: node jobs/species-digest.mjs
+        env:
+          OMNISEND_API_KEY: ${{ secrets.OMNISEND_API_KEY }}
+          ECWID_STORE_ID: '145670517'
+          ECWID_PUBLIC_TOKEN: 'public_68m7KT1fAP9ifqYCzfUTBd1aeEDBfevb'   # viešas Ecwid raktas (tas pats kaip mybonsai-config.js) – tik skaito parduotuvės prekes
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          TEST_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.test_email || '' }}
