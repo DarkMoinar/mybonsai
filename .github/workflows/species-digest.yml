@@ -1,11 +1,11 @@
-# MyBonsai – rūšių laiškai (nauji sekamos rūšies medžiai).
-# Kas ketvirtadienį: 11:00 UK laiku patikrina, 12:00 UK laiku išsiunčia.
-# GitHub laikrodis yra UTC, todėl paleidžiama 10:05 ir 11:05 UTC, o darbas pats pagal Londono laiką
-# (žiemą GMT, vasarą BST) nusprendžia, ar dabar ketvirtadienio 11-ta, ir laukia iki 12:00.
-# Laiškas žmogui – tik kai jo sekamose rūšyse yra bent 3 nauji medžiai, ne dažniau kaip kas 60 d., iki 5 medžių.
-# Rankiniu būdu: Actions → Species alert digest → Run workflow
-#   dry_run = true  – nieko nesiunčia, žurnale parodo, kam ir kiek būtų išsiųsta
-#   test_email      – vienas bandomasis laiškas tik šiam adresui (siunčiamas visada, nepaisant dry_run)
+# MyBonsai – species alerts (new trees in the species a customer follows).
+# Every Thursday: check at 11:00 UK time, send at 12:00 UK time.
+# GitHub's clock is UTC, so it starts at 10:05 and 11:05 UTC; the job reads London time itself
+# (GMT in winter, BST in summer), runs only in the Thursday 11:00 slot and waits until 12:00 to send.
+# A follower gets one email when at least 3 new trees have arrived, at most once every 60 days, up to 5 trees.
+# Manual run: Actions → Species alert digest → Run workflow
+#   dry_run = true  – nothing is sent; the log lists who would get an email
+#   test_email      – one sample email to this address only (always sent, whatever dry_run says)
 name: Species alert digest
 on:
   schedule:
@@ -26,21 +26,28 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: read
+  actions: write
 jobs:
   digest:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      - name: Keep the weekly schedule switched on
+        # GitHub switches off schedules in public repositories after 60 days without commits; this resets that timer.
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/species-digest.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Run digest
         run: node jobs/species-digest.mjs
         env:
           OMNISEND_API_KEY: ${{ secrets.OMNISEND_API_KEY }}
           ECWID_STORE_ID: '145670517'
-          ECWID_PUBLIC_TOKEN: 'public_68m7KT1fAP9ifqYCzfUTBd1aeEDBfevb'   # viešas Ecwid raktas (tas pats kaip mybonsai-config.js) – tik skaito parduotuvės prekes
+          ECWID_PUBLIC_TOKEN: 'public_68m7KT1fAP9ifqYCzfUTBd1aeEDBfevb'   # public, read-only Ecwid token (same as in mybonsai-config.js)
           SCHEDULED: ${{ github.event_name == 'schedule' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.test_email == '' && inputs.dry_run || 'false' }}
           TEST_EMAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.test_email || '' }}
