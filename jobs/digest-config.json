@@ -1,5 +1,5 @@
 {
-  "_kas_cia": "Rūšių laiškų taisyklės. Slapti raktai čia NEDEDAMI – jie GitHub Secrets (žr. README).",
+  "_about": "Species alert rules. Secret keys never go here – they are GitHub Secrets (see README).",
   "site_url": "https://www.mybonsai.co.uk",
   "bonsai_trees_category_slug": "bonsai-trees",
   "species": {
@@ -64,11 +64,11 @@
   "event_name": "species alert",
   "omnisend_version": "2026-03-15",
   "lookback_days": 180,
-  "_taisykles": "Kas ketvirtadienį 11:00 (UK) patikrinama, 12:00 (UK) siunčiama. Laiškas – kai sekamose rūšyse susikaupia bent 3 nauji medžiai (taip žadama formose), ne dažniau kaip kas 60 d. vienam žmogui. Laiške – iki 5 naujausių medžių, kiti – „And N more…“.",
   "schedule": {
     "weekday": "Thu",
     "check_hour": 11,
     "send_hour": 12,
     "timezone": "Europe/London"
-  }
+  },
+  "_rules": "Thursdays: check at 11:00, send at 12:00 (UK time). One email when the followed species have at least 3 new trees, at most once every 60 days per person, up to 5 newest trees; the rest as 'And N more'."
 }

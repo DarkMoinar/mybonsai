@@ -1,15 +1,15 @@
 /**
- * MyBonsai – rūšių laiškų skaičiuoklė (GitHub Actions, kartą per dieną).
+ * MyBonsai – species alert digest (GitHub Actions, weekly).
  *
- * Kas ketvirtadienį 11:00 UK laiku patikrina, 12:00 UK laiku išsiunčia.
- * Kiekvienam sekėjui (Omnisend žyma follows-<rūšis>, subscribed) suskaičiuoja naujus, dar neparduotus
- * medžius jo rūšyse nuo jo paskutinio laiško. Jei jų >= min_trees (3) ir praėjo >= min_days_between (60) dienų –
- * siunčia Omnisend įvykį „species alert“ su iki 5 naujausių medžių (t1_…t5_). Laišką išsiunčia Omnisend
- * automatizacija „Nauji sekamos rūšies medžiai“ (pagal trees_shown parenka laišką su 1–5 medžiais).
- * TEST_EMAIL: vienas bandomasis laiškas tam adresui (prenumeruojamas, gauna 3 naujausius medžius), sekėjai neliečiami.
+ * Every Thursday: checks at 11:00 UK time, sends at 12:00 UK time.
+ * For each follower (Omnisend tag follows-<species>, subscribed) it counts new, in-stock trees in their
+ * species since their last email. With >= min_trees (3) trees and >= min_days_between (60) days since the
+ * last one, it sends the Omnisend event "species alert" with up to 5 newest trees (t1_…t5_). The Omnisend
+ * automation for that event picks the email with 1–5 tree cards by trees_shown.
+ * TEST_EMAIL: one sample email to that address only (subscribed, gets the 3 newest trees); followers untouched.
  *
- * SAUGIKLIS: kol DRY_RUN nėra „false“, niekas nesiunčiama – žurnale tik parašoma, kam ir kiek būtų siųsta.
- * Reikia Node 20+. Aplinkos kintamieji: OMNISEND_API_KEY, ECWID_STORE_ID, ECWID_PUBLIC_TOKEN, DRY_RUN.
+ * Safety: unless DRY_RUN is "false", nothing is sent – the log only lists who would get what.
+ * Node 20+. Environment: OMNISEND_API_KEY, ECWID_STORE_ID, ECWID_PUBLIC_TOKEN, DRY_RUN, TEST_EMAIL, SCHEDULED.
  */
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -92,7 +92,7 @@ if (!followers.size && !TEST) { console.log('--- end'); process.exit(0); }
 
 /* 2. New in-stock trees from Ecwid (category ID found by its slug) */
 let treesCat = 0;
-let liveSlugs = null; // įjungtų kategorijų adresai: į išjungtą rūšies kategoriją laiške nenukreipiame
+let liveSlugs = null; // slugs of enabled categories: never link the email to a disabled species category
 if (cfg.bonsai_trees_category_slug) {
   const { status, json } = await ecwid('categories', { limit: '100', responseFields: 'items(id,url,customSlug)' });
   if (status === 200) {
@@ -124,7 +124,7 @@ for (let offset = 0, count = 100; count === 100 && offset < 2000; offset += coun
 }
 console.log(`New in-stock trees (last ${cfg.lookback_days || 180} days): ${trees.length}`);
 
-/* Įvykis: iki max_trees_in_email medžių plokščiomis savybėmis t1_…t5_ (Omnisend laiškas jas įdeda į korteles) */
+/* Event: up to max_trees_in_email trees as flat properties t1_…t5_ (the Omnisend email puts them into cards) */
 function buildEvent(email, followed, mine) {
   const n = mine.length, show = mine.slice(0, cfg.max_trees_in_email);
   const inMail = [...new Set(mine.map((t) => t.slug))];
@@ -149,7 +149,7 @@ function buildEvent(email, followed, mine) {
   return { eventName: cfg.event_name, origin: 'api', contact: { email }, properties: props };
 }
 
-/* Bandomasis laiškas (TEST_EMAIL): adresas prenumeruojamas, gauna iki 3 naujausių medžių; sekėjų laiškai nesiunčiami */
+/* Test email (TEST_EMAIL): the address is subscribed and gets up to 3 newest trees; no follower emails are sent */
 if (TEST) {
   const pick = trees.slice().sort((a, b) => b.created - a.created).slice(0, 3);
   if (!pick.length) { console.log('TEST: no in-stock trees found'); process.exit(1); }
