@@ -57,7 +57,7 @@
     pr.catch(function () { delete apiCache[url]; });
     return pr;
   }
-  var FIELDS = 'total,items(id,name,url,price,defaultDisplayedPriceFormatted,inStock,quantity,unlimited,categoryIds,thumbnailUrl,imageUrl,subtitle,attributes(name,value),createTimestamp,isGiftCard)';
+  var FIELDS = 'total,items(id,sku,name,url,price,defaultDisplayedPriceFormatted,inStock,quantity,unlimited,categoryIds,thumbnailUrl,imageUrl,subtitle,attributes(name,value),createTimestamp,isGiftCard)';
   function products(params) { return api('products', Object.assign({ enabled: 'true', responseFields: FIELDS }, params)).then(function (d) { return d || { total: 0, items: [] }; }); }
   /* 1.0.13: the whole catalogue is fetched as soon as our script loads, so a product page can be laid out the moment Ecwid draws it */
   var Catalog = {
@@ -1622,6 +1622,8 @@
         currency: Track.cur()
       };
       if (cat) it.item_category = cat;
+      /* 1.0.29: SKU = Merchant Center prekės ID (Google Ads krepšelio duomenims ir dinaminiam remarketingui per GTM) */
+      if (prod.sku) it.item_sku = String(prod.sku);
       it.quantity = qty || 1;
       return it;
     },
@@ -2674,5 +2676,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.28' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.29' };
 })();
