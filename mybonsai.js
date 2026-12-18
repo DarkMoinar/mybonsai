@@ -1749,6 +1749,43 @@
     }
   };
 
+  /* ================= 1.0.30: aiškūs krepšelio / checkout puslapių pavadinimai =================
+     Ecwid čia rašo „<pradinio puslapio pavadinimas>: Checkout / Shipping & Delivery / …“, todėl GA4 page_title
+     priklausydavo nuo to, kur žmogus įėjo. Pavadinimą pakeičiam tą pačią akimirką, kai jį nustato Ecwid
+     (prieš GA4 / Meta page_view). Pirma pagal adresą, jei adresas nežinomas – pagal Ecwid priesagą. */
+  var CO_P = { 'cart': 'Your basket', 'checkout/address': 'Checkout – Delivery address', 'checkout/address-book': 'Checkout – Delivery address',
+    'checkout/delivery': 'Checkout – Delivery method', 'checkout/payment': 'Checkout – Payment', 'checkout/order-confirmation': 'Order confirmed' };
+  var CO_S = [[/:\s*Checkout$/i, 'Your basket'], [/:\s*Shipping (&|and) Delivery$/i, 'Checkout – Delivery address'],
+    [/:\s*Shipping method$/i, 'Checkout – Delivery method'], [/:\s*Payment information$/i, 'Checkout – Payment']];
+  var Titles = {
+    desc: null,
+    byPath: function () {
+      var m = /^\/products\/(cart|checkout\/[a-z-]+)\/?$/.exec(location.pathname);
+      return m && CO_P[m[1]] ? CO_P[m[1]] + ' | MyBonsai' : null;
+    },
+    fix: function (v) {
+      v = String(v == null ? '' : v);
+      if (/ \| MyBonsai$/.test(v) && !/:\s*[^|:]+$/.test(v)) return v;
+      var p = Titles.byPath(); if (p) return p;
+      for (var i = 0; i < CO_S.length; i++) if (CO_S[i][0].test(v)) return CO_S[i][1] + ' | MyBonsai';
+      return v;
+    },
+    raw: function () { return Titles.desc.get.call(D); },
+    put: function (v) { Titles.desc.set.call(D, v); },
+    start: function () {
+      var d = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
+      if (!d || !d.get || !d.set) return;
+      Titles.desc = d;
+      try {
+        Object.defineProperty(D, 'title', { configurable: true, get: function () { return Titles.raw(); }, set: function (v) { Titles.put(Titles.fix(v)); } });
+      } catch (e) { return; }
+      var te = D.querySelector('title');
+      if (te && window.MutationObserver) new MutationObserver(function () { var c = Titles.raw(), f = Titles.fix(c); if (f !== c) Titles.put(f); }).observe(te, { childList: true, characterData: true, subtree: true });
+      Titles.page();
+    },
+    page: function () { if (!Titles.desc) return; var c = Titles.raw(), f = Titles.fix(c); if (f !== c) Titles.put(f); }
+  };
+
   /* ================= Tally forma (Report a problem) ================= */
   function tallyEmbed() {
     var box = document.querySelector('.mb-tally[data-form]'); if (!box || box.__mb) return;
@@ -2606,6 +2643,7 @@
     log('page', page);
     clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si', 'mb-cat-species', 'mb-cat-treecat', 'mb-hide-subcats'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
     var type = page && page.type;
+    safe('titles', Titles.page)(); setTimeout(safe('titles', Titles.page), 300);
     var hadSrchWait = H.classList.contains('mb-srch-wait'); spWaitEnd(); if (hadSrchWait && type === 'SEARCH') H.classList.add('mb-srch-wait'); safe('preset', presetFromPath)(type);
     if (!/^(CART|CHECKOUT_|ORDER_CONFIRMATION)/.test(type || '')) { H.classList.remove('mb-co-ready'); Co.unlockH(); }
     if (type === 'CART') Co.unlockH();
@@ -2633,6 +2671,7 @@
   }
 
   function start() {
+    safe('titles', Titles.start)();
     if (M.consent) safe('consent', function () { Consent.init(); })();
     if (M.footer) safe('footer', buildFooter)();
     if (M.megaMenu) catsReady.then(function () { safe('megaMenu', buildMega)(); setTimeout(safe('megaMenu', buildMega), 1500); });
@@ -2676,5 +2715,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.29' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.30' };
 })();
