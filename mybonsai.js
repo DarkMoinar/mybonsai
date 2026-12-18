@@ -129,7 +129,25 @@
 
   /* ================= 1. Cookie consent ================= */
   var Consent = {
-    get: function () { return lsGet(C.consent.storageKey, null); },
+    /* 1.0.32: pasirinkimas laikomas slapuke „mb_consent“ (12 mėn.), kad slapukų išvalymas vėl parodytų banerį.
+       Senas localStorage įrašas vieną kartą perkeliamas į slapuką ir ištrinamas. */
+    ck: 'mb_consent',
+    read: function () {
+      var m = D.cookie.match(/(?:^|;\s*)mb_consent=([^;]*)/); if (!m) return null;
+      try { var v = JSON.parse(decodeURIComponent(m[1])); return v && typeof v === 'object' ? v : null; } catch (e) { return null; }
+    },
+    write: function (s) {
+      var dom = /(^|\.)mybonsai\.co\.uk$/.test(location.hostname) ? '; domain=.mybonsai.co.uk' : '';
+      D.cookie = this.ck + '=' + encodeURIComponent(JSON.stringify(s)) + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '') + dom;
+    },
+    get: function () {
+      var s = this.read();
+      try {
+        var old = localStorage.getItem(C.consent.storageKey);
+        if (old) { if (!s) { s = JSON.parse(old); if (s) this.write(s); } localStorage.removeItem(C.consent.storageKey); }
+      } catch (e) {}
+      return s || null;
+    },
     apply: function (s) {
       var g = { analytics_storage: s.analytics ? 'granted' : 'denied', ad_storage: s.marketing ? 'granted' : 'denied', ad_user_data: s.marketing ? 'granted' : 'denied', ad_personalization: s.marketing ? 'granted' : 'denied' };
       window.dataLayer = window.dataLayer || [];
@@ -157,7 +175,7 @@
     ecwidValue: function (s) { return s.analytics && s.marketing ? 'ACCEPTED' : s.analytics ? 'ANALYTICS_ONLY' : s.marketing ? 'PERSONALIZATION_ONLY' : 'DECLINED'; },
     save: function (a, m) {
       var s = { v: 1, analytics: !!a, marketing: !!m, ts: new Date().toISOString() };
-      lsSet(C.consent.storageKey, s); var e = this.apply(s); this.close();
+      this.write(s); try { localStorage.removeItem(C.consent.storageKey); } catch (x) {} var e = this.apply(s); this.close();
       // Ecwid gives the head config priority over setTrackingConsent; if it did not take the new value, reload once.
       setTimeout(function () { try { var g = window.Ecwid && Ecwid.getTrackingConsent && Ecwid.getTrackingConsent(); if (g && g.userResponse && g.userResponse !== e) location.reload(); } catch (x) {} }, 400);
     },
@@ -192,7 +210,8 @@
     },
     init: function () {
       var s = this.get();
-      if (s) this.apply(s); else this.banner();
+      /* slapuką atnaujinam kiekviename apsilankyme (Safari skriptų slapukus laiko tik 7 d. nuo paskutinio įrašymo) */
+      if (s) { this.write(s); this.apply(s); } else this.banner();
       D.addEventListener('click', function (e) {
         var a = e.target.closest('a[href$="#cookie-settings"], [data-mb-cookie-settings]');
         if (!a) return; e.preventDefault(); Consent.settings();
@@ -2716,5 +2735,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.31' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.32' };
 })();
