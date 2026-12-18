@@ -1765,8 +1765,9 @@
     },
     fix: function (v) {
       v = String(v == null ? '' : v);
-      if (/ \| MyBonsai$/.test(v) && !/:\s*[^|:]+$/.test(v)) return v;
+      /* 1.0.31: pirma adresas – patvirtinimo puslapyje Ecwid rašo pavadinimą be priesagos */
       var p = Titles.byPath(); if (p) return p;
+      if (/ \| MyBonsai$/.test(v) && !/:\s*[^|:]+$/.test(v)) return v;
       for (var i = 0; i < CO_S.length; i++) if (CO_S[i][0].test(v)) return CO_S[i][1] + ' | MyBonsai';
       return v;
     },
@@ -2715,5 +2716,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.30' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.31' };
 })();
