@@ -179,19 +179,38 @@
       // Ecwid gives the head config priority over setTrackingConsent; if it did not take the new value, reload once.
       setTimeout(function () { try { var g = window.Ecwid && Ecwid.getTrackingConsent && Ecwid.getTrackingConsent(); if (g && g.userResponse && g.userResponse !== e) location.reload(); } catch (x) {} }, 400);
     },
-    close: function () { var b = $('#mb-consent'); if (b) b.hidden = true; closeSheet(); },
+    close: function () { var b = $('#mb-consent'); if (b) b.hidden = true; var g = $('#mb-consent-bg'); if (g) g.hidden = true; H.classList.remove('mb-consent-open'); closeSheet(); },
+    /* 1.0.33: teisiniuose puslapiuose baneris neuzdengia teksto (galima perskaityti politika) */
+    soft: function () { var p = location.pathname.replace(/\/+$/, ''); return p === C.consent.policyUrl || /\/pages\/(privacy-policy|terms)$/.test(p); },
+    mode: function () {
+      var b = $('#mb-consent'); if (!b || b.hidden) return;
+      var soft = this.soft(), g = $('#mb-consent-bg');
+      b.classList.toggle('mb-consent--soft', soft); b.setAttribute('aria-modal', soft ? 'false' : 'true');
+      if (g) g.hidden = soft; H.classList.toggle('mb-consent-open', !soft);
+    },
     banner: function () {
-      if ($('#mb-consent')) { $('#mb-consent').hidden = false; return; }
-      var b = el('<div class="mb-consent" id="mb-consent" role="region" aria-label="Cookie consent">' +
-        '<span class="mb-consent__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8 3 3 0 0 0 3 3 3 3 0 0 0 3 3 2 2 0 0 0 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="15" r="1"/><circle cx="9" cy="15" r="1"/></svg></span>' +
-        '<div class="mb-consent__txt"><strong>Cookies, only with your permission</strong><p>We use essential cookies to run our shop. With your consent, we would also like to use analytics and marketing cookies<span class="mb-consent__more"> to improve the site and measure our adverts</span>. <a href="' + esc(C.consent.policyUrl) + '">Cookie policy</a></p></div>' +
-        '<div class="mb-consent__btns"><button type="button" class="mb-btn" data-c="accept">Accept all</button><button type="button" class="mb-btn" data-c="reject">Reject all</button><button type="button" class="mb-consent__link" data-c="settings">Manage settings</button></div></div>');
+      if ($('#mb-consent')) { $('#mb-consent').hidden = false; this.mode(); return; }
+      var bg = el('<div class="mb-consent-bg" id="mb-consent-bg" aria-hidden="true"></div>');
+      var b = el('<div class="mb-consent" id="mb-consent" role="dialog" aria-modal="true" aria-labelledby="mb-consent-t" aria-describedby="mb-consent-d" tabindex="-1">' +
+        '<div class="mb-consent__head"><span class="mb-consent__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8 3 3 0 0 0 3 3 3 3 0 0 0 3 3 2 2 0 0 0 2 2z"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="15" r="1"/><circle cx="9" cy="15" r="1"/></svg></span><strong id="mb-consent-t">A quick word about cookies</strong></div>' +
+        '<p class="mb-consent__p" id="mb-consent-d">We use essential cookies to run our shop. With your OK, we would also like to use analytics and marketing cookies. They show us which pages help you find the right tree and keep our adverts relevant. You can change your mind any time. <a href="' + esc(C.consent.policyUrl) + '">Cookie policy</a></p>' +
+        '<div class="mb-consent__btns"><button type="button" class="mb-btn mb-consent__yes" data-c="accept">Accept all</button><button type="button" class="mb-btn mb-consent__no" data-c="reject">Reject all</button></div>' +
+        '<button type="button" class="mb-consent__link" data-c="settings">Manage settings</button></div>');
       b.addEventListener('click', function (e) {
         var t = e.target.closest('[data-c]'); if (!t) return;
         var c = t.getAttribute('data-c');
         if (c === 'accept') Consent.save(true, true); else if (c === 'reject') Consent.save(false, false); else Consent.settings();
       });
-      D.body.appendChild(b);
+      /* fokusas lieka lange, kol lankytojas pasirenka */
+      b.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || b.classList.contains('mb-consent--soft')) return;
+        var f = b.querySelectorAll('a[href], button'), a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && (D.activeElement === a || D.activeElement === b)) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && D.activeElement === z) { e.preventDefault(); a.focus(); }
+      });
+      D.body.appendChild(bg); D.body.appendChild(b);
+      this.mode();
+      if (!this.soft()) { try { b.focus({ preventScroll: true }); } catch (x) {} }
     },
     settings: function () {
       var s = this.get() || { analytics: false, marketing: false };
@@ -2664,6 +2683,7 @@
     clearDyn(); Sticky.destroy(); closeSheet(); CartPlus.stop(); window.__mbProduct = null; GridHead.reset(); SignIn.done = false; $$('.mb-gp, .mb-gp__more, .mb-signin, .mb-legal__other').forEach(function (n) { n.remove(); }); H.classList.remove('mb-gp-on', 'mb-signin-on', 'mb-finder-res', 'mb-oc-on', 'mb-acc-in', 'mb-acc-si', 'mb-cat-species', 'mb-cat-treecat', 'mb-hide-subcats'); Co.total = null; $$('.mb-oc').forEach(function (n) { n.remove(); });
     var type = page && page.type;
     safe('titles', Titles.page)(); setTimeout(safe('titles', Titles.page), 300);
+    if (M.consent) safe('consentMode', function () { Consent.mode(); })();
     var hadSrchWait = H.classList.contains('mb-srch-wait'); spWaitEnd(); if (hadSrchWait && type === 'SEARCH') H.classList.add('mb-srch-wait'); safe('preset', presetFromPath)(type);
     if (!/^(CART|CHECKOUT_|ORDER_CONFIRMATION)/.test(type || '')) { H.classList.remove('mb-co-ready'); Co.unlockH(); }
     if (type === 'CART') Co.unlockH();
@@ -2735,5 +2755,5 @@
     })();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
-  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.32' };
+  window.MyBonsai = { consentSettings: function () { Consent.settings(); }, ask: function () { askSheet(window.__mbProduct); }, categories: function () { return catsReady; }, version: '1.0.33' };
 })();

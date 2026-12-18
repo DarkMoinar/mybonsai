@@ -2430,30 +2430,42 @@ html:root.mb-acc-in .ec-store__account-page .ec-cart-order .ec-cart-summary__bod
 html:root .ins-header__menu-link-title:hover, html:root .ins-header__menu-link-title[aria-expanded="true"], html:root .ins-header a.mb-mega-on { border-bottom-color: #840B14 !important; }
 html:root .ins-header a.mb-mega-on[aria-controls]::after { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; width: 14px !important; height: 14px !important; border-radius: 0 !important; transform: rotate(180deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B5D22' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px no-repeat !important; }
 
-/* G5 slapukų juosta pagal drobę */
-:root .mb-consent { left: 50% !important; right: auto !important; bottom: 32px !important; transform: translateX(-50%); width: min(1080px, calc(100vw - 32px)) !important; max-width: none !important; margin: 0 !important; background: #FBF8F2 !important; border: 0 !important; border-radius: 14px !important; box-shadow: 0 20px 50px rgba(17, 47, 20, .35) !important; padding: 28px 32px !important; display: flex !important; flex-wrap: nowrap !important; gap: 32px !important; align-items: center !important; box-sizing: border-box; }
+/* G5 slapukų langas (1.0.33): per vidurį su fonu; žalias tik „Accept all“, „Reject all“ tokio pat dydžio */
+:root .mb-consent-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(17, 47, 20, .45); animation: mbCbIn .2s ease-out; }
+:root .mb-consent-bg[hidden] { display: none !important; }
+html.mb-consent-open, html.mb-consent-open body { overflow: hidden !important; }
+html:root:has(.mb-consent-modal) #mb-consent-bg { display: none !important; }
+:root .mb-consent { position: fixed !important; z-index: 10000 !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%); width: min(540px, calc(100vw - 32px)) !important; max-width: none !important; max-height: calc(100vh - 32px); overflow: auto; margin: 0 !important; background: #FBF8F2 !important; border: 0 !important; border-radius: 16px !important; box-shadow: 0 24px 60px rgba(17, 47, 20, .35) !important; padding: 32px 32px 24px !important; display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; gap: 14px !important; align-items: stretch !important; box-sizing: border-box; font-family: Figtree, sans-serif; color: #26211F; outline: none; animation: mbCdIn .22s ease-out; }
 :root .mb-consent[hidden] { display: none !important; }
-:root .mb-consent__ico { width: 56px; height: 56px; border-radius: 999px; background: #F1EADC; color: #112F14; display: flex; align-items: center; justify-content: center; flex: none; }
-:root .mb-consent__ico svg { width: 28px; height: 28px; }
-:root .mb-consent__txt { flex: 1 1 auto !important; display: flex; flex-direction: column; gap: 6px; }
-:root .mb-consent__txt strong { font-size: 24px !important; line-height: 1.15 !important; margin: 0 !important; }
-:root .mb-consent__txt p { margin: 0; font-size: 15px; line-height: 1.55; color: #4A433E; }
-:root .mb-consent__txt a { color: #26211F !important; text-decoration: underline; }
-:root .mb-consent__btns { flex: none !important; width: 230px; display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; gap: 10px !important; }
-:root .mb-consent__btns .mb-btn { height: 50px; min-height: 50px !important; padding: 0 26px !important; width: 100%; font-size: 15px !important; font-weight: 700 !important; background: #112F14 !important; color: #F3EBD3 !important; border: 0 !important; justify-content: center; flex: none !important; }
-:root .mb-consent__link { border: 0; background: transparent; font: 600 14px Figtree, sans-serif; color: #26211F; text-decoration: underline; padding: 4px; cursor: pointer; }
+:root .mb-consent__head { display: flex; align-items: center; gap: 14px; }
+:root .mb-consent__ico { width: 48px; height: 48px; border-radius: 999px; background: #F1EADC; color: #112F14; display: flex; align-items: center; justify-content: center; flex: none; }
+:root .mb-consent__ico svg { width: 24px; height: 24px; }
+:root .mb-consent__head strong { font-family: var(--mb-serif); font-size: 26px; font-weight: 600; line-height: 1.15; color: #112F14; }
+:root .mb-consent__p { margin: 0; font-size: 15px; line-height: 1.55; color: #4A433E; }
+:root .mb-consent__p a { color: #26211F !important; text-decoration: underline; }
+:root .mb-consent__btns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px !important; width: auto !important; margin-top: 6px; }
+:root .mb-consent__btns .mb-btn { height: 50px; min-height: 50px !important; padding: 0 16px !important; width: 100%; font-size: 15px !important; font-weight: 700 !important; justify-content: center; flex: none !important; box-sizing: border-box; border-radius: 999px; cursor: pointer; }
+:root .mb-consent__btns .mb-consent__yes { background: #112F14 !important; color: #F3EBD3 !important; border: 1.5px solid #112F14 !important; }
+:root .mb-consent__btns .mb-consent__yes:hover { background: #1C4421 !important; border-color: #1C4421 !important; }
+:root .mb-consent__btns .mb-consent__no { background: transparent !important; color: #112F14 !important; border: 1.5px solid #112F14 !important; }
+:root .mb-consent__btns .mb-consent__no:hover { background: rgba(17, 47, 20, .07) !important; }
+:root .mb-consent__btns .mb-btn:focus-visible, :root .mb-consent__link:focus-visible { outline: 2px solid #840B14; outline-offset: 3px; }
+:root .mb-consent__link { align-self: center; border: 0; background: transparent; font: 600 14px Figtree, sans-serif; color: #26211F; text-decoration: underline; padding: 6px; cursor: pointer; }
+/* teisiniuose puslapiuose – kortelė apačioje, be fono, tekstas skaitomas */
+:root .mb-consent.mb-consent--soft { top: auto !important; bottom: 24px !important; transform: translateX(-50%); box-shadow: 0 20px 50px rgba(17, 47, 20, .35) !important; animation: none; }
+@keyframes mbCbIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mbCdIn { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @media (max-width: 760px) {
-  :root .mb-consent { left: 0 !important; right: 0 !important; bottom: 0 !important; transform: none; width: auto !important; border-radius: 18px 18px 0 0 !important; box-shadow: 0 -12px 40px rgba(17, 47, 20, .35) !important; padding: 22px 20px 26px !important; display: grid !important; grid-template-columns: 40px 1fr; gap: 12px !important; }
+  :root .mb-consent { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; transform: none; width: auto !important; max-height: 88vh; border-radius: 18px 18px 0 0 !important; box-shadow: 0 -12px 40px rgba(17, 47, 20, .35) !important; padding: 24px 20px calc(18px + env(safe-area-inset-bottom)) !important; gap: 12px !important; animation-name: mbCdUp; }
+  :root .mb-consent.mb-consent--soft { bottom: 0 !important; transform: none; }
   :root .mb-consent__ico { width: 40px; height: 40px; }
-  :root .mb-consent__ico svg { width: 22px; height: 22px; }
-  :root .mb-consent__txt { display: contents !important; }
-  :root .mb-consent__txt strong { font-size: 21px !important; }
-  :root .mb-consent__txt p { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; }
-  :root .mb-consent__more { display: none; }
-  :root .mb-consent__btns { grid-column: 1 / -1; width: auto; gap: 12px !important; }
-  :root .mb-consent__btns .mb-btn { flex: none !important; }
-  :root .mb-consent__link { height: 50px; border: 1px solid #26211F; border-radius: 999px; font: 700 15px Figtree, sans-serif; text-decoration: none; width: 100%; }
+  :root .mb-consent__ico svg { width: 21px; height: 21px; }
+  :root .mb-consent__head strong { font-size: 22px; }
+  :root .mb-consent__p { font-size: 14px; line-height: 1.5; }
+  :root .mb-consent__btns { gap: 10px !important; }
+  @keyframes mbCdUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
+@media (prefers-reduced-motion: reduce) { :root .mb-consent, :root .mb-consent-bg { animation: none !important; } }
 
 /* Antraštė: viršutinė juosta 35 px, antraštė 110 px (kaip drobėje) */
 :root .ins-tile--announcement-bar .mx-auto.flex.w-full { padding: 0 !important; min-height: 0 !important; height: 35px; justify-content: center; }
